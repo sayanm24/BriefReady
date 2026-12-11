@@ -148,3 +148,5 @@ tests/       Vitest tests
 ## Note
 
 AI tools (Claude Code) were used during development to write and review code. Every feature was checked with tests and manual runs.
+
+
