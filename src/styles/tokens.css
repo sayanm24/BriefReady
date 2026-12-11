@@ -1,10 +1,25 @@
 /* BriefReady design tokens. Light page with a blue top bar. Use these variables everywhere. */
 :root {
+  /* Neumorphic (soft UI) base: one surface colour, light from top-left. */
+  --neu-bg: #f7f5ef; /* warm yellowish off-white */
+  --neu-light: #fffefb;
+  --neu-dark: rgba(190, 182, 166, 0.55);
+  --neu-raised: 6px 6px 14px var(--neu-dark), -6px -6px 14px var(--neu-light);
+  --neu-raised-sm: 3px 3px 7px var(--neu-dark), -3px -3px 7px var(--neu-light);
+  --neu-inset: inset 3px 3px 6px var(--neu-dark), inset -3px -3px 6px var(--neu-light);
+  /* Orange neumorphic surface for primary actions (ink text: about 4.6:1 on #d96a0e). */
+  --neu-orange-bg: linear-gradient(145deg, #de7724 0%, #cf6209 100%);
+  --neu-orange-raised:
+    4px 4px 10px rgba(148, 63, 4, 0.32), -4px -4px 10px var(--neu-light),
+    inset 1px 1px 1px rgba(245, 200, 160, 0.6), inset -1px -1px 2px rgba(148, 63, 4, 0.25);
+  --neu-orange-inset:
+    inset 3px 3px 6px rgba(150, 64, 4, 0.45), inset -3px -3px 6px rgba(255, 190, 130, 0.55);
+
   /* Colour roles */
-  --color-page: #f7f9fc;
-  --color-surface: #ffffff;
-  --color-border: #dce3ee;
-  --color-border-strong: #b9c2d3;
+  --color-page: var(--neu-bg);
+  --color-surface: #fffdf9;
+  --color-border: #e5e0d6;
+  --color-border-strong: #bdb4a3;
   --color-text: #14213d;
   --color-muted: #5b6478;
   --color-ink: #14213d;
@@ -14,21 +29,21 @@
   --color-blue-light: #eaf0fd;
   --color-on-primary: #ffffff;
 
-  --color-orange: #f07c1a;
-  --color-orange-text: #a84a06;
-  --color-orange-light: #fff0e3;
+  --color-orange: #d96a0e;
+  --color-orange-text: #943f04;
+  --color-orange-light: #fde6d1;
 
   --color-error: #b42318;
   --color-error-light: #fdecea;
 
   /* Orange for text on white or light orange; passes AA on both. */
-  --color-orange-strong: #a84a06;
+  --color-orange-strong: #943f04;
 
   /* Top bar: the one blue band; its accent orange is lightened to keep contrast on blue. */
   --color-header-bg: #1f4fd8;
   --color-header-text: #ffffff;
   --color-header-muted: #dce6ff;
-  --color-header-accent: #ffc48a;
+  --color-header-accent: #ffb270;
 
   /* Status roles */
   --status-confirmed-fg: var(--color-blue);
@@ -40,8 +55,8 @@
   --status-missing-border: #d92d20;
 
   /* Highlight for quotes in the client's text */
-  --highlight-bg: #fde7cf;
-  --highlight-active-bg: #f9c991;
+  --highlight-bg: #f9dbbb;
+  --highlight-active-bg: #f3b878;
   --highlight-underline: var(--color-orange);
 
   /* Fonts */
@@ -92,6 +107,9 @@
 
   /* Focus */
   --focus-ring: 0 0 0 3px #ffffff, 0 0 0 5px var(--color-blue);
+  /* Outline-based focus so it never fights the neumorphic box-shadows. */
+  --focus-outline: 3px solid var(--color-blue);
+  --focus-offset: 3px;
 
   /* Motion */
   --duration-fast: 120ms;

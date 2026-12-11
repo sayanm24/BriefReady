@@ -86,12 +86,7 @@ export function Workspace({ original, result, onStartOver, onTabChange }: Worksp
 
   return (
     <div className="ws">
-      <TrustBar
-        mode={result.mode}
-        trust={result.trust}
-        readiness={readiness}
-        onStartOver={onStartOver}
-      />
+      <TrustBar trust={result.trust} readiness={readiness} onStartOver={onStartOver} />
       <div className="ws-layout">
         <RequestPanel
           original={original}

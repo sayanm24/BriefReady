@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AnalyzeResult } from '../shared/types';
 import { Header, type StepId } from './components/Header';
 import { PasteScreen } from './components/PasteScreen';
@@ -18,12 +18,43 @@ export function App() {
     window.scrollTo({ top: 0 });
   }, [state.view]);
 
+  const pushed = useRef(false);
+
+  // After a reload the old workspace entry is still in history; clear it so Back works first time.
+  useEffect(() => {
+    if ((history.state as { view?: string } | null)?.view === 'workspace') {
+      history.replaceState(null, '');
+    }
+  }, []);
+
+  useEffect(() => {
+    const onPop = (e: PopStateEvent) => {
+      if ((e.state as { view?: string } | null)?.view === 'workspace') return;
+      pushed.current = false;
+      setState((s) =>
+        s.view === 'workspace' ? { view: 'paste', original: s.original, result: null } : s,
+      );
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
   const handleReady = useCallback((original: string, result: AnalyzeResult) => {
+    if (!pushed.current) {
+      history.pushState({ view: 'workspace' }, '');
+      pushed.current = true;
+    }
     setTab('review');
     setState({ view: 'workspace', original, result });
   }, []);
 
   const handleStartOver = useCallback(() => {
+    if (pushed.current) {
+      // popstate handler returns to the paste view; clear the text afterwards
+      history.back();
+      setState({ view: 'paste', original: '', result: null });
+      return;
+    }
     setState({ view: 'paste', original: '', result: null });
   }, []);
 

@@ -5,9 +5,9 @@ export function HowItWorks() {
     <section className="section" aria-labelledby="how-heading">
       <h2 id="how-heading">How it works</h2>
       <p className="section-lede">
-        We ask an AI to pull out what the client actually asked for. Then we check every quote
-        against the client&rsquo;s message. If a point can&rsquo;t be traced back to their words, we
-        don&rsquo;t show it as confirmed.
+        We pull out what the client actually asked for. Then we check every quote against the
+        client&rsquo;s message. If a point can&rsquo;t be traced back to their words, we don&rsquo;t
+        show it as confirmed.
       </p>
 
       <div className="card how-demo">
@@ -47,8 +47,8 @@ export function HowItWorks() {
         </ul>
 
         <p className="how-blocked">
-          <strong>1 claim blocked.</strong> The AI said &ldquo;budget ₹25,000&rdquo;, but the client
-          never wrote a number, so we removed it.
+          <strong>1 claim blocked.</strong> The draft said &ldquo;budget ₹25,000&rdquo;, but the
+          client never wrote a number, so we removed it.
         </p>
       </div>
 

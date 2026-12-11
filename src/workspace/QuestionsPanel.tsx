@@ -100,8 +100,14 @@ export function QuestionsPanel({ questions, dispatch, focusId, focusNonce }: Que
       <AddForm
         label="Add a question"
         placeholder="Add your own question"
-        onAdd={(text) =>
-          dispatch({ type: 'addQuestion', id: newId(), question: text, priority: 'medium' })
+        withPriority
+        onAdd={(text, priority) =>
+          dispatch({
+            type: 'addQuestion',
+            id: newId(),
+            question: text,
+            priority: priority ?? 'medium',
+          })
         }
       />
     </div>

@@ -7,6 +7,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
+import type { Priority } from '../../shared/categories';
 import { ArrowDownIcon, ArrowUpIcon, EditIcon, PlusIcon, TrashIcon } from '../components/icons';
 
 interface EditableTextProps {
@@ -175,19 +176,29 @@ export function RowControls({ label, index, count, onMove, onDelete }: RowContro
 interface AddFormProps {
   label: string;
   placeholder: string;
-  onAdd: (text: string) => void;
+  onAdd: (text: string, priority?: Priority) => void;
+  /** Show a High / Medium / Low picker (default Medium). */
+  withPriority?: boolean;
 }
 
+const PRIORITY_CHOICES: { value: Priority; label: string }[] = [
+  { value: 'high', label: 'High' },
+  { value: 'medium', label: 'Medium' },
+  { value: 'low', label: 'Low' },
+];
+
 /** Single-line input + Add button for appending a user-written entry. */
-export function AddForm({ label, placeholder, onAdd }: AddFormProps) {
+export function AddForm({ label, placeholder, onAdd, withPriority }: AddFormProps) {
   const [text, setText] = useState('');
+  const [priority, setPriority] = useState<Priority>('medium');
   const id = useId();
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const value = text.trim();
     if (!value) return;
-    onAdd(value);
+    onAdd(value, withPriority ? priority : undefined);
     setText('');
+    setPriority('medium');
   };
   return (
     <form className="ws-add-form" onSubmit={submit}>
@@ -201,6 +212,23 @@ export function AddForm({ label, placeholder, onAdd }: AddFormProps) {
         placeholder={placeholder}
         onChange={(e) => setText(e.target.value)}
       />
+      {withPriority && (
+        <fieldset className="ws-priority-picker">
+          <legend className="ws-field-label">Priority</legend>
+          {PRIORITY_CHOICES.map((c) => (
+            <label key={c.value} className={`ws-priority-option ws-priority-option-${c.value}`}>
+              <input
+                type="radio"
+                name={`${id}-priority`}
+                value={c.value}
+                checked={priority === c.value}
+                onChange={() => setPriority(c.value)}
+              />{' '}
+              {c.label}
+            </label>
+          ))}
+        </fieldset>
+      )}
       <button type="submit" className="btn btn-secondary" disabled={!text.trim()}>
         <PlusIcon /> Add
       </button>

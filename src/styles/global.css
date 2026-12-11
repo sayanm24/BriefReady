@@ -73,9 +73,8 @@ svg {
 }
 
 :focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-  border-radius: var(--radius-sm);
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-offset);
 }
 
 .visually-hidden {
@@ -130,11 +129,59 @@ svg {
 }
 
 .card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  background: var(--neu-bg);
+  border: 1px solid rgba(255, 255, 255, 0.6);
   border-radius: var(--radius-lg);
   padding: var(--space-5);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--neu-raised);
+}
+
+/* Buttons: glossy white pills at rest; every button turns into an orange gel on hover.
+   No outer ring or wide glow, so the hover state never reads as a pill inside a pill. */
+.btn,
+.btn-icon {
+  --btn-white-bg: linear-gradient(180deg, #fffefb 0%, #f4f1ea 100%);
+  --btn-white-shadow:
+    inset 0 1px 0 #fffefb, inset 0 -2px 4px rgba(120, 95, 50, 0.07),
+    6px 6px 14px rgba(190, 182, 166, 0.55), -5px -5px 12px rgba(255, 254, 251, 0.9);
+  --btn-orange-bg: linear-gradient(180deg, #f29a4c 0%, #e0761c 55%, #cf6209 100%);
+  --btn-orange-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.75), inset 0 -3px 6px rgba(148, 63, 4, 0.25),
+    0 4px 10px rgba(207, 98, 9, 0.3);
+  position: relative;
+  isolation: isolate;
+  cursor: pointer;
+  color: var(--color-ink);
+  background: var(--btn-white-bg);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--btn-white-shadow);
+  transition:
+    transform var(--duration-base) var(--ease-standard),
+    box-shadow var(--duration-base) var(--ease-standard),
+    background var(--duration-base) var(--ease-standard),
+    color var(--duration-base) var(--ease-standard);
+}
+/* Glossy highlight across the top half, shown only in the orange state */
+.btn::before,
+.btn-icon::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 3px;
+  left: 14%;
+  right: 14%;
+  height: 46%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-base) var(--ease-standard);
+}
+.btn:focus-visible,
+.btn-icon:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-offset);
 }
 
 .btn {
@@ -143,50 +190,46 @@ svg {
   justify-content: center;
   gap: var(--space-2);
   min-height: 44px;
-  padding: var(--space-2) var(--space-5);
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-6);
   font-family: var(--font-ui);
   font-size: var(--text-md);
   font-weight: var(--weight-semibold);
   line-height: 1.2;
   text-decoration: none;
-  cursor: pointer;
-  transition:
-    background-color var(--duration-base) var(--ease-standard),
-    border-color var(--duration-base) var(--ease-standard),
-    color var(--duration-base) var(--ease-standard);
-}
-.btn:disabled,
-.btn[aria-disabled='true'] {
-  cursor: not-allowed;
-  opacity: 0.6;
 }
 
-.btn-primary {
-  background: var(--color-blue);
-  color: var(--color-on-primary);
-}
-/* Hover turns blue to orange; dark text keeps AA contrast on the orange. */
-.btn-primary:hover:not(:disabled) {
-  background: var(--color-orange);
+.btn:hover:not(:disabled):not([aria-disabled='true']),
+.btn-icon:hover:not(:disabled) {
+  background: var(--btn-orange-bg);
+  border-color: rgba(245, 190, 140, 0.95);
+  box-shadow: var(--btn-orange-shadow);
   color: var(--color-ink);
+  transform: translateY(-2px);
+}
+.btn:hover:not(:disabled):not([aria-disabled='true'])::before,
+.btn-icon:hover:not(:disabled)::before {
+  opacity: 1;
+}
+.btn:active:not(:disabled):not([aria-disabled='true']),
+.btn-icon:active:not(:disabled),
+.btn[aria-pressed='true'] {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 5px rgba(148, 63, 4, 0.3),
+    0 2px 5px rgba(207, 98, 9, 0.2);
 }
 
-.btn-secondary {
-  background: var(--color-surface);
-  color: var(--color-blue);
-  border-color: var(--color-border-strong);
-}
-.btn-secondary:hover:not(:disabled) {
-  background: var(--color-orange-light);
-  border-color: var(--color-orange);
-  color: var(--color-orange-text);
+.btn:disabled,
+.btn[aria-disabled='true'],
+.btn-icon:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none;
 }
 
 .btn-small {
   min-height: 36px;
-  padding: var(--space-1) var(--space-3);
+  padding: var(--space-1) var(--space-4);
   font-size: var(--text-sm);
 }
 
@@ -198,22 +241,9 @@ svg {
   width: 40px;
   height: 40px;
   padding: 0;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  color: var(--color-text);
-  cursor: pointer;
-  transition: background-color var(--duration-fast) var(--ease-standard);
-}
-.btn-icon:hover:not(:disabled) {
-  background: var(--color-orange-light);
-  color: var(--color-orange-text);
-  border-color: var(--color-orange);
 }
 .btn-icon:disabled {
   color: var(--color-muted);
-  cursor: not-allowed;
-  opacity: 0.6;
 }
 .btn-icon svg {
   width: 18px;
@@ -258,6 +288,10 @@ svg {
   font-weight: var(--weight-semibold);
   line-height: 1.4;
   white-space: nowrap;
+  background: var(--neu-bg);
+  box-shadow:
+    2px 2px 4px var(--neu-dark),
+    -2px -2px 4px var(--neu-light);
 }
 .tag svg {
   width: 14px;
@@ -297,14 +331,15 @@ svg {
   width: 100%;
   min-height: 220px;
   padding: var(--space-4);
-  border: 1px solid var(--color-border-strong);
+  border: 1px solid transparent;
   border-radius: var(--radius-md);
-  background: var(--color-surface);
+  background: var(--neu-bg);
+  box-shadow: var(--neu-inset);
   resize: vertical;
 }
 .textarea:focus-visible {
   border-color: var(--color-blue);
-  border-radius: var(--radius-md);
+  outline-offset: 2px;
 }
 .textarea[aria-invalid='true'] {
   border-color: var(--color-error);
@@ -342,13 +377,13 @@ mark.quote-highlight.is-active {
 
 @keyframes pulse {
   0% {
-    box-shadow: 0 0 0 0 rgba(240, 124, 26, 0.55);
+    box-shadow: 0 0 0 0 rgba(217, 106, 14, 0.55);
   }
   70% {
-    box-shadow: 0 0 0 8px rgba(240, 124, 26, 0);
+    box-shadow: 0 0 0 8px rgba(217, 106, 14, 0);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(240, 124, 26, 0);
+    box-shadow: 0 0 0 0 rgba(217, 106, 14, 0);
   }
 }
 .pulse {
@@ -377,9 +412,7 @@ mark.quote-highlight.is-active {
   border-bottom: 3px solid var(--color-orange);
 }
 .app-header :focus-visible {
-  box-shadow:
-    0 0 0 3px var(--color-header-bg),
-    0 0 0 5px var(--color-header-text);
+  outline-color: var(--color-header-text);
 }
 .app-header-inner {
   display: flex;
@@ -549,30 +582,30 @@ mark.quote-highlight.is-active {
   gap: var(--space-4);
   width: 100%;
   padding: var(--space-4) var(--space-5);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  background: var(--neu-bg);
+  border: 1px solid rgba(255, 255, 255, 0.6);
   border-radius: var(--radius-lg);
-  /* An inset shadow, not a thick left border, so the accent follows the rounded corners. */
-  box-shadow: inset 4px 0 0 var(--color-blue);
+  /* Inset accent stripe (follows the rounded corners) plus the raised soft shadow. */
+  box-shadow:
+    inset 4px 0 0 var(--color-blue),
+    var(--neu-raised);
   text-align: left;
   cursor: pointer;
   transition:
     border-color var(--duration-base) var(--ease-standard),
-    box-shadow var(--duration-base) var(--ease-standard),
-    background-color var(--duration-base) var(--ease-standard);
+    box-shadow var(--duration-base) var(--ease-standard);
 }
-.example-card:hover {
-  border-color: var(--color-orange);
-  background: var(--color-orange-light);
-  box-shadow:
-    inset 4px 0 0 var(--color-orange),
-    var(--shadow-md);
-}
+.example-card:hover,
 .example-card:focus-visible {
-  border-color: var(--color-orange);
+  border-color: rgba(217, 106, 14, 0.35);
   box-shadow:
     inset 4px 0 0 var(--color-orange),
-    var(--focus-ring);
+    var(--neu-raised);
+}
+.example-card:active {
+  box-shadow:
+    inset 4px 0 0 var(--color-orange),
+    var(--neu-inset);
 }
 .example-card .example-cta {
   transition: color var(--duration-base) var(--ease-standard);

@@ -1,4 +1,13 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from 'react';
 import type { AnalyzeResult } from '../../shared/types';
 import { MAX_INPUT_CHARS } from '../../shared/categories';
 import { validateInput } from '../../shared/validateInput';
@@ -7,6 +16,7 @@ import { loadLastSession } from '../state/persistence';
 import { ExamplePicker } from './ExamplePicker';
 import { HowItWorks } from './HowItWorks';
 import { AlertIcon, ArrowRightIcon } from './icons';
+import '../styles/scan.css';
 
 interface PasteScreenProps {
   initialText?: string;
@@ -15,10 +25,196 @@ interface PasteScreenProps {
 
 const fmt = (n: number) => n.toLocaleString('en-US');
 
+/** Minimum time the scanning screen stays visible (starts when the zoom starts). */
+const SCAN_MIN_MS = 5000;
+/** Home details fade/slide away before the message box zooms. */
+const LEAVE_MS = 320;
+/** Message box zooms from the textarea to the enlarged scan box. */
+const ZOOM_MS = 700;
+const ZOOM_EASE = 'cubic-bezier(0.2, 0, 0, 1)';
+const CAPTION_MS = 1250;
+const SCAN_CAPTIONS = [
+  'Reading the message…',
+  'Finding what the client asked for…',
+  'Checking every quote…',
+  'Spotting missing decisions…',
+];
+
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' &&
+  typeof window.matchMedia === 'function' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+interface Span {
+  start: number;
+  end: number;
+}
+
+/** Client quotes found (case-insensitively) in the original, sorted, without overlaps. */
+function findQuoteSpans(text: string, result: AnalyzeResult | null): Span[] {
+  if (!result) return [];
+  const lower = text.toLowerCase();
+  const quotes = [
+    result.title?.quote.text,
+    ...result.items.flatMap((item) => item.quotes.map((q) => q.text)),
+  ];
+  const seen = new Set<string>();
+  const found: Span[] = [];
+  for (const q of quotes) {
+    const needle = q?.trim().toLowerCase();
+    if (!needle || seen.has(needle)) continue;
+    seen.add(needle);
+    const start = lower.indexOf(needle);
+    if (start === -1) continue;
+    const end = start + needle.length;
+    // Guard against case-mapping that changes string length.
+    if (text.slice(start, end).toLowerCase() !== needle) continue;
+    found.push({ start, end });
+  }
+  found.sort((a, b) => a.start - b.start || b.end - a.end);
+  const spans: Span[] = [];
+  let lastEnd = -1;
+  for (const s of found) {
+    if (s.start >= lastEnd) {
+      spans.push(s);
+      lastEnd = s.end;
+    }
+  }
+  return spans;
+}
+
+interface ScanScreenProps {
+  text: string;
+  result: AnalyzeResult | null;
+  from: DOMRect | null;
+}
+
+function ScanScreen({ text, result, from }: ScanScreenProps) {
+  const [step, setStep] = useState(0);
+  const [reduced] = useState(prefersReducedMotion);
+  const [sweeping, setSweeping] = useState(() => reduced || !from);
+  const [lit, setLit] = useState<ReadonlySet<number>>(() => new Set());
+  const boxRef = useRef<HTMLDivElement>(null);
+  const textRef = useRef<HTMLDivElement>(null);
+  const lineRef = useRef<HTMLDivElement>(null);
+  const spans = useMemo(() => findQuoteSpans(text, result), [text, result]);
+
+  // FLIP: start the scan box at the textarea's rect and zoom it into place.
+  useLayoutEffect(() => {
+    const box = boxRef.current;
+    if (!box || !from || reduced || typeof box.animate !== 'function') return;
+    const to = box.getBoundingClientRect();
+    if (!to.width || !to.height) return;
+    const dx = from.left - to.left;
+    const dy = from.top - to.top;
+    // One scale for both axes so the text zooms in without stretching.
+    const scale = from.width / to.width;
+    const anim = box.animate(
+      [
+        { transformOrigin: '0 0', transform: `translate(${dx}px, ${dy}px) scale(${scale})` },
+        { transformOrigin: '0 0', transform: 'none' },
+      ],
+      { duration: ZOOM_MS, easing: ZOOM_EASE },
+    );
+    anim.onfinish = () => setSweeping(true);
+    return () => anim.cancel();
+  }, [from, reduced]);
+
+  // The form unmounts when the scan starts; move focus here so it is not lost on <body>.
+  useEffect(() => {
+    textRef.current?.focus({ preventScroll: true });
+  }, []);
+
+  useEffect(() => {
+    const id = window.setInterval(() => setStep((s) => (s + 1) % SCAN_CAPTIONS.length), CAPTION_MS);
+    return () => window.clearInterval(id);
+  }, []);
+
+  // Light each quote once the sweep line has crossed it (in sweep order, also late arrivals).
+  useEffect(() => {
+    const textEl = textRef.current;
+    const line = lineRef.current;
+    if (reduced || !sweeping || !textEl || !line || spans.length === 0) return;
+    const boxTop = textEl.getBoundingClientRect().top;
+    const overflow = textEl.scrollHeight > textEl.clientHeight + 1;
+    // Positions as fractions when the text scrolls, so every quote is reached.
+    const marks = Array.from(textEl.querySelectorAll<HTMLElement>('mark[data-start]')).map((el) => {
+      const r = el.getBoundingClientRect();
+      const y = r.top - boxTop + r.height / 2;
+      return {
+        start: Number(el.dataset.start),
+        pos: overflow ? (y + textEl.scrollTop) / textEl.scrollHeight : y,
+      };
+    });
+    const done = new Set<number>();
+    let lo = Infinity;
+    let hi = -Infinity;
+    let raf = 0;
+    const tick = () => {
+      const y = line.getBoundingClientRect().top - textEl.getBoundingClientRect().top;
+      const p = overflow ? y / textEl.clientHeight : y;
+      lo = Math.min(lo, p);
+      hi = Math.max(hi, p);
+      const fresh = marks.filter((m) => !done.has(m.start) && m.pos >= lo && m.pos <= hi);
+      if (fresh.length) {
+        fresh.forEach((m) => done.add(m.start));
+        setLit((prev) => new Set([...prev, ...fresh.map((m) => m.start)]));
+      }
+      if (done.size < marks.length) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [spans, sweeping, reduced]);
+
+  const parts: ReactNode[] = [];
+  let pos = 0;
+  for (const s of spans) {
+    if (s.start > pos) parts.push(text.slice(pos, s.start));
+    const on = reduced || lit.has(s.start);
+    parts.push(
+      <mark
+        key={s.start}
+        data-start={s.start}
+        className={on ? 'quote-highlight scan-mark is-lit' : 'quote-highlight scan-mark'}
+      >
+        {text.slice(s.start, s.end)}
+      </mark>,
+    );
+    pos = s.end;
+  }
+  if (pos < text.length) parts.push(text.slice(pos));
+
+  return (
+    <div className={from && !reduced ? 'scan-screen' : 'scan-screen no-flip'}>
+      <h1 className="visually-hidden">Reviewing the client&rsquo;s message</h1>
+      <div ref={boxRef} className={sweeping ? 'scan-box is-sweeping' : 'scan-box'}>
+        <div
+          ref={textRef}
+          className="scan-text client-words"
+          aria-label="Client’s message"
+          tabIndex={0}
+        >
+          {parts}
+        </div>
+        <div className="scan-sweep" aria-hidden="true">
+          <div ref={lineRef} className="scan-line" />
+        </div>
+      </div>
+      <p className="scan-caption" role="status" aria-live="polite">
+        <span className="scan-caption-dot" aria-hidden="true" />
+        <span key={step} className="scan-caption-text">
+          {SCAN_CAPTIONS[step]}
+        </span>
+      </p>
+    </div>
+  );
+}
+
 export function PasteScreen({ initialText = '', onReady }: PasteScreenProps) {
   const [text, setText] = useState(initialText);
   const [touched, setTouched] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [lastSession] = useState(() => {
     try {
@@ -30,6 +226,12 @@ export function PasteScreen({ initialText = '', onReady }: PasteScreenProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const errorRef = useRef<HTMLDivElement>(null);
   const mounted = useRef(true);
+  const [scanText, setScanText] = useState<string | null>(null);
+  const [scanResult, setScanResult] = useState<AnalyzeResult | null>(null);
+  const [scanFrom, setScanFrom] = useState<DOMRect | null>(null);
+  const timers = useRef<number[]>([]);
+  // Set synchronously so two fast clicks cannot start two scans.
+  const busy = useRef(false);
 
   const ids = {
     input: useId(),
@@ -40,10 +242,44 @@ export function PasteScreen({ initialText = '', onReady }: PasteScreenProps) {
 
   useEffect(() => {
     mounted.current = true;
+    const pending = timers.current;
     return () => {
       mounted.current = false;
+      pending.forEach((id) => window.clearTimeout(id));
+      pending.length = 0;
     };
   }, []);
+
+  function wait(ms: number) {
+    return new Promise<void>((resolve) => {
+      timers.current.push(window.setTimeout(resolve, ms));
+    });
+  }
+
+  /** Fade the home details away, then swap to the scan screen zooming from the textarea. */
+  async function enterScan(original: string) {
+    setLoading(true);
+    setText(original);
+    const reduced = prefersReducedMotion();
+    if (!reduced) {
+      setLeaving(true);
+      await wait(LEAVE_MS);
+      if (!mounted.current) return;
+    }
+    setScanFrom(textareaRef.current?.getBoundingClientRect() ?? null);
+    setLeaving(false);
+    setScanText(original);
+  }
+
+  async function scanThenReady(original: string, result: AnalyzeResult) {
+    if (busy.current) return;
+    busy.current = true;
+    setScanResult(result);
+    await enterScan(original);
+    if (!mounted.current) return;
+    await wait(SCAN_MIN_MS);
+    if (mounted.current) onReady(original, result);
+  }
 
   const validation = validateInput(text);
   const showFieldError = touched && !validation.ok;
@@ -51,7 +287,7 @@ export function PasteScreen({ initialText = '', onReady }: PasteScreenProps) {
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    if (loading) return;
+    if (busy.current) return;
     setTouched(true);
     setError(null);
     const v = validateInput(text);
@@ -59,13 +295,26 @@ export function PasteScreen({ initialText = '', onReady }: PasteScreenProps) {
       textareaRef.current?.focus();
       return;
     }
-    setLoading(true);
+    busy.current = true;
+    setScanResult(null);
+    const analysis = analyzeText(v.text).then((result) => {
+      // Highlights start as soon as the result is known.
+      if (mounted.current) setScanResult(result);
+      return result;
+    });
+    analysis.catch(() => {}); // handled below; avoids an early unhandled-rejection warning
     try {
-      const result = await analyzeText(v.text);
+      await enterScan(v.text);
+      if (!mounted.current) return;
+      const [result] = await Promise.all([analysis, wait(SCAN_MIN_MS)]);
       if (!mounted.current) return;
       onReady(v.text, result);
     } catch (err) {
       if (!mounted.current) return;
+      busy.current = false;
+      setLeaving(false);
+      setScanText(null);
+      setScanResult(null);
       setError(
         err instanceof Error && err.message
           ? err.message
@@ -78,8 +327,20 @@ export function PasteScreen({ initialText = '', onReady }: PasteScreenProps) {
 
   const describedBy = [ids.count, ids.hint, ids.privacy].join(' ');
 
+  if (scanText !== null) {
+    return (
+      <main id="main" className="container paste-main">
+        <ScanScreen text={scanText} result={scanResult} from={scanFrom} />
+      </main>
+    );
+  }
+
   return (
-    <main id="main" className="container paste-main">
+    <main
+      id="main"
+      className={leaving ? 'container paste-main is-leaving' : 'container paste-main'}
+      aria-busy={loading || undefined}
+    >
       <h1>Turn a client message into a clear brief</h1>
       <p className="paste-intro">
         Paste what the client sent you. We&rsquo;ll show what is confirmed, what is unclear and what
@@ -100,7 +361,7 @@ export function PasteScreen({ initialText = '', onReady }: PasteScreenProps) {
           onBlur={() => text.length > 0 && setTouched(true)}
           aria-describedby={describedBy}
           aria-invalid={showFieldError || undefined}
-          disabled={loading}
+          readOnly={loading}
           placeholder="e.g. Namaste! We'd like a new website for our sweet shop in Pune before Diwali…"
           spellCheck
         />
@@ -118,7 +379,7 @@ export function PasteScreen({ initialText = '', onReady }: PasteScreenProps) {
           </span>
         </div>
         <p id={ids.privacy} className="privacy-note">
-          Your text is sent to an AI service to be reviewed. Remove private details first.
+          Remove private details before you paste.
         </p>
 
         <div className="paste-actions">
@@ -128,16 +389,8 @@ export function PasteScreen({ initialText = '', onReady }: PasteScreenProps) {
             disabled={loading}
             aria-describedby={ids.privacy}
           >
-            {loading ? 'Reviewing…' : 'Review request'}
+            Review request
           </button>
-          <span role="status" className="loading-note">
-            {loading && (
-              <>
-                <span className="spinner" aria-hidden="true" />
-                Reviewing&hellip; this can take up to 30 seconds
-              </>
-            )}
-          </span>
         </div>
 
         {error && (
@@ -148,7 +401,7 @@ export function PasteScreen({ initialText = '', onReady }: PasteScreenProps) {
         )}
       </form>
 
-      {lastSession && !loading && (
+      {lastSession && (!loading || leaving) && (
         <p className="resume-row">
           <button
             type="button"
@@ -160,7 +413,7 @@ export function PasteScreen({ initialText = '', onReady }: PasteScreenProps) {
         </p>
       )}
 
-      <ExamplePicker onPick={onReady} disabled={loading} />
+      <ExamplePicker onPick={scanThenReady} disabled={loading} />
       <HowItWorks />
     </main>
   );
