@@ -124,6 +124,8 @@
   box-shadow: var(--neu-raised-sm);
   padding: var(--space-2) var(--space-4);
   transition:
+    background-color var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard),
     box-shadow var(--duration-base) var(--ease-standard),
     color var(--duration-base) var(--ease-standard);
   font: inherit;
@@ -135,12 +137,19 @@
   gap: var(--space-2);
   min-height: 44px;
 }
-.ws-tab:hover {
+.ws-tab:hover:not(.is-active) {
   color: var(--color-orange-text);
 }
 .ws-tab.is-active {
-  color: var(--color-blue);
-  box-shadow: var(--neu-inset);
+  background: #1f4fd8;
+  border-color: #1f4fd8;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 30, 80, 0.25);
+}
+.ws-tab.is-active .ws-tab-count {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  box-shadow: none;
 }
 .ws-tab:focus-visible,
 .ws-point-button:focus-visible,
@@ -183,16 +192,29 @@
   color: var(--color-text);
   cursor: pointer;
   transition:
+    background-color var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard),
     box-shadow var(--duration-base) var(--ease-standard),
     color var(--duration-base) var(--ease-standard);
 }
-.ws-filter:hover {
+.ws-filter:hover:not(.is-active) {
   color: var(--color-orange-text);
 }
+/* Active filter: reversed colours (filled, white text). Order: All, Confirmed, Unclear, Missing. */
 .ws-filter.is-active {
-  color: var(--color-blue);
+  background: #1f4fd8;
+  border-color: #1f4fd8;
+  color: #ffffff;
   font-weight: var(--weight-semibold);
-  box-shadow: var(--neu-inset);
+  box-shadow: 0 2px 8px rgba(15, 30, 80, 0.25);
+}
+.ws-filter.is-active[data-status='unclear'] {
+  background: #b85407;
+  border-color: #b85407;
+}
+.ws-filter.is-active[data-status='missing'] {
+  background: #b42318;
+  border-color: #b42318;
 }
 .ws-group + .ws-group {
   margin-top: var(--space-6);

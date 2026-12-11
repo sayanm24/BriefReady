@@ -2,6 +2,10 @@ import { forwardRef } from 'react';
 import type { ItemStatus, ReviewItem } from '../../shared/types';
 import { AlertIcon, CheckIcon, DashIcon } from '../components/icons';
 
+import '../styles/statusBurst.css';
+
+const BURST_SLOTS = [0, 1, 2, 3, 4, 5];
+
 const STATUS_WORDS: Record<ItemStatus, string> = {
   confirmed: 'Confirmed',
   unclear: 'Unclear',
@@ -10,8 +14,14 @@ const STATUS_WORDS: Record<ItemStatus, string> = {
 
 function StatusTag({ status }: { status: ItemStatus }) {
   const Icon = status === 'confirmed' ? CheckIcon : status === 'unclear' ? AlertIcon : DashIcon;
+  const symbol = status === 'confirmed' ? '✓' : status === 'unclear' ? '?' : '!';
   return (
-    <span className={`tag tag-${status}`}>
+    <span className={`tag tag-${status} tag-burst tag-burst-${status}`}>
+      {BURST_SLOTS.map((n) => (
+        <span key={n} className="tag-burst-sym" aria-hidden="true">
+          {symbol}
+        </span>
+      ))}
       <Icon aria-hidden="true" /> {STATUS_WORDS[status]}
     </span>
   );

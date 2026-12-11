@@ -92,6 +92,31 @@ export const UndoIcon = (p: IconProps) => (
   </Icon>
 );
 
+export const ClipboardIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="5" y="4.5" width="14" height="16.5" rx="2" />
+    <path d="M9 4.5V3.5h6v1" />
+    <rect x="9" y="3" width="6" height="3.5" rx="1" />
+    <path d="M8.5 11h7M8.5 15h5" />
+  </Icon>
+);
+
+export const ScanIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="10.5" cy="10.5" r="6" />
+    <path d="M15 15l5 5" />
+    <path d="M8 10.5h5" />
+  </Icon>
+);
+
+export const AskIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M4 5.5A2.5 2.5 0 016.5 3h11A2.5 2.5 0 0120 5.5v8a2.5 2.5 0 01-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 014 14.5v-9z" />
+    <path d="M10 7.8a2.1 2.1 0 014 .7c0 1.4-2 1.7-2 3" />
+    <path d="M12 13.6h.01" />
+  </Icon>
+);
+
 export const CopyIcon = (p: IconProps) => (
   <Icon {...p}>
     <rect x="9" y="9" width="11" height="11" rx="2" />

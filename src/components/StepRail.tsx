@@ -1,0 +1,168 @@
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ComponentType,
+} from 'react';
+import { AskIcon, ClipboardIcon, EditIcon, ScanIcon } from './icons';
+import '../styles/rail.css';
+
+export type StepId = 'paste' | 'review' | 'edit' | 'ask';
+
+const STEPS: { id: StepId; label: string; Icon: ComponentType<{ size?: number }> }[] = [
+  { id: 'paste', label: 'Paste', Icon: ClipboardIcon },
+  { id: 'review', label: 'Review', Icon: ScanIcon },
+  { id: 'edit', label: 'Edit', Icon: EditIcon },
+  { id: 'ask', label: 'Ask', Icon: AskIcon },
+];
+
+interface StepRailProps {
+  current: StepId;
+  /** Steps that can't be reached yet are shown dimmed with aria-disabled. */
+  isEnabled: (id: StepId) => boolean;
+  onSelect: (id: StepId) => void;
+}
+
+/** True while the scroll intro ([data-scroll-intro]) still covers the viewport. */
+function useIntroCovering(): boolean {
+  const [covering, setCovering] = useState(false);
+
+  useEffect(() => {
+    let target: Element | null = null;
+    let io: IntersectionObserver | null = null;
+
+    const attach = () => {
+      const next = document.querySelector('[data-scroll-intro]');
+      if (next === target) return;
+      io?.disconnect();
+      io = null;
+      target = next;
+      if (!next || typeof IntersectionObserver === 'undefined') {
+        setCovering(false);
+        return;
+      }
+      // Bottom margin of -50%: intersecting means the intro still fills the top half of the screen.
+      io = new IntersectionObserver(
+        (entries) => {
+          const last = entries[entries.length - 1];
+          if (last) setCovering(last.isIntersecting);
+        },
+        { rootMargin: '0px 0px -50% 0px' },
+      );
+      io.observe(next);
+    };
+
+    attach();
+    const mo = new MutationObserver(attach);
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      mo.disconnect();
+      io?.disconnect();
+    };
+  }, []);
+
+  return covering;
+}
+
+export function StepRail({ current, isEnabled, onSelect }: StepRailProps) {
+  const index = Math.max(
+    0,
+    STEPS.findIndex((s) => s.id === current),
+  );
+  const navRef = useRef<HTMLElement>(null);
+  const [widths, setWidths] = useState<Partial<Record<StepId, number>>>({});
+  const [open, setOpen] = useState<StepId | null>(null);
+  const hidden = useIntroCovering();
+
+  // Each pill's natural width, so the rail can widen to fit the hovered one.
+  useLayoutEffect(() => {
+    const measure = () => {
+      const next: Partial<Record<StepId, number>> = {};
+      navRef.current?.querySelectorAll<HTMLElement>('.rail-btn').forEach((btn) => {
+        const pill = btn.querySelector<HTMLElement>('.rail-pill');
+        // Full natural width: icon + label + padding (scrollWidth covers any overflow).
+        if (pill) {
+          next[btn.dataset.step as StepId] = Math.ceil(
+            Math.max(pill.getBoundingClientRect().width, pill.scrollWidth, pill.offsetWidth),
+          );
+        }
+      });
+      setWidths((prev) => {
+        const same = STEPS.every((s) => prev[s.id] === next[s.id]);
+        return same ? prev : next;
+      });
+    };
+    measure();
+    let alive = true;
+    void document.fonts?.ready.then(() => {
+      if (alive) measure();
+    });
+    window.addEventListener('resize', measure);
+    return () => {
+      alive = false;
+      window.removeEventListener('resize', measure);
+    };
+  }, []);
+
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    if (hidden) nav.setAttribute('inert', '');
+    else nav.removeAttribute('inert');
+  }, [hidden]);
+
+  return (
+    <nav
+      ref={navRef}
+      className={`rail${hidden ? ' is-hidden' : ''}${open ? ' is-open' : ''}`}
+      aria-label="Steps"
+      aria-hidden={hidden ? true : undefined}
+      style={
+        {
+          '--rail-index': index,
+          '--rail-pill-w': `${open ? (widths[open] ?? 0) : 0}px`,
+        } as CSSProperties
+      }
+    >
+      <span className="rail-ledger" aria-hidden="true" />
+      <ol className="rail-list">
+        {STEPS.map(({ id, label, Icon }) => {
+          const active = id === current;
+          const enabled = isEnabled(id);
+          return (
+            <li
+              key={id}
+              className="rail-item"
+              onPointerEnter={() => setOpen(id)}
+              onPointerLeave={() => setOpen((o) => (o === id ? null : o))}
+              onFocus={(e) => {
+                if (e.target.matches(':focus-visible')) setOpen(id);
+              }}
+              onBlur={() => setOpen((o) => (o === id ? null : o))}
+            >
+              <button
+                type="button"
+                className={`rail-btn${active ? ' is-active' : ''}${open === id ? ' is-open' : ''}`}
+                data-step={id}
+                aria-current={active ? 'step' : undefined}
+                aria-disabled={enabled ? undefined : true}
+                onClick={() => {
+                  if (enabled && !active) onSelect(id);
+                }}
+              >
+                <span className="rail-pill">
+                  <span className="rail-icon">
+                    <Icon size={18} />
+                  </span>
+                  <span className="rail-label">{label}</span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}

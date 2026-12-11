@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import type { AnalyzeResult } from '../../shared/types';
 import type { EntrySource, WorkspaceState } from '../../shared/briefModel';
 import { computeReadiness } from '../../shared/build/readiness';
@@ -23,18 +23,30 @@ interface WorkspaceProps {
   original: string;
   result: AnalyzeResult;
   onStartOver: () => void;
+  /** Controlled tab; omit to let the workspace manage it. */
+  tab?: TabId;
   onTabChange?: (tab: TabId) => void;
 }
 
-export function Workspace({ original, result, onStartOver, onTabChange }: WorkspaceProps) {
+export function Workspace({
+  original,
+  result,
+  onStartOver,
+  tab: tabProp,
+  onTabChange,
+}: WorkspaceProps) {
   const { state, canUndo, dispatch } = useWorkspace(original, result);
   const readiness = useMemo(() => computeReadiness(result), [result]);
-  const [tab, setTab] = useState<TabId>('review');
+  const [innerTab, setInnerTab] = useState<TabId>('review');
+  const tab = tabProp ?? innerTab;
+  const setTab = useCallback(
+    (next: TabId) => {
+      setInnerTab(next);
+      onTabChange?.(next);
+    },
+    [onTabChange],
+  );
   const tabRefs = useRef(new Map<TabId, HTMLButtonElement>());
-
-  useEffect(() => {
-    onTabChange?.(tab);
-  }, [tab, onTabChange]);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // Bumped to trigger scroll + pulse in the request panel (point clicked).

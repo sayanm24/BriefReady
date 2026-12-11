@@ -1,0 +1,273 @@
+/* Floating step rail: icon circles; the active step expands into an orange pill. */
+.rail {
+  --rail-dur: 350ms;
+  --rail-spring: cubic-bezier(0.34, 1.3, 0.64, 1);
+  --rail-row: 52px;
+  --rail-btn: 44px;
+  --rail-pad: 6px;
+  position: fixed;
+  z-index: 50;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  box-sizing: border-box;
+  padding: var(--rail-pad);
+  border-radius: 999px;
+  background: var(--color-blue, #1f4fd8);
+  color: #ffffff;
+  box-shadow:
+    0 10px 28px rgba(31, 79, 216, 0.28),
+    0 2px 8px rgba(15, 30, 80, 0.18);
+  transition:
+    /* No overshoot on size, so the pill never pokes past the edge mid-animation. */
+    width var(--rail-dur) var(--ease-standard),
+    padding var(--rail-dur) var(--ease-standard),
+    border-radius var(--rail-dur) var(--ease-standard),
+    opacity var(--rail-dur) var(--ease-standard),
+    transform var(--rail-dur) var(--rail-spring);
+}
+.rail.is-hidden {
+  opacity: 0;
+  transform: translate(-24px, -50%);
+  pointer-events: none;
+}
+@media (min-width: 720px) {
+  .rail {
+    width: 56px;
+  }
+  .rail.is-open {
+    /* Larger panel: 14px padding all round and softer corners, so the rounded
+       ends never cut into the first or last pill. */
+    --rail-pad: 14px;
+    border-radius: 28px;
+    width: calc(var(--rail-pill-w, 0px) + 28px);
+  }
+}
+
+.rail-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rail-item {
+  display: grid;
+  place-items: center start;
+  width: 100%;
+  height: var(--rail-row);
+}
+
+.rail-btn {
+  position: relative;
+  width: var(--rail-btn);
+  height: var(--rail-btn);
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #ffffff;
+  font: inherit;
+  cursor: pointer;
+}
+.rail-btn:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+.rail-btn:hover,
+.rail-btn:focus-visible {
+  z-index: 2;
+}
+.rail-btn.is-active {
+  z-index: 1;
+}
+.rail-btn[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* The pill is always its full natural width; clip-path reveals it (no layout work). */
+.rail-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  height: var(--rail-btn);
+  padding-right: 16px;
+  border-radius: 999px;
+  white-space: nowrap;
+  color: #ffffff;
+  background-color: transparent;
+  clip-path: inset(0 calc(100% - var(--rail-btn)) 0 0 round calc(var(--rail-btn) / 2));
+  transition:
+    clip-path var(--rail-dur) var(--rail-spring),
+    background-color var(--duration-base) var(--ease-standard),
+    box-shadow var(--duration-base) var(--ease-standard);
+}
+.rail-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--rail-btn);
+  height: var(--rail-btn);
+}
+.rail-label {
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  opacity: 0;
+  transform: translateX(-8px);
+  transition:
+    opacity var(--rail-dur) var(--ease-standard),
+    transform var(--rail-dur) var(--rail-spring);
+}
+
+/* Active step: orange icon circle. Hovered/focused step expands into a labelled pill. */
+.rail-btn.is-active .rail-pill {
+  background-color: #b85407;
+  box-shadow:
+    inset 2px 2px 3px rgba(255, 255, 255, 0.25),
+    inset -2px -2px 5px rgba(90, 36, 0, 0.35);
+}
+@media (min-width: 720px) {
+  .rail-btn.is-open .rail-pill {
+    clip-path: inset(0 0 0 0 round calc(var(--rail-btn) / 2));
+  }
+  .rail-btn.is-open:not(.is-active) .rail-pill {
+    background-color: rgba(255, 255, 255, 0.16);
+  }
+  .rail-btn.is-open .rail-label {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Ledger: thin orange marker on the rail's edge that slides to the active row. */
+.rail-ledger {
+  position: absolute;
+  top: var(--rail-pad);
+  left: 2px;
+  width: 4px;
+  height: var(--rail-row);
+  transform: translateY(calc(var(--rail-index, 0) * 100%));
+  transition:
+    transform var(--rail-dur) var(--rail-spring),
+    top var(--rail-dur) var(--ease-standard);
+  pointer-events: none;
+}
+.rail-ledger::before {
+  content: '';
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  left: 0;
+  width: 3px;
+  border-radius: 2px;
+  background: #ffd9b3;
+  box-shadow: 0 0 6px rgba(255, 217, 179, 0.6);
+}
+
+/* Keep page content clear of the rail. */
+@media (min-width: 720px) {
+  .rail-shell {
+    padding-left: 76px;
+  }
+}
+
+/* Mobile: bottom floating bar, same behaviour along the horizontal axis. */
+@media (max-width: 719.98px) {
+  .rail {
+    --rail-btn: 40px;
+    top: auto;
+    bottom: 12px;
+    left: 50%;
+    width: min(94vw, 380px);
+    transform: translateX(-50%);
+    padding: 4px 6px;
+  }
+  .rail.is-hidden {
+    transform: translate(-50%, 24px);
+  }
+  .rail-list {
+    flex-direction: row;
+  }
+  .rail-item {
+    flex: 1 1 0;
+    justify-items: center;
+    width: auto;
+  }
+  .rail-pill {
+    padding-right: 12px;
+  }
+  .rail-label {
+    font-size: var(--text-xs);
+  }
+  .rail-ledger {
+    top: auto;
+    bottom: 1px;
+    left: 6px;
+    width: calc((100% - 12px) / 4);
+    height: 4px;
+    transform: translateX(calc(var(--rail-index, 0) * 100%));
+  }
+  .rail-ledger::before {
+    top: auto;
+    bottom: 0;
+    left: 50%;
+    margin-left: calc(var(--rail-btn) / -2);
+    width: var(--rail-btn);
+    height: 3px;
+  }
+  .rail-shell {
+    padding-bottom: 84px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail,
+  .rail-pill,
+  .rail-label,
+  .rail-ledger {
+    transition: none;
+  }
+}
+
+/* Desktop: permanently expanded box (no oval, no hover expansion).
+   Every step shows its icon and label; buttons are rounded rectangles. */
+@media (min-width: 720px) {
+  .rail,
+  .rail.is-open {
+    --rail-pad: 10px;
+    width: auto;
+    padding: var(--rail-pad);
+    border-radius: 18px;
+  }
+  .rail-btn {
+    width: 100%;
+    border-radius: 12px;
+  }
+  .rail-btn:focus-visible {
+    outline-offset: 1px;
+  }
+  .rail-pill,
+  .rail-btn.is-open .rail-pill {
+    position: static;
+    width: 100%;
+    border-radius: 12px;
+    clip-path: none;
+  }
+  .rail-label,
+  .rail-btn.is-open .rail-label {
+    opacity: 1;
+    transform: none;
+  }
+  .rail-btn:not(.is-active):hover .rail-pill,
+  .rail-btn:not(.is-active):focus-visible .rail-pill {
+    background-color: rgba(255, 255, 255, 0.16);
+  }
+  .rail-shell {
+    padding-left: 180px;
+  }
+}

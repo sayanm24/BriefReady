@@ -72,6 +72,7 @@ export function ReviewPanel({ items, selectedId, focusNonce, onSelect }: ReviewP
           <button
             key={f}
             type="button"
+            data-status={f}
             className={`ws-filter${filter === f ? ' is-active' : ''}`}
             aria-pressed={filter === f}
             onClick={() => setFilter(f)}

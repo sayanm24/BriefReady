@@ -1,13 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AnalyzeResult } from '../shared/types';
-import { Header, type StepId } from './components/Header';
 import { PasteScreen } from './components/PasteScreen';
+import { StepRail, type StepId } from './components/StepRail';
 import { Workspace, type TabId } from './workspace/Workspace';
 
 const STEP_FOR_TAB: Record<TabId, StepId> = { review: 'review', brief: 'edit', questions: 'ask' };
+const TAB_FOR_STEP: Record<Exclude<StepId, 'paste'>, TabId> = {
+  review: 'review',
+  edit: 'brief',
+  ask: 'questions',
+};
 
+// On the paste view `result` keeps the last analysis (if any) so the rail can jump back in.
 type AppState =
-  | { view: 'paste'; original: string; result: null }
+  | { view: 'paste'; original: string; result: AnalyzeResult | null }
   | { view: 'workspace'; original: string; result: AnalyzeResult };
 
 export function App() {
@@ -32,21 +38,26 @@ export function App() {
       if ((e.state as { view?: string } | null)?.view === 'workspace') return;
       pushed.current = false;
       setState((s) =>
-        s.view === 'workspace' ? { view: 'paste', original: s.original, result: null } : s,
+        s.view === 'workspace' ? { view: 'paste', original: s.original, result: s.result } : s,
       );
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
-  const handleReady = useCallback((original: string, result: AnalyzeResult) => {
+  const enterWorkspace = useCallback((original: string, result: AnalyzeResult, nextTab: TabId) => {
     if (!pushed.current) {
       history.pushState({ view: 'workspace' }, '');
       pushed.current = true;
     }
-    setTab('review');
+    setTab(nextTab);
     setState({ view: 'workspace', original, result });
   }, []);
+
+  const handleReady = useCallback(
+    (original: string, result: AnalyzeResult) => enterWorkspace(original, result, 'review'),
+    [enterWorkspace],
+  );
 
   const handleStartOver = useCallback(() => {
     if (pushed.current) {
@@ -58,27 +69,52 @@ export function App() {
     setState({ view: 'paste', original: '', result: null });
   }, []);
 
+  // Back to the paste screen, keeping the text (same as the browser Back button).
+  const handleBackToPaste = useCallback(() => {
+    if (pushed.current) {
+      history.back();
+      return;
+    }
+    setState((s) => ({ view: 'paste', original: s.original, result: s.result }));
+  }, []);
+
+  const handleStep = (step: StepId) => {
+    if (step === 'paste') {
+      if (state.view === 'workspace') handleBackToPaste();
+      return;
+    }
+    const nextTab = TAB_FOR_STEP[step];
+    if (state.view === 'workspace') setTab(nextTab);
+    else if (state.result) enterWorkspace(state.original, state.result, nextTab);
+  };
+
+  const current: StepId = state.view === 'paste' ? 'paste' : STEP_FOR_TAB[tab];
+
   return (
     <>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <Header
-        current={state.view === 'paste' ? 'paste' : STEP_FOR_TAB[tab]}
-        onHome={state.view === 'workspace' ? handleStartOver : undefined}
+      <StepRail
+        current={current}
+        isEnabled={(id) => id === 'paste' || state.result !== null}
+        onSelect={handleStep}
       />
-      {state.view === 'workspace' ? (
-        <div id="main" tabIndex={-1}>
-          <Workspace
-            original={state.original}
-            result={state.result}
-            onStartOver={handleStartOver}
-            onTabChange={setTab}
-          />
-        </div>
-      ) : (
-        <PasteScreen initialText={state.original} onReady={handleReady} />
-      )}
+      <div className="rail-shell">
+        {state.view === 'workspace' ? (
+          <div id="main" tabIndex={-1}>
+            <Workspace
+              original={state.original}
+              result={state.result}
+              onStartOver={handleStartOver}
+              tab={tab}
+              onTabChange={setTab}
+            />
+          </div>
+        ) : (
+          <PasteScreen initialText={state.original} onReady={handleReady} />
+        )}
+      </div>
     </>
   );
 }

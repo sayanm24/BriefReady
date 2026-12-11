@@ -8,6 +8,7 @@ import {
   type FormEvent,
   type ReactNode,
 } from 'react';
+import { flushSync } from 'react-dom';
 import type { AnalyzeResult } from '../../shared/types';
 import { MAX_INPUT_CHARS } from '../../shared/categories';
 import { validateInput } from '../../shared/validateInput';
@@ -16,7 +17,11 @@ import { loadLastSession } from '../state/persistence';
 import { ExamplePicker } from './ExamplePicker';
 import { HowItWorks } from './HowItWorks';
 import { AlertIcon, ArrowRightIcon } from './icons';
+import { ScrollIntro } from './scrollIntro/ScrollIntro';
 import '../styles/scan.css';
+
+/** The other screens/rail look this up; keep it stable. */
+const MAIN_HEADING_ID = 'paste-main-heading';
 
 interface PasteScreenProps {
   initialText?: string;
@@ -216,6 +221,10 @@ export function PasteScreen({ initialText = '', onReady }: PasteScreenProps) {
   const [loading, setLoading] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Set when the visitor picks a later intro step before pasting anything.
+  const [needPaste, setNeedPaste] = useState(false);
+  const [nudgeButton, setNudgeButton] = useState(false);
+  const submitRef = useRef<HTMLButtonElement>(null);
   const [lastSession] = useState(() => {
     try {
       return loadLastSession();
@@ -266,9 +275,59 @@ export function PasteScreen({ initialText = '', onReady }: PasteScreenProps) {
       await wait(LEAVE_MS);
       if (!mounted.current) return;
     }
-    setScanFrom(textareaRef.current?.getBoundingClientRect() ?? null);
-    setLeaving(false);
-    setScanText(original);
+    const from = textareaRef.current?.getBoundingClientRect() ?? null;
+    // The intro above the form unmounts with the scan screen; start that screen at the top.
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    flushSync(() => {
+      setScanFrom(from);
+      setLeaving(false);
+      setScanText(original);
+    });
+  }
+
+  /** Bring the main heading to the top of the view, below any fixed/sticky top bar. */
+  function scrollToMain() {
+    const heading = document.getElementById(MAIN_HEADING_ID);
+    if (!heading) return;
+    const hdr = document.querySelector('header');
+    const pos = hdr ? getComputedStyle(hdr).position : '';
+    const pinned = pos === 'fixed' || pos === 'sticky';
+    const bar = hdr && pinned ? hdr.getBoundingClientRect().bottom : 0;
+    const margin = parseFloat(getComputedStyle(heading).scrollMarginTop) || 0;
+    const top = heading.getBoundingClientRect().top + window.scrollY - Math.max(0, bar) - margin;
+    window.scrollTo({
+      top: Math.max(0, top),
+      behavior: prefersReducedMotion() ? 'instant' : 'smooth',
+    });
+  }
+
+  /** Intro step buttons land here. Later steps need a message first, so flag the box. */
+  function goToPaste(warn: boolean) {
+    const box = textareaRef.current;
+    if (!box) return;
+    const reduced = prefersReducedMotion();
+    scrollToMain();
+    box.focus({ preventScroll: true });
+    if (!warn) return;
+    if (text.trim() === '') {
+      setNeedPaste(true);
+      if (!reduced) {
+        box.animate(
+          [
+            { transform: 'translateX(0)' },
+            { transform: 'translateX(-8px)' },
+            { transform: 'translateX(7px)' },
+            { transform: 'translateX(-4px)' },
+            { transform: 'translateX(0)' },
+          ],
+          { duration: 420, delay: 450, easing: 'ease-out' },
+        );
+      }
+    } else {
+      setNudgeButton(true);
+      timers.current.push(window.setTimeout(() => setNudgeButton(false), 1800));
+      submitRef.current?.focus({ preventScroll: true });
+    }
   }
 
   async function scanThenReady(original: string, result: AnalyzeResult) {
@@ -341,7 +400,8 @@ export function PasteScreen({ initialText = '', onReady }: PasteScreenProps) {
       className={leaving ? 'container paste-main is-leaving' : 'container paste-main'}
       aria-busy={loading || undefined}
     >
-      <h1>Turn a client message into a clear brief</h1>
+      <ScrollIntro onStep={goToPaste} onEnd={scrollToMain} />
+      <h1 id={MAIN_HEADING_ID}>Turn a client message into a clear brief</h1>
       <p className="paste-intro">
         Paste what the client sent you. We&rsquo;ll show what is confirmed, what is unclear and what
         is missing, then give you a draft brief and the questions to ask.
@@ -354,13 +414,16 @@ export function PasteScreen({ initialText = '', onReady }: PasteScreenProps) {
         <textarea
           id={ids.input}
           ref={textareaRef}
-          className="textarea client-words"
+          className={needPaste ? 'textarea client-words is-required' : 'textarea client-words'}
           value={text}
           maxLength={MAX_INPUT_CHARS}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => {
+            setText(e.target.value);
+            if (needPaste && e.target.value.trim() !== '') setNeedPaste(false);
+          }}
           onBlur={() => text.length > 0 && setTouched(true)}
           aria-describedby={describedBy}
-          aria-invalid={showFieldError || undefined}
+          aria-invalid={showFieldError || needPaste || undefined}
           readOnly={loading}
           placeholder="e.g. Namaste! We'd like a new website for our sweet shop in Pune before Diwali…"
           spellCheck
@@ -368,10 +431,14 @@ export function PasteScreen({ initialText = '', onReady }: PasteScreenProps) {
         <div className="paste-meta">
           <span
             id={ids.hint}
-            className={showFieldError ? 'field-hint is-error' : 'field-hint'}
+            className={showFieldError || needPaste ? 'field-hint is-error' : 'field-hint'}
             aria-live="polite"
           >
-            {showFieldError ? validation.error : 'Emails, chat messages or call notes all work.'}
+            {showFieldError
+              ? validation.error
+              : needPaste
+                ? 'Paste your message first, then press Review request.'
+                : 'Emails, chat messages or call notes all work.'}
           </span>
           <span id={ids.count} className={over ? 'char-count is-over' : 'char-count'}>
             {fmt(text.length)} / {fmt(MAX_INPUT_CHARS)}
@@ -384,8 +451,9 @@ export function PasteScreen({ initialText = '', onReady }: PasteScreenProps) {
 
         <div className="paste-actions">
           <button
+            ref={submitRef}
             type="submit"
-            className="btn btn-primary"
+            className={nudgeButton ? 'btn btn-primary is-nudged' : 'btn btn-primary'}
             disabled={loading}
             aria-describedby={ids.privacy}
           >

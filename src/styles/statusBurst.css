@@ -1,0 +1,108 @@
+/* Hover/focus symbol burst around status tags. Transform + opacity only. */
+.tag-burst {
+  position: relative;
+  overflow: visible;
+  z-index: 0;
+  --burst-color: currentColor;
+}
+.tag-burst:hover,
+.ws-point-button:focus-visible .tag-burst {
+  z-index: 5;
+}
+.tag-burst-confirmed {
+  --burst-color: var(--status-confirmed-fg);
+}
+.tag-burst-unclear {
+  --burst-color: var(--status-unclear-fg);
+}
+.tag-burst-missing {
+  --burst-color: var(--status-missing-fg);
+}
+
+.tag-burst-sym {
+  position: absolute;
+  left: var(--bx);
+  top: var(--by);
+  display: none;
+  color: var(--burst-color);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%) translate(var(--ix), var(--iy)) rotate(var(--rot)) scale(0);
+  transition:
+    transform 160ms ease-in,
+    opacity 160ms ease-in;
+}
+/* 6 directions, 60deg apart; glyph bottom faces the tag centre */
+.tag-burst-sym:nth-child(1) {
+  --bx: 50%;
+  --by: -9px;
+  --ix: 0px;
+  --iy: 8px;
+  --rot: 0deg;
+}
+.tag-burst-sym:nth-child(2) {
+  --bx: calc(100% + 4px);
+  --by: -4px;
+  --ix: -8px;
+  --iy: 6px;
+  --rot: 60deg;
+}
+.tag-burst-sym:nth-child(3) {
+  --bx: calc(100% + 4px);
+  --by: calc(100% + 4px);
+  --ix: -8px;
+  --iy: -6px;
+  --rot: 120deg;
+}
+.tag-burst-sym:nth-child(4) {
+  --bx: 50%;
+  --by: calc(100% + 9px);
+  --ix: 0px;
+  --iy: -8px;
+  --rot: 180deg;
+}
+.tag-burst-sym:nth-child(5) {
+  --bx: -4px;
+  --by: calc(100% + 4px);
+  --ix: 8px;
+  --iy: -6px;
+  --rot: 240deg;
+}
+.tag-burst-sym:nth-child(6) {
+  --bx: -4px;
+  --by: -4px;
+  --ix: 8px;
+  --iy: 6px;
+  --rot: 300deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tag-burst-sym {
+    display: block;
+  }
+  .tag-burst:hover .tag-burst-sym,
+  .ws-point-button:focus-visible .tag-burst .tag-burst-sym {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(var(--rot)) scale(1);
+    transition:
+      transform 380ms cubic-bezier(0.34, 1.8, 0.5, 1),
+      opacity 120ms ease-out;
+    animation: tag-burst-bob 900ms ease-in-out 380ms infinite alternate;
+  }
+  .tag-burst:hover .tag-burst-sym:nth-child(even),
+  .ws-point-button:focus-visible .tag-burst .tag-burst-sym:nth-child(even) {
+    animation-delay: 520ms;
+  }
+}
+
+@keyframes tag-burst-bob {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 -2px;
+  }
+}
