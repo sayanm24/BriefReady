@@ -1,6 +1,6 @@
 {
-  "name": "Photographer portfolio",
-  "text": "I'm a wedding photographer and I need a portfolio website with a gallery and a contact form. I want it live by 3 March. My budget is $1,200. I will send you about 40 photos. The site should be simple.",
+  "name": "Udaipur wedding photographer",
+  "text": "I'm a wedding photographer in Udaipur and I need a portfolio website with a gallery and a contact form. I want it live by 3 March. My budget is ₹60,000. I will send you about 40 photos. The site should be simple.",
   "expected": [
     {
       "quote": "I need a portfolio website with a gallery and a contact form",
@@ -11,7 +11,7 @@
       "status": "confirmed"
     },
     {
-      "quote": "My budget is $1,200",
+      "quote": "My budget is ₹60,000",
       "status": "confirmed"
     },
     {

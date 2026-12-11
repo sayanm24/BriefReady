@@ -101,7 +101,7 @@ export function PasteScreen({ initialText = '', onReady }: PasteScreenProps) {
           aria-describedby={describedBy}
           aria-invalid={showFieldError || undefined}
           disabled={loading}
-          placeholder="e.g. Hi! We'd like a new website for our bakery before the summer…"
+          placeholder="e.g. Namaste! We'd like a new website for our sweet shop in Pune before Diwali…"
           spellCheck
         />
         <div className="paste-meta">

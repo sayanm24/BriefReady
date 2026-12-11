@@ -1,9 +1,9 @@
 {
-  "name": "Vague logo request",
-  "text": "Need a logo for my new startup. Something cool and modern, you know, like Apple but friendlier. I need it quick, cheap if possible. Some colours I like are blue and green.",
+  "name": "Vague chai startup logo",
+  "text": "Need a logo for my new chai startup in Kolkata. Something cool and modern, you know, like Chai Point but friendlier. I need it quick, cheap if possible. Some colours I like are saffron and green.",
   "expected": [
     {
-      "quote": "Need a logo for my new startup",
+      "quote": "Need a logo for my new chai startup",
       "status": "confirmed"
     },
     {
@@ -15,7 +15,7 @@
       "status": "unclear"
     },
     {
-      "quote": "Some colours I like are blue and green",
+      "quote": "Some colours I like are saffron and green",
       "status": "unclear"
     }
   ]

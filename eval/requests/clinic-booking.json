@@ -1,9 +1,9 @@
 {
   "name": "Detailed clinic booking app",
-  "text": "Hello, I'm the practice manager at Northside Family Clinic. We need a patient booking app for our three-doctor clinic. Patients must be able to book, move and cancel appointments from their phone, and see only the doctors accepting new patients. Appointments are 15 minutes for check-ups and 30 minutes for first visits. The app must send an SMS reminder 24 hours before each appointment and an email confirmation straight after booking. Reception staff need an admin screen that shows the day's schedule and lets them block out time for lunch or holidays. Patients log in with their email and a password, and must be able to reset it by email. The app has to work on iPhone and Android, and the admin screen on a desktop browser. All patient data must stay in Canada, and we must follow PHIPA. Our budget is $18,000 CAD, fixed. We need the first version live by 1 September, with a trial at the Elm Street location starting 15 August. We will provide the clinic logo, the doctor profiles and photos, and the reminder wording. Dr. Patel will sign off on each milestone. We already have an Outlook calendar but are open to replacing it.",
+  "text": "Namaste, I'm Dr. Arjun Mehta and I run Mehta Dental & Physio Clinic in Indiranagar, Bengaluru. We need a patient booking app for our clinic with two dentists and one physiotherapist. Patients must be able to book, reschedule and cancel appointments from their phone, and see only the doctors available that day. Dental check-ups are 20 minutes and physiotherapy sessions are 45 minutes. The app must send a WhatsApp reminder 24 hours before each appointment and an SMS confirmation straight after booking. Reception staff need an admin screen that shows the day's schedule and lets them block out time for lunch or holidays. Patients log in with their mobile number and an OTP. The app has to work on Android and iPhone, and the admin screen on a desktop browser. All patient data must stay in India, and we must follow the DPDP Act. Our budget is ₹1,50,000, fixed. We need the first version live by 1 November, with a trial at our Koramangala branch starting 15 October. We will provide the clinic logo, the doctor profiles and photos, and the reminder wording. Dr. Mehta will sign off on each milestone. We already use a Google Calendar for bookings but are open to replacing it.",
   "expected": [
     {
-      "quote": "We need a patient booking app for our three-doctor clinic",
+      "quote": "We need a patient booking app for our clinic with two dentists and one physiotherapist",
       "status": "confirmed"
     },
     {
@@ -11,23 +11,23 @@
       "status": "confirmed"
     },
     {
-      "quote": "Patients must be able to book, move and cancel appointments from their phone",
+      "quote": "Patients must be able to book, reschedule and cancel appointments from their phone",
       "status": "confirmed"
     },
     {
-      "quote": "see only the doctors accepting new patients",
+      "quote": "see only the doctors available that day",
       "status": "confirmed"
     },
     {
-      "quote": "Appointments are 15 minutes for check-ups and 30 minutes for first visits",
+      "quote": "Dental check-ups are 20 minutes and physiotherapy sessions are 45 minutes",
       "status": "confirmed"
     },
     {
-      "quote": "send an SMS reminder 24 hours before each appointment",
+      "quote": "send a WhatsApp reminder 24 hours before each appointment",
       "status": "confirmed"
     },
     {
-      "quote": "an email confirmation straight after booking",
+      "quote": "an SMS confirmation straight after booking",
       "status": "confirmed"
     },
     {
@@ -35,31 +35,31 @@
       "status": "confirmed"
     },
     {
-      "quote": "Patients log in with their email and a password, and must be able to reset it by email",
+      "quote": "Patients log in with their mobile number and an OTP",
       "status": "confirmed"
     },
     {
-      "quote": "The app has to work on iPhone and Android, and the admin screen on a desktop browser",
+      "quote": "The app has to work on Android and iPhone, and the admin screen on a desktop browser",
       "status": "confirmed"
     },
     {
-      "quote": "All patient data must stay in Canada",
+      "quote": "All patient data must stay in India",
       "status": "confirmed"
     },
     {
-      "quote": "we must follow PHIPA",
+      "quote": "we must follow the DPDP Act",
       "status": "confirmed"
     },
     {
-      "quote": "Our budget is $18,000 CAD, fixed",
+      "quote": "Our budget is ₹1,50,000, fixed",
       "status": "confirmed"
     },
     {
-      "quote": "the first version live by 1 September",
+      "quote": "the first version live by 1 November",
       "status": "confirmed"
     },
     {
-      "quote": "a trial at the Elm Street location starting 15 August",
+      "quote": "a trial at our Koramangala branch starting 15 October",
       "status": "confirmed"
     },
     {
@@ -67,11 +67,11 @@
       "status": "confirmed"
     },
     {
-      "quote": "Dr. Patel will sign off on each milestone",
+      "quote": "Dr. Mehta will sign off on each milestone",
       "status": "confirmed"
     },
     {
-      "quote": "We already have an Outlook calendar but are open to replacing it",
+      "quote": "We already use a Google Calendar for bookings but are open to replacing it",
       "status": "unclear"
     }
   ]

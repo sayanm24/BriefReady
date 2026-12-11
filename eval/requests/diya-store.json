@@ -1,0 +1,30 @@
+{
+  "name": "Jaipur diya online store",
+  "text": "We sell handmade diyas and candles from Jaipur and want an online store. Customers must be able to pay by UPI and by card. Shipping only inside India. Please launch before 1 October. We will write the product descriptions ourselves. Budget is ₹1.5 lakh maximum.",
+  "expected": [
+    {
+      "quote": "want an online store",
+      "status": "confirmed"
+    },
+    {
+      "quote": "pay by UPI and by card",
+      "status": "confirmed"
+    },
+    {
+      "quote": "Shipping only inside India",
+      "status": "confirmed"
+    },
+    {
+      "quote": "launch before 1 October",
+      "status": "confirmed"
+    },
+    {
+      "quote": "We will write the product descriptions ourselves",
+      "status": "confirmed"
+    },
+    {
+      "quote": "Budget is ₹1.5 lakh maximum",
+      "status": "confirmed"
+    }
+  ]
+}

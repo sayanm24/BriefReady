@@ -6,6 +6,10 @@ CodeEncoders hackathon, Round 2. A freelancer pastes a vague client message and 
 
 ## Status
 
+2026-12-11: White page with blue top bar and orange accents; example cards fade blue → orange on hover. All examples, eval cases and the demo use Indian names, places and ₹ (lakh/crore understood by the trust check). Bug log in BUGS.md. 65 tests pass; lint, types and build clean.
+
+Logo (SVG, src/components/Logo.tsx + public/favicon.svg) and tagline "Brief generation & a freelancer platform" in the top bar. Hover turns blue → orange; Missing is red.
+
 - Code: trust check, Basic mode, API handler, React workspace and examples are specified in PLAN.md; source files were not re-checked in this pass.
 - Evaluation: `eval/results.md` holds Basic-mode numbers only (10 cases, 70 quotes, 0 blocked, 72% agreement).
 - README.md: written for judges (Round 2).

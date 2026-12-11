@@ -1,9 +1,9 @@
 {
-  "name": "Wedding website",
-  "text": "We are getting married on 12 September and need a wedding website. Guests should be able to RSVP online and see the venue map. We need it live two months before the wedding. Our families will send the photos. The look should be romantic and elegant.",
+  "name": "Udaipur wedding website",
+  "text": "We are getting married on 12 December in Udaipur and need a wedding website. Guests should be able to RSVP online and see the venue map. We need it live two months before the wedding. Our families will send the photos. The look should be royal and elegant.",
   "expected": [
     {
-      "quote": "getting married on 12 September",
+      "quote": "getting married on 12 December",
       "status": "confirmed"
     },
     {
@@ -19,7 +19,7 @@
       "status": "confirmed"
     },
     {
-      "quote": "romantic and elegant",
+      "quote": "royal and elegant",
       "status": "unclear"
     }
   ]

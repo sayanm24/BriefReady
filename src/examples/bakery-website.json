@@ -1,15 +1,15 @@
 {
   "id": "bakery-website",
-  "label": "Vague bakery website",
-  "description": "A friendly but vague message. Most points come back as unclear.",
-  "text": "Hi! We run a little bakery called Crumb & Co and we need a website, something modern, nothing too complicated, just something nice and clean that shows our cakes. We'd like people to be able to order online somehow, maybe some kind of form. We want it done soon, ideally before the spring opening of our second shop. Our budget is affordable, we can't spend a fortune. Can you also make it user-friendly? Thanks!",
+  "label": "Vague mithai & bakery website",
+  "description": "A friendly but vague message from a Pune shop. Most points come back as unclear.",
+  "text": "Namaste! I'm Priya Sharma and we run a small mithai and bakery shop in Pune called Sharma Sweets & Bakes. We need a website, something modern, nothing too complicated, just something nice and clean that shows our sweets and cakes. We'd like customers to be able to order online somehow, maybe some kind of form. We want it done soon, ideally before Diwali. Our budget is affordable, we can't spend a fortune. Can you also make it user-friendly? Dhanyavaad!",
   "result": {
     "title": {
-      "text": "Crumb & Co bakery website",
+      "text": "Sharma Sweets & Bakes website",
       "quote": {
-        "text": "a little bakery called Crumb & Co",
-        "start": 11,
-        "end": 44
+        "text": "a small mithai and bakery shop in Pune",
+        "start": 37,
+        "end": 75
       }
     },
     "items": [
@@ -17,12 +17,12 @@
         "id": "i1",
         "category": "deliverables",
         "status": "confirmed",
-        "text": "a website for their bakery",
+        "text": "a website for their mithai and bakery shop",
         "quotes": [
           {
-            "text": "we need a website",
-            "start": 49,
-            "end": 66
+            "text": "We need a website",
+            "start": 106,
+            "end": 123
           }
         ],
         "reason": "The client wrote this directly."
@@ -31,12 +31,12 @@
         "id": "i2",
         "category": "features",
         "status": "confirmed",
-        "text": "a place to show their cakes",
+        "text": "a place to show their sweets and cakes",
         "quotes": [
           {
-            "text": "shows our cakes",
-            "start": 146,
-            "end": 161
+            "text": "shows our sweets and cakes",
+            "start": 203,
+            "end": 229
           }
         ],
         "reason": "The client wrote this directly."
@@ -49,8 +49,8 @@
         "quotes": [
           {
             "text": "something modern, nothing too complicated, just something nice and clean",
-            "start": 68,
-            "end": 140
+            "start": 125,
+            "end": 197
           }
         ],
         "reason": "\"Modern\" means different things to different people.",
@@ -64,8 +64,8 @@
         "quotes": [
           {
             "text": "order online somehow, maybe some kind of form",
-            "start": 194,
-            "end": 239
+            "start": 265,
+            "end": 310
           }
         ],
         "reason": "They are not sure what the ordering should be.",
@@ -75,12 +75,12 @@
         "id": "i5",
         "category": "dates",
         "status": "unclear",
-        "text": "done soon, before the spring opening of the second shop",
+        "text": "done soon, before Diwali",
         "quotes": [
           {
-            "text": "done soon, ideally before the spring opening of our second shop",
-            "start": 252,
-            "end": 315
+            "text": "done soon, ideally before Diwali",
+            "start": 323,
+            "end": 355
           }
         ],
         "reason": "\"Soon\" does not give a real date.",
@@ -94,8 +94,8 @@
         "quotes": [
           {
             "text": "Our budget is affordable",
-            "start": 317,
-            "end": 341
+            "start": 357,
+            "end": 381
           }
         ],
         "reason": "\"Affordable\" does not say what the budget is.",
@@ -109,8 +109,8 @@
         "quotes": [
           {
             "text": "make it user-friendly",
-            "start": 382,
-            "end": 403
+            "start": 422,
+            "end": 443
           }
         ],
         "reason": "\"User-friendly\" is a goal, not a requirement.",
@@ -128,7 +128,7 @@
         "id": "m2",
         "category": "responsibilities",
         "status": "missing",
-        "text": "Who provides the cake photos and descriptions not stated",
+        "text": "Who provides the sweet and cake photos and prices not stated",
         "quotes": [],
         "reason": "The request doesn't say who supplies content."
       },
@@ -161,7 +161,7 @@
         "id": "q2",
         "itemId": "i5",
         "priority": "high",
-        "question": "What is the date of the second shop opening, and when do you need the website live?",
+        "question": "By which date should the website be live ahead of Diwali?",
         "why": "\"Soon\" does not give a real date."
       },
       {
@@ -182,7 +182,7 @@
         "id": "q5",
         "itemId": "m2",
         "priority": "medium",
-        "question": "Who will provide the cake photos and descriptions?",
+        "question": "Who will provide the photos and the price list?",
         "why": "Content is often the slowest part to arrive."
       },
       {

@@ -1,3 +1,5 @@
+import { Logo } from './Logo';
+
 export type StepId = 'paste' | 'review' | 'edit' | 'ask';
 
 const STEPS: { id: StepId; label: string }[] = [
@@ -23,11 +25,11 @@ export function Header({ current, onHome }: HeaderProps) {
             onClick={onHome}
             aria-label="BriefReady, start over"
           >
-            Brief<span>Ready</span>
+            <Brand />
           </button>
         ) : (
           <span className="wordmark">
-            Brief<span>Ready</span>
+            <Brand />
           </span>
         )}
         <nav aria-label="Progress">
@@ -41,5 +43,21 @@ export function Header({ current, onHome }: HeaderProps) {
         </nav>
       </div>
     </header>
+  );
+}
+
+function Brand() {
+  return (
+    <>
+      <span className="brand-mark">
+        <Logo />
+      </span>
+      <span className="brand-text">
+        <span className="wordmark-name">
+          Brief<span>Ready</span>
+        </span>
+        <span className="brand-tagline">Brief generation &amp; a freelancer platform</span>
+      </span>
+    </>
   );
 }

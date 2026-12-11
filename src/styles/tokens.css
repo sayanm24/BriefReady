@@ -1,4 +1,4 @@
-/* BriefReady design tokens. Light theme only. Use these variables everywhere. */
+/* BriefReady design tokens. Light page with a blue top bar. Use these variables everywhere. */
 :root {
   /* Colour roles */
   --color-page: #f7f9fc;
@@ -7,10 +7,12 @@
   --color-border-strong: #b9c2d3;
   --color-text: #14213d;
   --color-muted: #5b6478;
+  --color-ink: #14213d;
 
   --color-blue: #1f4fd8;
   --color-blue-hover: #173daa;
   --color-blue-light: #eaf0fd;
+  --color-on-primary: #ffffff;
 
   --color-orange: #f07c1a;
   --color-orange-text: #a84a06;
@@ -19,14 +21,23 @@
   --color-error: #b42318;
   --color-error-light: #fdecea;
 
+  /* Orange for text on white or light orange; passes AA on both. */
+  --color-orange-strong: #a84a06;
+
+  /* Top bar: the one blue band; its accent orange is lightened to keep contrast on blue. */
+  --color-header-bg: #1f4fd8;
+  --color-header-text: #ffffff;
+  --color-header-muted: #dce6ff;
+  --color-header-accent: #ffc48a;
+
   /* Status roles */
   --status-confirmed-fg: var(--color-blue);
   --status-confirmed-bg: var(--color-blue-light);
   --status-unclear-fg: var(--color-orange-text);
   --status-unclear-bg: var(--color-orange-light);
-  --status-missing-fg: var(--color-muted);
-  --status-missing-bg: var(--color-surface);
-  --status-missing-border: var(--color-border-strong);
+  --status-missing-fg: var(--color-error);
+  --status-missing-bg: var(--color-error-light);
+  --status-missing-border: #d92d20;
 
   /* Highlight for quotes in the client's text */
   --highlight-bg: #fde7cf;

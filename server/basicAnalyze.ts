@@ -6,10 +6,11 @@ import { findVagueTerm } from '../shared/trust/vagueTerms';
 const MONTHS =
   'jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?';
 const DATE_RE = new RegExp(
-  `\\b(deadline|due|launch|go[- ]live|opening|opens?|ready (?:by|before)|before|until|asap|as soon as possible|soon|next (?:week|month)|this (?:week|month)|weeks?|months?|${MONTHS}|\\d{1,2}/\\d{1,2}|\\d{1,2}(?:st|nd|rd|th))\\b`,
+  `\\b(deadline|due|launch|go[- ]live|opening|opens?|ready (?:by|before)|before|until|diwali|holi|dussehra|navratri|eid|asap|as soon as possible|soon|next (?:week|month)|this (?:week|month)|weeks?|months?|${MONTHS}|\\d{1,2}/\\d{1,2}|\\d{1,2}(?:st|nd|rd|th))\\b`,
   'i',
 );
-const MONEY_RE = /[$£€]\s?\d|\b\d[\d,.]*\s?(?:k|usd|eur|gbp|dollars|pounds|euros)\b/i;
+const MONEY_RE =
+  /[$£€₹]\s?\d|\b(?:rs\.?|inr)\s?\d|\b\d[\d,.]*\s?(?:k|usd|eur|gbp|inr|rs|rupees|lakhs?|lacs?|crores?|dollars|pounds|euros)\b/i;
 const CONSTRAINT_RE =
   /\b(budget|cost|price|must|can'?t|cannot|only|no more than|not more than|limit|within|gdpr|accessib\w+|compliant)\b/i;
 const RESPONSIBILITY_RE =
@@ -127,7 +128,7 @@ const MISSING_RULES: {
     id: 'budget',
     category: 'open_decisions',
     text: 'Budget not stated',
-    present: /budget|[$£€]\s?\d|\b\d[\d,.]*\s?(?:k|usd|eur|gbp)\b/i,
+    present: new RegExp(`budget|${MONEY_RE.source}`, 'i'),
     question: 'What budget do you have in mind for this project?',
     why: 'The budget decides what can be built.',
   },

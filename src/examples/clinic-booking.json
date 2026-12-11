@@ -1,15 +1,15 @@
 {
   "id": "clinic-booking",
   "label": "Detailed clinic booking app",
-  "description": "A well-written brief. Most points are confirmed with exact quotes.",
-  "text": "Hello, I'm the practice manager at Northside Family Clinic. We need a patient booking app for our three-doctor clinic. Patients must be able to book, move and cancel appointments from their phone, and see only the doctors accepting new patients. Appointments are 15 minutes for check-ups and 30 minutes for first visits. The app must send an SMS reminder 24 hours before each appointment and an email confirmation straight after booking. Reception staff need an admin screen that shows the day's schedule and lets them block out time for lunch or holidays. Patients log in with their email and a password, and must be able to reset it by email. The app has to work on iPhone and Android, and the admin screen on a desktop browser. All patient data must stay in Canada, and we must follow PHIPA. Our budget is $18,000 CAD, fixed. We need the first version live by 1 September, with a trial at the Elm Street location starting 15 August. We will provide the clinic logo, the doctor profiles and photos, and the reminder wording. Dr. Patel will sign off on each milestone. We already have an Outlook calendar but are open to replacing it.",
+  "description": "A well-written brief from a Bengaluru clinic. Most points are confirmed with exact quotes.",
+  "text": "Namaste, I'm Dr. Arjun Mehta and I run Mehta Dental & Physio Clinic in Indiranagar, Bengaluru. We need a patient booking app for our clinic with two dentists and one physiotherapist. Patients must be able to book, reschedule and cancel appointments from their phone, and see only the doctors available that day. Dental check-ups are 20 minutes and physiotherapy sessions are 45 minutes. The app must send a WhatsApp reminder 24 hours before each appointment and an SMS confirmation straight after booking. Reception staff need an admin screen that shows the day's schedule and lets them block out time for lunch or holidays. Patients log in with their mobile number and an OTP. The app has to work on Android and iPhone, and the admin screen on a desktop browser. All patient data must stay in India, and we must follow the DPDP Act. Our budget is ₹1,50,000, fixed. We need the first version live by 1 November, with a trial at our Koramangala branch starting 15 October. We will provide the clinic logo, the doctor profiles and photos, and the reminder wording. Dr. Mehta will sign off on each milestone. We already use a Google Calendar for bookings but are open to replacing it.",
   "result": {
     "title": {
-      "text": "Patient booking app for Northside Family Clinic",
+      "text": "Patient booking app for Mehta Dental & Physio Clinic",
       "quote": {
-        "text": "a patient booking app for our three-doctor clinic",
-        "start": 68,
-        "end": 117
+        "text": "a patient booking app for our clinic",
+        "start": 103,
+        "end": 139
       }
     },
     "items": [
@@ -17,12 +17,12 @@
         "id": "i1",
         "category": "deliverables",
         "status": "confirmed",
-        "text": "a patient booking app for a three-doctor clinic",
+        "text": "a patient booking app for a clinic with two dentists and one physiotherapist",
         "quotes": [
           {
-            "text": "We need a patient booking app for our three-doctor clinic",
-            "start": 60,
-            "end": 117
+            "text": "We need a patient booking app for our clinic with two dentists and one physiotherapist",
+            "start": 95,
+            "end": 181
           }
         ],
         "reason": "The client wrote this directly."
@@ -35,8 +35,8 @@
         "quotes": [
           {
             "text": "Reception staff need an admin screen that shows the day's schedule",
-            "start": 438,
-            "end": 504
+            "start": 506,
+            "end": 572
           }
         ],
         "reason": "The client wrote this directly."
@@ -45,12 +45,12 @@
         "id": "i3",
         "category": "features",
         "status": "confirmed",
-        "text": "booking, moving and cancelling appointments from a phone",
+        "text": "booking, rescheduling and cancelling appointments from a phone",
         "quotes": [
           {
-            "text": "Patients must be able to book, move and cancel appointments from their phone",
-            "start": 119,
-            "end": 195
+            "text": "Patients must be able to book, reschedule and cancel appointments from their phone",
+            "start": 183,
+            "end": 265
           }
         ],
         "reason": "The client wrote this directly."
@@ -59,12 +59,12 @@
         "id": "i4",
         "category": "features",
         "status": "confirmed",
-        "text": "only doctors accepting new patients shown",
+        "text": "only doctors available that day shown",
         "quotes": [
           {
-            "text": "see only the doctors accepting new patients",
-            "start": 201,
-            "end": 244
+            "text": "see only the doctors available that day",
+            "start": 271,
+            "end": 310
           }
         ],
         "reason": "The client wrote this directly."
@@ -73,12 +73,12 @@
         "id": "i5",
         "category": "features",
         "status": "confirmed",
-        "text": "15-minute check-ups and 30-minute first visits",
+        "text": "20-minute dental check-ups and 45-minute physiotherapy sessions",
         "quotes": [
           {
-            "text": "Appointments are 15 minutes for check-ups and 30 minutes for first visits",
-            "start": 246,
-            "end": 319
+            "text": "Dental check-ups are 20 minutes and physiotherapy sessions are 45 minutes",
+            "start": 312,
+            "end": 385
           }
         ],
         "reason": "The client wrote this directly."
@@ -87,12 +87,12 @@
         "id": "i6",
         "category": "features",
         "status": "confirmed",
-        "text": "an SMS reminder 24 hours before each appointment",
+        "text": "a WhatsApp reminder 24 hours before each appointment",
         "quotes": [
           {
-            "text": "send an SMS reminder 24 hours before each appointment",
-            "start": 334,
-            "end": 387
+            "text": "send a WhatsApp reminder 24 hours before each appointment",
+            "start": 400,
+            "end": 457
           }
         ],
         "reason": "The client wrote this directly."
@@ -101,12 +101,12 @@
         "id": "i7",
         "category": "features",
         "status": "confirmed",
-        "text": "an email confirmation straight after booking",
+        "text": "an SMS confirmation straight after booking",
         "quotes": [
           {
-            "text": "an email confirmation straight after booking",
-            "start": 392,
-            "end": 436
+            "text": "an SMS confirmation straight after booking",
+            "start": 462,
+            "end": 504
           }
         ],
         "reason": "The client wrote this directly."
@@ -119,8 +119,8 @@
         "quotes": [
           {
             "text": "lets them block out time for lunch or holidays",
-            "start": 509,
-            "end": 555
+            "start": 577,
+            "end": 623
           }
         ],
         "reason": "The client wrote this directly."
@@ -129,12 +129,12 @@
         "id": "i9",
         "category": "features",
         "status": "confirmed",
-        "text": "login by email and password, with reset by email",
+        "text": "login with mobile number and an OTP",
         "quotes": [
           {
-            "text": "Patients log in with their email and a password, and must be able to reset it by email",
-            "start": 557,
-            "end": 643
+            "text": "Patients log in with their mobile number and an OTP",
+            "start": 625,
+            "end": 676
           }
         ],
         "reason": "The client wrote this directly."
@@ -143,12 +143,12 @@
         "id": "i10",
         "category": "constraints",
         "status": "confirmed",
-        "text": "works on iPhone and Android, with the admin screen in a desktop browser",
+        "text": "works on Android and iPhone, with the admin screen in a desktop browser",
         "quotes": [
           {
-            "text": "The app has to work on iPhone and Android, and the admin screen on a desktop browser",
-            "start": 645,
-            "end": 729
+            "text": "The app has to work on Android and iPhone, and the admin screen on a desktop browser",
+            "start": 678,
+            "end": 762
           }
         ],
         "reason": "The client wrote this directly."
@@ -157,12 +157,12 @@
         "id": "i11",
         "category": "constraints",
         "status": "confirmed",
-        "text": "all patient data stays in Canada",
+        "text": "all patient data stays in India",
         "quotes": [
           {
-            "text": "All patient data must stay in Canada",
-            "start": 731,
-            "end": 767
+            "text": "All patient data must stay in India",
+            "start": 764,
+            "end": 799
           }
         ],
         "reason": "The client wrote this directly."
@@ -171,12 +171,12 @@
         "id": "i12",
         "category": "constraints",
         "status": "confirmed",
-        "text": "must follow PHIPA",
+        "text": "must follow the DPDP Act",
         "quotes": [
           {
-            "text": "we must follow PHIPA",
-            "start": 773,
-            "end": 793
+            "text": "we must follow the DPDP Act",
+            "start": 805,
+            "end": 832
           }
         ],
         "reason": "The client wrote this directly."
@@ -185,12 +185,12 @@
         "id": "i13",
         "category": "constraints",
         "status": "confirmed",
-        "text": "a fixed budget of $18,000 CAD",
+        "text": "a fixed budget of ₹1,50,000",
         "quotes": [
           {
-            "text": "Our budget is $18,000 CAD, fixed",
-            "start": 795,
-            "end": 827
+            "text": "Our budget is ₹1,50,000, fixed",
+            "start": 834,
+            "end": 864
           }
         ],
         "reason": "The client wrote this directly."
@@ -199,12 +199,12 @@
         "id": "i14",
         "category": "dates",
         "status": "confirmed",
-        "text": "first version live by 1 September",
+        "text": "first version live by 1 November",
         "quotes": [
           {
-            "text": "the first version live by 1 September",
-            "start": 837,
-            "end": 874
+            "text": "the first version live by 1 November",
+            "start": 874,
+            "end": 910
           }
         ],
         "reason": "The client wrote this directly."
@@ -213,12 +213,12 @@
         "id": "i15",
         "category": "dates",
         "status": "confirmed",
-        "text": "a trial at the Elm Street location starting 15 August",
+        "text": "a trial at the Koramangala branch starting 15 October",
         "quotes": [
           {
-            "text": "a trial at the Elm Street location starting 15 August",
-            "start": 881,
-            "end": 934
+            "text": "a trial at our Koramangala branch starting 15 October",
+            "start": 917,
+            "end": 970
           }
         ],
         "reason": "The client wrote this directly."
@@ -231,8 +231,8 @@
         "quotes": [
           {
             "text": "We will provide the clinic logo, the doctor profiles and photos, and the reminder wording",
-            "start": 936,
-            "end": 1025
+            "start": 972,
+            "end": 1061
           }
         ],
         "reason": "The client wrote this directly."
@@ -241,12 +241,12 @@
         "id": "i17",
         "category": "responsibilities",
         "status": "confirmed",
-        "text": "Dr. Patel signs off each milestone",
+        "text": "Dr. Mehta signs off each milestone",
         "quotes": [
           {
-            "text": "Dr. Patel will sign off on each milestone",
-            "start": 1027,
-            "end": 1068
+            "text": "Dr. Mehta will sign off on each milestone",
+            "start": 1063,
+            "end": 1104
           }
         ],
         "reason": "The client wrote this directly."
@@ -255,15 +255,15 @@
         "id": "i18",
         "category": "open_decisions",
         "status": "unclear",
-        "text": "the existing Outlook calendar may be replaced",
+        "text": "the existing Google Calendar may be replaced",
         "quotes": [
           {
-            "text": "We already have an Outlook calendar but are open to replacing it",
-            "start": 1070,
-            "end": 1134
+            "text": "We already use a Google Calendar for bookings but are open to replacing it",
+            "start": 1106,
+            "end": 1180
           }
         ],
-        "reason": "It is not clear whether the app must connect to Outlook or replace it."
+        "reason": "It is not clear whether the app must connect to Google Calendar or replace it."
       },
       {
         "id": "m1",
@@ -287,34 +287,34 @@
         "id": "q1",
         "itemId": "i18",
         "priority": "high",
-        "question": "Must the app stay in sync with your Outlook calendar, or will it replace it?",
+        "question": "Must the app stay in sync with your Google Calendar, or will it replace it?",
         "why": "This changes the amount of work a lot."
       },
       {
         "id": "q2",
         "itemId": "m1",
         "priority": "medium",
-        "question": "Do you already have hosting in Canada, or should that be arranged too?",
-        "why": "Patient data must stay in Canada."
+        "question": "Do you already have hosting in India, or should that be arranged too?",
+        "why": "Patient data must stay in India."
       },
       {
         "id": "q3",
         "itemId": "i6",
         "priority": "medium",
-        "question": "Can patients choose email instead of SMS for reminders?",
+        "question": "Can patients choose SMS instead of WhatsApp for reminders?",
         "why": "It affects how reminders are built."
       },
       {
         "id": "q4",
         "priority": "medium",
-        "question": "Is there a cut-off time for cancelling or moving an appointment?",
+        "question": "Is there a cut-off time for cancelling or rescheduling an appointment?",
         "why": "It decides what the app must allow."
       },
       {
         "id": "q5",
         "itemId": "m2",
         "priority": "low",
-        "question": "Does the app need to work in more than one language?",
+        "question": "Does the app need to work in more than one language, such as Kannada or Hindi?",
         "why": "Extra languages add work to every screen."
       },
       {

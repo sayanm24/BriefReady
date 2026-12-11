@@ -13,9 +13,10 @@ export function HowItWorks() {
       <div className="card how-demo">
         <p className="how-demo-label">Small example</p>
         <p className="client-words">
-          &ldquo;We need a <mark className="quote-highlight">simple website for the bakery</mark>{' '}
-          with <mark className="quote-highlight">our opening hours</mark>. It should look{' '}
-          <mark className="quote-highlight">modern</mark> and be ready soon.&rdquo;
+          &ldquo;We need a{' '}
+          <mark className="quote-highlight">simple website for our mithai shop</mark> with{' '}
+          <mark className="quote-highlight">our opening hours</mark>. It should look{' '}
+          <mark className="quote-highlight">modern</mark> and be ready before Diwali.&rdquo;
         </p>
 
         <ul className="how-points">
@@ -24,7 +25,7 @@ export function HowItWorks() {
               <CheckIcon size={14} /> Confirmed
             </span>
             <span className="how-point-text">
-              A website for the bakery that shows opening hours.
+              A website for the mithai shop that shows opening hours.
             </span>
           </li>
           <li className="how-point">
@@ -40,13 +41,13 @@ export function HowItWorks() {
               <DashIcon size={14} /> Missing
             </span>
             <span className="how-point-text">
-              No deadline date. &ldquo;Soon&rdquo; is not a date.
+              No exact launch date. &ldquo;Before Diwali&rdquo; needs a day.
             </span>
           </li>
         </ul>
 
         <p className="how-blocked">
-          <strong>1 claim blocked.</strong> The AI said &ldquo;budget $500&rdquo;, but the client
+          <strong>1 claim blocked.</strong> The AI said &ldquo;budget ₹25,000&rdquo;, but the client
           never wrote a number, so we removed it.
         </p>
       </div>

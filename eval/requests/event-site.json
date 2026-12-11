@@ -1,13 +1,13 @@
 {
-  "name": "Contradictory event site",
-  "text": "Hi, we're organising the Harbour Food Festival and need a site to sell tickets and show the programme. Budget around $2,000 to start with, but the board just told me we can't go over $1,500 in total. The festival is on 14 June, though it might move to 21 June if the venue falls through. We need a ticket page, a schedule page and a map of the stalls. It has to look exciting and be live quickly. Mia from our team will write all the text. We haven't decided yet whether tickets are free or paid. Please also add a newsletter signup, our last site was far too slow and we lost visitors. Let me know what you need from us.",
+  "name": "Contradictory sangeet event site",
+  "text": "Namaste, I'm Rohit Agarwal and we're organising the Agarwal family Sangeet and Diwali Milan in Jaipur and need a site to share the invitation and show the programme. Budget around ₹50,000 to start with, but my father just told me we can't go over ₹40,000 in total. The sangeet is on 8 November, though it might move to 15 November if the venue falls through. We need an RSVP page, a schedule page and a map of the venue. It has to look festive and be live quickly. My cousin Neha will write all the text. We haven't decided yet whether guests need to pay for the dinner. Please also add a photo gallery, our last invite site was far too slow and guests gave up. Let me know what you need from us.",
   "expected": [
     {
-      "quote": "need a site to sell tickets and show the programme",
+      "quote": "need a site to share the invitation and show the programme",
       "status": "confirmed"
     },
     {
-      "quote": "a ticket page",
+      "quote": "an RSVP page",
       "status": "confirmed"
     },
     {
@@ -15,35 +15,35 @@
       "status": "confirmed"
     },
     {
-      "quote": "a map of the stalls",
+      "quote": "a map of the venue",
       "status": "confirmed"
     },
     {
-      "quote": "add a newsletter signup",
+      "quote": "add a photo gallery",
       "status": "confirmed"
     },
     {
-      "quote": "Budget around $2,000 to start with",
+      "quote": "Budget around ₹50,000 to start with",
       "status": "unclear"
     },
     {
-      "quote": "The festival is on 14 June",
+      "quote": "The sangeet is on 8 November",
       "status": "unclear"
     },
     {
-      "quote": "look exciting and be live quickly",
+      "quote": "look festive and be live quickly",
       "status": "unclear"
     },
     {
-      "quote": "our last site was far too slow and we lost visitors",
+      "quote": "our last invite site was far too slow and guests gave up",
       "status": "unclear"
     },
     {
-      "quote": "Mia from our team will write all the text",
+      "quote": "My cousin Neha will write all the text",
       "status": "confirmed"
     },
     {
-      "quote": "We haven't decided yet whether tickets are free or paid",
+      "quote": "We haven't decided yet whether guests need to pay for the dinner",
       "status": "unclear"
     }
   ]

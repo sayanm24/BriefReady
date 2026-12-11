@@ -153,9 +153,9 @@ svg {
   text-decoration: none;
   cursor: pointer;
   transition:
-    background-color var(--duration-fast) var(--ease-standard),
-    border-color var(--duration-fast) var(--ease-standard),
-    color var(--duration-fast) var(--ease-standard);
+    background-color var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard),
+    color var(--duration-base) var(--ease-standard);
 }
 .btn:disabled,
 .btn[aria-disabled='true'] {
@@ -165,10 +165,12 @@ svg {
 
 .btn-primary {
   background: var(--color-blue);
-  color: #ffffff;
+  color: var(--color-on-primary);
 }
+/* Hover turns blue to orange; dark text keeps AA contrast on the orange. */
 .btn-primary:hover:not(:disabled) {
-  background: var(--color-blue-hover);
+  background: var(--color-orange);
+  color: var(--color-ink);
 }
 
 .btn-secondary {
@@ -177,8 +179,9 @@ svg {
   border-color: var(--color-border-strong);
 }
 .btn-secondary:hover:not(:disabled) {
-  background: var(--color-blue-light);
-  border-color: var(--color-blue);
+  background: var(--color-orange-light);
+  border-color: var(--color-orange);
+  color: var(--color-orange-text);
 }
 
 .btn-small {
@@ -203,9 +206,9 @@ svg {
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
 .btn-icon:hover:not(:disabled) {
-  background: var(--color-blue-light);
-  color: var(--color-blue-hover);
-  border-color: var(--color-blue);
+  background: var(--color-orange-light);
+  color: var(--color-orange-text);
+  border-color: var(--color-orange);
 }
 .btn-icon:disabled {
   color: var(--color-muted);
@@ -232,7 +235,7 @@ svg {
   cursor: pointer;
 }
 .text-link:hover {
-  color: var(--color-blue-hover);
+  color: var(--color-orange-text);
   text-decoration-thickness: 2px;
 }
 .text-link svg {
@@ -279,7 +282,7 @@ svg {
   border-color: var(--color-orange);
 }
 .tag-tbc {
-  background: var(--color-surface);
+  background: var(--color-orange-light);
   color: var(--color-orange-text);
   border: 1px dashed var(--color-orange);
 }
@@ -325,7 +328,7 @@ svg {
 
 mark.quote-highlight {
   background: var(--highlight-bg);
-  color: inherit;
+  color: var(--color-ink);
   padding: 0 2px;
   border-radius: 3px;
   box-decoration-break: clone;
@@ -369,8 +372,14 @@ mark.quote-highlight.is-active {
 }
 
 .app-header {
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
+  background: var(--color-header-bg);
+  color: var(--color-header-text);
+  border-bottom: 3px solid var(--color-orange);
+}
+.app-header :focus-visible {
+  box-shadow:
+    0 0 0 3px var(--color-header-bg),
+    0 0 0 5px var(--color-header-text);
 }
 .app-header-inner {
   display: flex;
@@ -385,15 +394,39 @@ mark.quote-highlight.is-active {
   font-family: var(--font-heading);
   font-size: var(--text-xl);
   font-weight: var(--weight-bold);
-  color: var(--color-text);
+  color: var(--color-header-text);
   text-decoration: none;
   background: none;
   border: 0;
   padding: 0;
   cursor: pointer;
 }
-.wordmark span {
-  color: var(--color-blue);
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: left;
+}
+.brand-mark {
+  display: inline-flex;
+  padding: 1px;
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+  box-shadow: var(--shadow-sm);
+}
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: var(--leading-tight);
+}
+.wordmark-name span {
+  color: var(--color-header-accent);
+}
+.brand-tagline {
+  font-family: var(--font-ui);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  color: var(--color-header-muted);
 }
 .steps {
   display: flex;
@@ -404,7 +437,7 @@ mark.quote-highlight.is-active {
   padding: 0;
   list-style: none;
   font-size: var(--text-sm);
-  color: var(--color-muted);
+  color: var(--color-header-muted);
 }
 .steps li {
   display: inline-flex;
@@ -413,10 +446,13 @@ mark.quote-highlight.is-active {
 }
 .steps li + li::before {
   content: '→';
-  color: var(--color-border-strong);
+  color: var(--color-header-muted);
 }
 .steps [aria-current='step'] {
-  color: var(--color-blue);
+  padding: 2px var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-orange);
+  color: var(--color-ink);
   font-weight: var(--weight-semibold);
 }
 
@@ -453,8 +489,12 @@ mark.quote-highlight.is-active {
 }
 .privacy-note {
   margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--color-orange);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--color-orange-light);
+  color: var(--color-ink);
   font-size: var(--text-sm);
-  color: var(--color-muted);
 }
 .paste-actions {
   display: flex;
@@ -512,24 +552,44 @@ mark.quote-highlight.is-active {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
+  /* An inset shadow, not a thick left border, so the accent follows the rounded corners. */
+  box-shadow: inset 4px 0 0 var(--color-blue);
   text-align: left;
   cursor: pointer;
   transition:
-    border-color var(--duration-fast) var(--ease-standard),
-    box-shadow var(--duration-fast) var(--ease-standard);
+    border-color var(--duration-base) var(--ease-standard),
+    box-shadow var(--duration-base) var(--ease-standard),
+    background-color var(--duration-base) var(--ease-standard);
 }
 .example-card:hover {
-  border-color: var(--color-blue);
-  box-shadow: var(--shadow-md);
+  border-color: var(--color-orange);
+  background: var(--color-orange-light);
+  box-shadow:
+    inset 4px 0 0 var(--color-orange),
+    var(--shadow-md);
 }
 .example-card:focus-visible {
-  border-radius: var(--radius-lg);
+  border-color: var(--color-orange);
+  box-shadow:
+    inset 4px 0 0 var(--color-orange),
+    var(--focus-ring);
+}
+.example-card .example-cta {
+  transition: color var(--duration-base) var(--ease-standard);
+}
+.example-card:hover .example-cta,
+.example-card:focus-visible .example-cta {
+  color: var(--color-orange-strong);
+}
+.example-card:hover .example-cta svg,
+.example-card:focus-visible .example-cta svg {
+  transform: translateX(4px);
 }
 .example-num {
   font-family: var(--font-heading);
   font-size: var(--text-lg);
   font-weight: var(--weight-bold);
-  color: var(--color-blue);
+  color: var(--color-orange-strong);
   font-variant-numeric: tabular-nums;
   min-width: 2ch;
 }
@@ -555,6 +615,7 @@ mark.quote-highlight.is-active {
 
 .how-demo {
   margin-top: var(--space-4);
+  border-top: 3px solid var(--color-orange);
 }
 .how-demo-label {
   font-size: var(--text-xs);
@@ -585,6 +646,7 @@ mark.quote-highlight.is-active {
   padding: var(--space-3) var(--space-4);
   border-left: 3px solid var(--color-orange);
   background: var(--color-orange-light);
+  color: var(--color-ink);
   border-radius: 0 var(--radius-md) var(--radius-md) 0;
 }
 .how-blocked strong {
@@ -596,4 +658,9 @@ mark.quote-highlight.is-active {
 }
 .how-steps li {
   margin-bottom: var(--space-2);
+}
+
+.textarea::placeholder {
+  color: var(--color-muted);
+  opacity: 0.85;
 }

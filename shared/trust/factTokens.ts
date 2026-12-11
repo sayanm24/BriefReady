@@ -18,9 +18,13 @@ const WEEKDAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'satur
 export function extractFacts(text: string): Set<string> {
   const facts = new Set<string>();
   const lower = text.toLowerCase();
-  for (const m of lower.matchAll(/(\d[\d,]*(?:\.\d+)?)(\s?k\b)?/g)) {
+  // Covers 40k, 1.5 lakh and Indian grouping such as 1,50,000, so all spellings of one amount compare equal.
+  for (const m of lower.matchAll(/(\d[\d,]*(?:\.\d+)?)(\s?(?:k|lakhs?|lacs?|crores?)\b)?/g)) {
     const n = Number((m[1] ?? '').replace(/,/g, ''));
-    if (!Number.isNaN(n)) facts.add(String(m[2] ? n * 1000 : n));
+    if (Number.isNaN(n)) continue;
+    const unit = (m[2] ?? '').trim();
+    const scale = unit === 'k' ? 1e3 : /^la/.test(unit) ? 1e5 : unit.startsWith('crore') ? 1e7 : 1;
+    facts.add(String(Math.round(n * scale * 100) / 100));
   }
   // "may" is also a common verb, so it only counts next to a day number.
   if (/\bmay\s+\d|\d(?:st|nd|rd|th)?\s+(?:of\s+)?may\b/.test(lower)) facts.add('may');

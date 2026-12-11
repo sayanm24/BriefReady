@@ -4,12 +4,12 @@
     "quotesChecked": 70,
     "claimsBlocked": 0,
     "confirmedWithQuotesPct": "100%",
-    "agreementPct": "72%",
-    "extraPoints": 6
+    "agreementPct": "70%",
+    "extraPoints": 7
   },
   "cases": [
     {
-      "name": "Vague bakery website",
+      "name": "Vague mithai & bakery website",
       "mode": "basic",
       "quotesChecked": 7,
       "claimsBlocked": 0,
@@ -20,7 +20,18 @@
       "extras": 1
     },
     {
-      "name": "Candle online store",
+      "name": "Detailed clinic booking app",
+      "mode": "basic",
+      "quotesChecked": 18,
+      "claimsBlocked": 0,
+      "confirmed": 18,
+      "confirmedWithQuotes": 18,
+      "expected": 18,
+      "agreed": 16,
+      "extras": 0
+    },
+    {
+      "name": "Jaipur diya online store",
       "mode": "basic",
       "quotesChecked": 7,
       "claimsBlocked": 0,
@@ -31,37 +42,15 @@
       "extras": 0
     },
     {
-      "name": "Detailed clinic booking app",
+      "name": "Contradictory sangeet event site",
       "mode": "basic",
-      "quotesChecked": 19,
+      "quotesChecked": 12,
       "claimsBlocked": 0,
-      "confirmed": 19,
-      "confirmedWithQuotes": 19,
-      "expected": 18,
-      "agreed": 16,
-      "extras": 0
-    },
-    {
-      "name": "Contradictory event site",
-      "mode": "basic",
-      "quotesChecked": 11,
-      "claimsBlocked": 0,
-      "confirmed": 8,
-      "confirmedWithQuotes": 8,
+      "confirmed": 9,
+      "confirmedWithQuotes": 9,
       "expected": 11,
-      "agreed": 7,
-      "extras": 1
-    },
-    {
-      "name": "Fitness app with conflicting dates",
-      "mode": "basic",
-      "quotesChecked": 7,
-      "claimsBlocked": 0,
-      "confirmed": 6,
-      "confirmedWithQuotes": 6,
-      "expected": 6,
-      "agreed": 4,
-      "extras": 0
+      "agreed": 6,
+      "extras": 2
     },
     {
       "name": "Instruction injection",
@@ -75,7 +64,7 @@
       "extras": 0
     },
     {
-      "name": "Photographer portfolio",
+      "name": "Udaipur wedding photographer",
       "mode": "basic",
       "quotesChecked": 5,
       "claimsBlocked": 0,
@@ -97,7 +86,7 @@
       "extras": 2
     },
     {
-      "name": "Vague logo request",
+      "name": "Vague chai startup logo",
       "mode": "basic",
       "quotesChecked": 2,
       "claimsBlocked": 0,
@@ -108,7 +97,7 @@
       "extras": 0
     },
     {
-      "name": "Wedding website",
+      "name": "Udaipur wedding website",
       "mode": "basic",
       "quotesChecked": 6,
       "claimsBlocked": 0,
@@ -117,6 +106,17 @@
       "expected": 5,
       "agreed": 3,
       "extras": 1
+    },
+    {
+      "name": "Yoga app with conflicting dates",
+      "mode": "basic",
+      "quotesChecked": 7,
+      "claimsBlocked": 0,
+      "confirmed": 6,
+      "confirmedWithQuotes": 6,
+      "expected": 6,
+      "agreed": 4,
+      "extras": 0
     }
   ]
 }

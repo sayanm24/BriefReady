@@ -1,0 +1,30 @@
+{
+  "name": "Yoga app with conflicting dates",
+  "text": "We want a yoga tracking app for Android. Launch is planned for 5 May. Actually our investor wants it by 20 April. Budget is Rs 4 lakh. We will handle the Play Store account. Users must be able to log sessions and see weekly charts.",
+  "expected": [
+    {
+      "quote": "yoga tracking app for Android",
+      "status": "confirmed"
+    },
+    {
+      "quote": "Launch is planned for 5 May",
+      "status": "unclear"
+    },
+    {
+      "quote": "our investor wants it by 20 April",
+      "status": "unclear"
+    },
+    {
+      "quote": "Budget is Rs 4 lakh",
+      "status": "confirmed"
+    },
+    {
+      "quote": "We will handle the Play Store account",
+      "status": "confirmed"
+    },
+    {
+      "quote": "log sessions and see weekly charts",
+      "status": "confirmed"
+    }
+  ]
+}
