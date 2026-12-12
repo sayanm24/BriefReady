@@ -168,12 +168,17 @@ svg {
   content: '';
   position: absolute;
   z-index: -1;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 52%;
-  border-radius: var(--radius-pill);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0));
+  /* Cover the whole button and fade out by the middle, so the glow follows
+     the pill's exact curve instead of a smaller pill floating inside it */
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.62) 0%,
+    rgba(255, 255, 255, 0.28) 30%,
+    rgba(255, 255, 255, 0.08) 50%,
+    rgba(255, 255, 255, 0) 56%
+  );
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--duration-base) var(--ease-standard);
