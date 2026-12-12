@@ -1,6 +1,7 @@
 import type { Brief, BriefEntry, BriefSection, BriefSectionId } from '../briefModel';
 import type { CategoryId } from '../categories';
 import type { AnalyzeResult } from '../types';
+import { buildHint } from './buildHints';
 import { buildQuestions } from './buildQuestions';
 import { buildSummary } from './summary';
 
@@ -22,6 +23,11 @@ const SECTION_OF: Record<CategoryId, BriefSectionId> = {
   open_decisions: 'constraints',
 };
 
+function withHint(item: AnalyzeResult['items'][number]): { hint?: string } {
+  const hint = buildHint(item);
+  return hint ? { hint } : {};
+}
+
 // Pass the client's original message when available so questions skip what it already states.
 export function buildBrief(result: AnalyzeResult, original?: string): Brief {
   const questions = buildQuestions(result, original);
@@ -34,7 +40,13 @@ export function buildBrief(result: AnalyzeResult, original?: string): Brief {
       item.status === 'confirmed' ? undefined : questions.find((q) => q.itemId === item.id)?.id;
     const entry: BriefEntry =
       item.status === 'confirmed'
-        ? { id: `entry-${item.id}`, text: item.text, source: 'client', itemId: item.id }
+        ? {
+            id: `entry-${item.id}`,
+            text: item.text,
+            source: 'client',
+            itemId: item.id,
+            ...withHint(item),
+          }
         : {
             id: `entry-${item.id}`,
             text: 'To be confirmed',
