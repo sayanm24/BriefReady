@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AnalyzeResult } from '../shared/types';
 import { PasteScreen } from './components/PasteScreen';
-import { playSplash } from './components/splashEvents';
 import { StepRail, type StepId } from './components/StepRail';
 import { Workspace, type TabId } from './workspace/Workspace';
 
@@ -111,10 +110,10 @@ export function App() {
   const handleHome = () => {
     if (state.view === 'workspace') {
       homeRequested.current = true;
-      handleBackToPaste();
+      handleBackToPaste(); // the view-change effect then scrolls to the top (the scroll animation)
+      return;
     }
-    playSplash();
-    window.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const current: StepId = state.view === 'paste' ? 'paste' : STEP_FOR_TAB[tab];

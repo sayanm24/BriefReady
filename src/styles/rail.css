@@ -125,11 +125,10 @@
 }
 
 /* Active step: orange icon circle. Hovered/focused step expands into a labelled pill. */
-.rail-btn.is-active .rail-pill {
-  background-color: #b85407;
-  box-shadow:
-    inset 2px 2px 3px rgba(255, 255, 255, 0.25),
-    inset -2px -2px 5px rgba(90, 36, 0, 0.35);
+/* The orange highlight is the shared .rail-glide pill below, not each button. */
+.rail-btn:not(.is-active):hover .rail-pill,
+.rail-btn:not(.is-active):focus-visible .rail-pill {
+  background-color: rgba(255, 255, 255, 0.16);
 }
 @media (min-width: 720px) {
   .rail-btn.is-open .rail-pill {
@@ -141,6 +140,71 @@
   .rail-btn.is-open .rail-label {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* Glide (Expanding Label): one orange pill shared by all steps. On a switch its leading
+   edge stretches to the new step first, then the trailing edge catches up, so it
+   reads as Paste stretching into Review. Direction comes from .glide-down / .glide-up. */
+.rail {
+  --glide-lead: 240ms cubic-bezier(0.3, 0.8, 0.25, 1);
+  --glide-trail: 300ms cubic-bezier(0.55, 0, 0.2, 1) 120ms;
+}
+.rail-list {
+  position: relative;
+  z-index: 1;
+}
+.rail-glide {
+  position: absolute;
+  z-index: 0;
+  left: var(--rail-pad);
+  right: var(--rail-pad);
+  --glide-inset: calc((var(--rail-row) - var(--rail-btn)) / 2);
+  top: calc(var(--rail-pad) + var(--rail-index, 0) * var(--rail-row) + var(--glide-inset));
+  bottom: calc(
+    100% - var(--rail-pad) - (var(--rail-index, 0) + 1) * var(--rail-row) + var(--glide-inset)
+  );
+  border-radius: calc(var(--rail-btn) / 2);
+  background: #b85407;
+  box-shadow:
+    inset 2px 2px 3px rgba(255, 255, 255, 0.25),
+    inset -2px -2px 5px rgba(90, 36, 0, 0.35),
+    0 4px 12px rgba(90, 36, 0, 0.3);
+  pointer-events: none;
+}
+.rail.glide-down .rail-glide {
+  transition:
+    bottom var(--glide-lead),
+    top var(--glide-trail),
+    left var(--rail-dur) var(--ease-standard),
+    right var(--rail-dur) var(--ease-standard);
+}
+.rail.glide-up .rail-glide {
+  transition:
+    top var(--glide-lead),
+    bottom var(--glide-trail),
+    left var(--rail-dur) var(--ease-standard),
+    right var(--rail-dur) var(--ease-standard);
+}
+@media (max-width: 719.98px) {
+  .rail-glide {
+    --glide-col: calc((100% - 12px) / 5);
+    --glide-x: calc((var(--glide-col) - var(--rail-btn)) / 2);
+    top: calc(4px + var(--glide-inset));
+    bottom: auto;
+    height: var(--rail-btn);
+    left: calc(6px + var(--rail-index, 0) * var(--glide-col) + var(--glide-x));
+    right: calc(100% - 6px - (var(--rail-index, 0) + 1) * var(--glide-col) + var(--glide-x));
+  }
+  .rail.glide-down .rail-glide {
+    transition:
+      right var(--glide-lead),
+      left var(--glide-trail);
+  }
+  .rail.glide-up .rail-glide {
+    transition:
+      left var(--glide-lead),
+      right var(--glide-trail);
   }
 }
 
@@ -172,7 +236,7 @@
 /* Keep page content clear of the rail. */
 @media (min-width: 720px) {
   .rail-shell {
-    --rail-gutter: 76px;
+    --rail-gutter: 180px;
     padding-left: var(--rail-gutter);
   }
 }
@@ -229,46 +293,10 @@
 @media (prefers-reduced-motion: reduce) {
   .rail,
   .rail-pill,
+  .rail.glide-down .rail-glide,
+  .rail.glide-up .rail-glide,
   .rail-label,
   .rail-ledger {
     transition: none;
-  }
-}
-
-/* Desktop: permanently expanded box (no oval, no hover expansion).
-   Every step shows its icon and label; buttons are rounded rectangles. */
-@media (min-width: 720px) {
-  .rail,
-  .rail.is-open {
-    --rail-pad: 10px;
-    width: auto;
-    padding: var(--rail-pad);
-    border-radius: 18px;
-  }
-  .rail-btn {
-    width: 100%;
-    border-radius: 12px;
-  }
-  .rail-btn:focus-visible {
-    outline-offset: 1px;
-  }
-  .rail-pill,
-  .rail-btn.is-open .rail-pill {
-    position: static;
-    width: 100%;
-    border-radius: 12px;
-    clip-path: none;
-  }
-  .rail-label,
-  .rail-btn.is-open .rail-label {
-    opacity: 1;
-    transform: none;
-  }
-  .rail-btn:not(.is-active):hover .rail-pill,
-  .rail-btn:not(.is-active):focus-visible .rail-pill {
-    background-color: rgba(255, 255, 255, 0.16);
-  }
-  .rail-shell {
-    --rail-gutter: 180px;
   }
 }

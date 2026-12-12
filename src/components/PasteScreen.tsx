@@ -351,7 +351,18 @@ export function PasteScreen({ initialText = '', onReady }: PasteScreenProps) {
     setError(null);
     const v = validateInput(text);
     if (!v.ok) {
-      textareaRef.current?.focus();
+      const box = textareaRef.current;
+      if (box && text.trim() === '') {
+        // Restart the shake even if it is already running.
+        box.classList.remove('is-shaking');
+        void box.offsetWidth;
+        box.classList.add('is-shaking');
+        box.addEventListener('animationend', () => box.classList.remove('is-shaking'), {
+          once: true,
+        });
+        navigator.vibrate?.(120);
+      }
+      box?.focus();
       return;
     }
     busy.current = true;

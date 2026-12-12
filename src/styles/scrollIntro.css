@@ -1072,6 +1072,15 @@ html:has(.si) {
 .si-timeline {
   position: absolute;
   z-index: 2;
+  /* Dark frosted panel: the scene behind it is sometimes blue, sometimes the cream
+     mock window, so white text needs its own backing to stay readable. */
+  padding: 0.9rem 1.1rem;
+  border-radius: 16px;
+  background: rgb(11 19 36 / 0.78);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  box-shadow: 0 10px 30px rgb(5 12 40 / 0.35);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 }
 .si-timeline ol {
   margin: 0;
@@ -1086,7 +1095,7 @@ html:has(.si) {
   border: 0;
   background: none;
   font: 500 0.95rem var(--font-ui);
-  color: rgb(255 255 255 / 0.62);
+  color: rgb(255 255 255 / 0.78);
   cursor: pointer;
   transition: color 200ms;
 }
@@ -1101,7 +1110,7 @@ html:has(.si) {
 .si-dot {
   width: 14px;
   height: 1.5px;
-  background: rgb(255 255 255 / 0.55);
+  background: rgb(255 255 255 / 0.7);
   border-radius: 2px;
   transition:
     width 250ms,
@@ -1133,7 +1142,7 @@ html:has(.si) {
   width: 14px;
   height: 1.5px;
   border-radius: 2px;
-  background: rgb(255 255 255 / 0.3);
+  background: rgb(255 255 255 / 0.4);
 }
 
 @media (min-width: 761px) {
@@ -1150,7 +1159,9 @@ html:has(.si) {
   .si-timeline {
     top: 14px;
     left: 14px;
-    right: 120px;
+    right: auto;
+    padding: 0.45rem 0.7rem;
+    border-radius: 999px;
   }
   .si-timeline ol {
     display: flex;

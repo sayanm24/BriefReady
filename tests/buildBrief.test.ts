@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { buildQuestions } from '../shared/build/buildQuestions';
 import type { AnalyzeResult, ReviewItem } from '../shared/types';
 import { RESULT } from './fixtures';
+import { EXAMPLE_SOURCES } from '../scripts/exampleData';
 
 function everyTbcExists(result: AnalyzeResult): void {
   const ids = new Set(buildQuestions(result).map((q) => q.id));
@@ -17,7 +18,7 @@ function everyTbcExists(result: AnalyzeResult): void {
 
 describe('tbc links', () => {
   it('point at returned questions for every example', () => {
-    for (const id of ['bakery-website', 'clinic-booking', 'event-site']) {
+    for (const id of EXAMPLE_SOURCES.map((s) => s.id)) {
       const ex = JSON.parse(readFileSync(`src/examples/${id}.json`, 'utf8')) as {
         result: AnalyzeResult;
       };

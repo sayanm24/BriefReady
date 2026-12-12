@@ -77,7 +77,11 @@ export function StepRail({ current, isEnabled, onSelect, onHome }: StepRailProps
   );
   const navRef = useRef<HTMLElement>(null);
   const [widths, setWidths] = useState<Partial<Record<RailId, number>>>({});
-  const [open, setOpen] = useState<RailId | null>(null);
+  // Only the current step shows its label (Expanding Label); the others are icon-only.
+  const shown: RailId = current;
+  // Direction of the last move, so the glide pill stretches toward the new step first.
+  const [track, setTrack] = useState({ index, dir: 'down' as 'down' | 'up' });
+  if (track.index !== index) setTrack({ index, dir: index > track.index ? 'down' : 'up' });
   const hidden = useIntroCovering();
 
   // Each pill's natural width, so the rail can widen to fit the hovered one.
@@ -120,35 +124,27 @@ export function StepRail({ current, isEnabled, onSelect, onHome }: StepRailProps
   return (
     <nav
       ref={navRef}
-      className={`rail${hidden ? ' is-hidden' : ''}${open ? ' is-open' : ''}`}
+      className={`rail${hidden ? ' is-hidden' : ''} is-open glide-${track.dir}`}
       aria-label="Steps"
       aria-hidden={hidden ? true : undefined}
       style={
         {
           '--rail-index': index,
-          '--rail-pill-w': `${open ? (widths[open] ?? 0) : 0}px`,
+          '--rail-pill-w': `${widths[shown] ?? 0}px`,
         } as CSSProperties
       }
     >
       <span className="rail-ledger" aria-hidden="true" />
+      <span className="rail-glide" aria-hidden="true" />
       <ol className="rail-list">
         {STEPS.map(({ id, label, Icon }) => {
           const active = id !== 'home' && id === current;
           const enabled = id === 'home' || isEnabled(id);
           return (
-            <li
-              key={id}
-              className="rail-item"
-              onPointerEnter={() => setOpen(id)}
-              onPointerLeave={() => setOpen((o) => (o === id ? null : o))}
-              onFocus={(e) => {
-                if (e.target.matches(':focus-visible')) setOpen(id);
-              }}
-              onBlur={() => setOpen((o) => (o === id ? null : o))}
-            >
+            <li key={id} className="rail-item">
               <button
                 type="button"
-                className={`rail-btn${active ? ' is-active' : ''}${open === id ? ' is-open' : ''}`}
+                className={`rail-btn${active ? ' is-active' : ''}${shown === id ? ' is-open' : ''}`}
                 data-step={id}
                 aria-current={active ? 'step' : undefined}
                 aria-disabled={enabled ? undefined : true}
