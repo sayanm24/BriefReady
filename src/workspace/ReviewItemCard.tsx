@@ -1,4 +1,5 @@
 import { forwardRef } from 'react';
+import { buildHint } from '../../shared/build/buildHints';
 import type { ReviewItem } from '../../shared/types';
 import { AlertIcon } from '../components/icons';
 import { StatusTag } from '../components/StatusTag';
@@ -12,6 +13,7 @@ interface ReviewItemCardProps {
 export const ReviewItemCard = forwardRef<HTMLLIElement, ReviewItemCardProps>(
   function ReviewItemCard({ item, selected, onSelect }, ref) {
     const hasQuotes = item.quotes.length > 0;
+    const hint = buildHint(item);
     return (
       <li ref={ref} className={`ws-point${selected ? ' is-selected' : ''}`} data-item-id={item.id}>
         <button
@@ -37,6 +39,12 @@ export const ReviewItemCard = forwardRef<HTMLLIElement, ReviewItemCardProps>(
           ) : (
             <span id={`${item.id}-noquote`} className="ws-point-noquote">
               Not in the client's text.
+            </span>
+          )}
+          {hint && (
+            <span className="ws-point-reason ws-point-hint">
+              <strong>What to build: </strong>
+              {hint}
             </span>
           )}
           {item.status !== 'confirmed' && item.reason && (
