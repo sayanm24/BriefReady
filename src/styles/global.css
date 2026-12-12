@@ -168,10 +168,10 @@ svg {
   content: '';
   position: absolute;
   z-index: -1;
-  top: 3px;
-  left: 14%;
-  right: 14%;
-  height: 46%;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 52%;
   border-radius: var(--radius-pill);
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0));
   opacity: 0;
@@ -493,6 +493,15 @@ mark.quote-highlight.is-active {
   padding: 0;
   list-style: none;
 }
+/* Ten examples: two columns (5 rows) once there is room, cards in a row share one height. */
+@media (min-width: 640px) {
+  .example-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .example-list > li {
+    display: flex;
+  }
+}
 .example-card {
   display: flex;
   align-items: flex-start;
@@ -613,4 +622,36 @@ mark.quote-highlight.is-active {
 .textarea::placeholder {
   color: var(--color-muted);
   opacity: 0.85;
+}
+
+/* Empty message + Review request: the box shakes side to side. */
+@keyframes box-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  15%,
+  55% {
+    transform: translateX(-8px);
+  }
+  35%,
+  75% {
+    transform: translateX(8px);
+  }
+  90% {
+    transform: translateX(-3px);
+  }
+}
+.textarea.is-shaking {
+  animation: box-shake 420ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+@media (prefers-reduced-motion: reduce) {
+  .textarea.is-shaking {
+    animation: none;
+  }
+}
+
+/* Android/Chrome: no blue flash box on tap (keyboard focus rings are unchanged). */
+html {
+  -webkit-tap-highlight-color: transparent;
 }
