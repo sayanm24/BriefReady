@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import type { AnalyzeResult } from '../../shared/types';
-import type { EntrySource, WorkspaceState } from '../../shared/briefModel';
+import { isTbcEntry, type EntrySource, type WorkspaceState } from '../../shared/briefModel';
 import { computeReadiness } from '../../shared/build/readiness';
 import { useWorkspace } from '../state/useWorkspace';
 import { BriefEditor } from './BriefEditor';
@@ -204,7 +204,7 @@ function PrintView({ state }: { state: WorkspaceState }) {
             <ul>
               {s.entries.map((e) => (
                 <li key={e.id}>
-                  {e.tbc ? 'To be confirmed' : e.text}
+                  {isTbcEntry(e) ? 'To be confirmed' : e.text}
                   {edited(e.source)}
                 </li>
               ))}

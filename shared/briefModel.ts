@@ -52,3 +52,8 @@ export interface WorkspaceState {
   checklist: ChecklistEntry[];
   questions: EditableQuestion[];
 }
+
+/** True when the entry is still a "To be confirmed" placeholder, with or without a linked question. */
+export function isTbcEntry(entry: BriefEntry): boolean {
+  return entry.tbc !== undefined || (entry.source === 'client' && entry.text === 'To be confirmed');
+}

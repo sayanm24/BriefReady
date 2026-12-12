@@ -1,4 +1,4 @@
-import type { BriefEntry } from '../../shared/briefModel';
+import { isTbcEntry, type BriefEntry } from '../../shared/briefModel';
 import { EditableText, EditedTag, RowControls } from './EditableText';
 
 interface BriefEntryRowProps {
@@ -25,7 +25,7 @@ export function BriefEntryRow({
   const short = entry.text.length > 40 ? `${entry.text.slice(0, 40)}…` : entry.text;
   return (
     <li className="ws-row">
-      {entry.tbc ? (
+      {isTbcEntry(entry) ? (
         <div className="ws-editable">
           {hasQuestion ? (
             <button

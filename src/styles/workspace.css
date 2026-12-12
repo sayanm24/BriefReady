@@ -637,3 +637,22 @@
     display: none;
   }
 }
+
+/* Phone: the edit pen always sits on its own line under the text, and the add form stacks. */
+@media (max-width: 719.98px) {
+  .ws-editable-text {
+    flex-basis: 100%;
+  }
+  .ws-add-form {
+    flex-wrap: wrap;
+  }
+  .ws-add-form .ws-input {
+    flex-basis: 100%;
+  }
+  .ws-add-form .ws-priority-picker {
+    flex: 1 1 auto;
+  }
+  .ws-add-form > .btn {
+    margin-left: auto;
+  }
+}

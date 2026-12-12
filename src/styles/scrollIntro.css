@@ -929,11 +929,38 @@ html:has(.si) {
 }
 
 @media (max-width: 760px) {
+  /* Phone: lift the scene into the top part and keep the caption compact below it. */
+  .si-canvas {
+    top: 38%;
+  }
   .si-cap {
-    left: 1rem;
-    right: 1rem;
-    bottom: 5rem;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.75rem;
     width: auto;
+    padding: 0.85rem 1rem;
+    border-radius: 16px;
+  }
+  .si-cap h3 {
+    margin: 0.2rem 0 0.25rem;
+    font-size: 1.1rem;
+  }
+  .si-cap p:not(.si-cap-n) {
+    margin: 0 0 0.6rem;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  .si-cap .si-cta {
+    min-height: 40px;
+    padding: 0.45rem 1rem;
+    font-size: 0.9rem;
+  }
+  .si-skip {
+    top: 12px;
+    bottom: auto;
+    right: 12px;
+    padding: 0.4rem 0.8rem;
+    font-size: 0.8rem;
   }
   .si-hero {
     top: 9vh;
