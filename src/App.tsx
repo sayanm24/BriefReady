@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AnalyzeResult } from '../shared/types';
 import { PasteScreen } from './components/PasteScreen';
+import { playSplash } from './components/splashEvents';
 import { StepRail, type StepId } from './components/StepRail';
 import { Workspace, type TabId } from './workspace/Workspace';
 
@@ -20,8 +21,27 @@ export function App() {
   const [state, setState] = useState<AppState>({ view: 'paste', original: '', result: null });
   const [tab, setTab] = useState<TabId>('review');
 
+  // First load starts at the top (scroll intro). Coming back from the workspace skips the intro
+  // and lands on the main paste screen ("Turn a client message…").
+  const prevView = useRef<AppState['view'] | null>(null);
+  const homeRequested = useRef(false);
   useEffect(() => {
-    window.scrollTo({ top: 0 });
+    const fromWorkspace = prevView.current === 'workspace';
+    prevView.current = state.view;
+    const toHome = homeRequested.current;
+    homeRequested.current = false;
+    if (state.view !== 'paste' || !fromWorkspace || toHome) {
+      window.scrollTo({ top: 0 });
+      return;
+    }
+    const toMain = () =>
+      document
+        .getElementById('paste-main-heading')
+        ?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    toMain();
+    // Run again next frame in case the browser restores the old scroll position after Back.
+    const raf = requestAnimationFrame(toMain);
+    return () => cancelAnimationFrame(raf);
   }, [state.view]);
 
   const pushed = useRef(false);
@@ -88,6 +108,15 @@ export function App() {
     else if (state.result) enterWorkspace(state.original, state.result, nextTab);
   };
 
+  const handleHome = () => {
+    if (state.view === 'workspace') {
+      homeRequested.current = true;
+      handleBackToPaste();
+    }
+    playSplash();
+    window.scrollTo({ top: 0 });
+  };
+
   const current: StepId = state.view === 'paste' ? 'paste' : STEP_FOR_TAB[tab];
 
   return (
@@ -99,6 +128,7 @@ export function App() {
         current={current}
         isEnabled={(id) => id === 'paste' || state.result !== null}
         onSelect={handleStep}
+        onHome={handleHome}
       />
       <div className="rail-shell">
         {state.view === 'workspace' ? (

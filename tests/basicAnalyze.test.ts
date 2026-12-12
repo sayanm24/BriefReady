@@ -92,3 +92,57 @@ describe('basicAnalyze clauses', () => {
     expect(quotesOut.some((q) => q.includes('by card and by PayPal'))).toBe(true);
   });
 });
+
+describe('basicAnalyze deadlines', () => {
+  it('does not treat opening hours as a deadline', () => {
+    const r = basicAnalyze('Restaurant website showing opening hours and menu');
+    expect(r.items.map((i) => i.text)).toContain('Deadline not stated');
+  });
+
+  it('counts "in 48 hours" as a deadline', () => {
+    const r = basicAnalyze('Need a site for my restaurant, deliver in 48 hours');
+    expect(r.items.map((i) => i.text)).not.toContain('Deadline not stated');
+  });
+
+  const run = (t: string) => {
+    const result = trustCheck(t, basicAnalyze(t));
+    for (const i of result.items) for (const q of i.quotes) expect(t).toContain(q.text);
+    expect(result.trust.claimsBlocked).toBe(0);
+    const missing = result.items.filter((i) => i.status === 'missing').map((i) => i.text);
+    const dates = result.items.filter((i) => i.category === 'dates' && i.status !== 'missing');
+    return { result, missing, dates };
+  };
+
+  it('cuts "in 3 days" out as its own date and keeps the deliverable', () => {
+    const { result, missing, dates } = run('I want a website for e commerce in 3 days');
+    expect(dates.map((d) => d.text)).toEqual(['in 3 days']);
+    expect(dates[0]?.status).toBe('confirmed');
+    expect(result.items.find((i) => i.category === 'deliverables')?.text).toBe(
+      'a website for e commerce',
+    );
+    expect(missing).not.toContain('Deadline not stated');
+  });
+
+  it.each([
+    ['launch within 2 weeks', 'within 2 weeks'],
+    ['need it by Friday', 'by Friday'],
+    ['ready by tomorrow', 'by tomorrow'],
+    ['deliver by 15th', 'by 15th'],
+  ])('treats "%s" as a stated deadline', (t, phrase) => {
+    const { missing, dates } = run(t);
+    expect(missing).not.toContain('Deadline not stated');
+    expect(dates.some((d) => d.text.includes(phrase))).toBe(true);
+  });
+
+  it('finds both deadline and budget in one sentence', () => {
+    const { missing } = run('website in 10 days and budget ₹20,000');
+    expect(missing).not.toContain('Deadline not stated');
+    expect(missing).not.toContain('Budget not stated');
+  });
+
+  it('does not read weekday names inside other words', () => {
+    const { missing, dates } = run('We need a Sunset themed site for our Saturnalia shop');
+    expect(dates).toHaveLength(0);
+    expect(missing).toContain('Deadline not stated');
+  });
+});

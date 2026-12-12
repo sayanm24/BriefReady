@@ -4,7 +4,8 @@
   z-index: 9999;
   display: grid;
   place-items: center;
-  background: linear-gradient(180deg, #fbf8f1 0%, #f3ecdf 100%);
+  /* Same navy as the video's edges, so letterboxing is invisible. */
+  background: #0b1324;
   cursor: pointer;
   opacity: 1;
   transition: opacity 450ms ease;
@@ -36,7 +37,7 @@
     system-ui,
     sans-serif;
   letter-spacing: 0.08em;
-  color: rgb(20 33 61 / 0.5);
+  color: rgba(255, 255, 255, 0.7);
 }
 
 @media (prefers-reduced-motion: reduce) {

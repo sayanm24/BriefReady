@@ -6,12 +6,14 @@ import {
   type CSSProperties,
   type ComponentType,
 } from 'react';
-import { AskIcon, ClipboardIcon, EditIcon, ScanIcon } from './icons';
+import { AskIcon, ClipboardIcon, EditIcon, HomeIcon, ScanIcon } from './icons';
 import '../styles/rail.css';
 
 export type StepId = 'paste' | 'review' | 'edit' | 'ask';
+type RailId = StepId | 'home';
 
-const STEPS: { id: StepId; label: string; Icon: ComponentType<{ size?: number }> }[] = [
+const STEPS: { id: RailId; label: string; Icon: ComponentType<{ size?: number }> }[] = [
+  { id: 'home', label: 'Home', Icon: HomeIcon },
   { id: 'paste', label: 'Paste', Icon: ClipboardIcon },
   { id: 'review', label: 'Review', Icon: ScanIcon },
   { id: 'edit', label: 'Edit', Icon: EditIcon },
@@ -23,6 +25,8 @@ interface StepRailProps {
   /** Steps that can't be reached yet are shown dimmed with aria-disabled. */
   isEnabled: (id: StepId) => boolean;
   onSelect: (id: StepId) => void;
+  /** Home is a separate action: never "current", always enabled. */
+  onHome: () => void;
 }
 
 /** True while the scroll intro ([data-scroll-intro]) still covers the viewport. */
@@ -66,25 +70,25 @@ function useIntroCovering(): boolean {
   return covering;
 }
 
-export function StepRail({ current, isEnabled, onSelect }: StepRailProps) {
+export function StepRail({ current, isEnabled, onSelect, onHome }: StepRailProps) {
   const index = Math.max(
-    0,
+    1,
     STEPS.findIndex((s) => s.id === current),
   );
   const navRef = useRef<HTMLElement>(null);
-  const [widths, setWidths] = useState<Partial<Record<StepId, number>>>({});
-  const [open, setOpen] = useState<StepId | null>(null);
+  const [widths, setWidths] = useState<Partial<Record<RailId, number>>>({});
+  const [open, setOpen] = useState<RailId | null>(null);
   const hidden = useIntroCovering();
 
   // Each pill's natural width, so the rail can widen to fit the hovered one.
   useLayoutEffect(() => {
     const measure = () => {
-      const next: Partial<Record<StepId, number>> = {};
+      const next: Partial<Record<RailId, number>> = {};
       navRef.current?.querySelectorAll<HTMLElement>('.rail-btn').forEach((btn) => {
         const pill = btn.querySelector<HTMLElement>('.rail-pill');
         // Full natural width: icon + label + padding (scrollWidth covers any overflow).
         if (pill) {
-          next[btn.dataset.step as StepId] = Math.ceil(
+          next[btn.dataset.step as RailId] = Math.ceil(
             Math.max(pill.getBoundingClientRect().width, pill.scrollWidth, pill.offsetWidth),
           );
         }
@@ -129,8 +133,8 @@ export function StepRail({ current, isEnabled, onSelect }: StepRailProps) {
       <span className="rail-ledger" aria-hidden="true" />
       <ol className="rail-list">
         {STEPS.map(({ id, label, Icon }) => {
-          const active = id === current;
-          const enabled = isEnabled(id);
+          const active = id !== 'home' && id === current;
+          const enabled = id === 'home' || isEnabled(id);
           return (
             <li
               key={id}
@@ -149,7 +153,8 @@ export function StepRail({ current, isEnabled, onSelect }: StepRailProps) {
                 aria-current={active ? 'step' : undefined}
                 aria-disabled={enabled ? undefined : true}
                 onClick={() => {
-                  if (enabled && !active) onSelect(id);
+                  if (id === 'home') onHome();
+                  else if (enabled && !active) onSelect(id);
                 }}
               >
                 <span className="rail-pill">

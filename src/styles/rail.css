@@ -209,7 +209,7 @@
     top: auto;
     bottom: 1px;
     left: 6px;
-    width: calc((100% - 12px) / 4);
+    width: calc((100% - 12px) / 5);
     height: 4px;
     transform: translateX(calc(var(--rail-index, 0) * 100%));
   }

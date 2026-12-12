@@ -363,8 +363,8 @@ export function createScene(root: HTMLElement) {
     });
     const tp = eOut(prog(t, o + 1.15, o + 1.95));
     E.tag.style.opacity = String(tp);
-    E.tag.style.letterSpacing = `${lerp(0.5, 0.16, tp)}em`;
-    E.tag.style.clipPath = `inset(0 ${(1 - tp) * 100}% 0 0)`;
+    E.tag.style.letterSpacing = `${lerp(0.42, 0.16, tp)}em`;
+    E.tag.style.transform = `translateX(${(1 - tp) * -30}px)`;
   }
 
   const fade = (e: HTMLElement, p: number, dy = 0, s = 1) => {

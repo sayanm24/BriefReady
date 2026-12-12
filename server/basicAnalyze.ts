@@ -5,8 +5,25 @@ import { findVagueTerm } from '../shared/trust/vagueTerms';
 
 const MONTHS =
   'jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?';
+const WEEKDAYS_FULL = 'monday|tuesday|wednesday|thursday|friday|saturday|sunday';
+// Short forms only where they are unlikely to be ordinary words ("sun", "sat", "mon" and "wed" are left out).
+const WEEKDAYS = `${WEEKDAYS_FULL}|tues?|thu(?:rs?)?|fri`;
+const END_OF = 'eod|eow|eom|end of (?:the )?(?:day|week|month|year)';
 const DATE_RE = new RegExp(
-  `\\b(deadline|due|launch|go[- ]live|opening|opens?|ready (?:by|before)|before|until|diwali|holi|dussehra|navratri|eid|asap|as soon as possible|soon|next (?:week|month)|this (?:week|month)|weeks?|months?|${MONTHS}|\\d{1,2}/\\d{1,2}|\\d{1,2}(?:st|nd|rd|th))\\b`,
+  `\\b(deadline|due|launch|go[- ]live|opening(?!\\s+(?:hours?|times?|timings?))|opens?|ready (?:by|before)|before|until|diwali|holi|dussehra|navratri|eid|asap|as soon as possible|soon|next (?:week|month)|this (?:week|month)|weeks?|months?|days?|fortnights?|weekends?|today|tomorrow|tonight|${WEEKDAYS}|${END_OF}|quarter|q[1-4]|20\\d\\d|${MONTHS}|\\d{1,2}/\\d{1,2}|\\d{1,2}[-.]\\d{1,2}[-.]\\d{2,4}|\\d{1,2}(?:st|nd|rd|th))\\b`,
+  'i',
+);
+const NUMBER =
+  '\\d+|(?:a\\s+)?few|(?:a\\s+)?couple(?:\\s+of)?|an?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve';
+const DAY_OF_MONTH = `\\d{1,2}(?:st|nd|rd|th)(?:\\s+(?:of\\s+)?(?:${MONTHS}))?|\\d{1,2}\\s+(?:${MONTHS})|(?:${MONTHS})\\s+\\d{1,2}(?:st|nd|rd|th)?`;
+// A deadline phrase can become its own dates clause: "in 3 days", "by Friday", "before the 15th", "tomorrow".
+const DEADLINE_RE = new RegExp(
+  [
+    `\\b(?:in|within|by|before|after|under|next)\\s+(?:the\\s+)?(?:next\\s+)?(?:${NUMBER})\\s+(?:business\\s+|working\\s+)?(?:hours?|days?|weeks?|months?|years?|fortnights?)\\b`,
+    `\\b(?:by|before|on|until|till)\\s+(?:the\\s+)?(?:today|tomorrow|tonight|${END_OF}|(?:next|this)\\s+(?:week|month|year|weekend|${WEEKDAYS_FULL})|${WEEKDAYS}|${DAY_OF_MONTH}|${MONTHS}|\\d{1,2}[-./]\\d{1,2}(?:[-./]\\d{2,4})?)\\b`,
+    `\\b(?:next|this)\\s+(?:week|month|year|weekend|fortnight|${WEEKDAYS_FULL})\\b`,
+    `\\b(?:today|tomorrow|tonight|${END_OF})\\b`,
+  ].join('|'),
   'i',
 );
 const MONEY_RE =
@@ -68,21 +85,31 @@ function pieceSpans(text: string, start: number, end: number): { start: number; 
 // Clauses are exact substrings of the message; a piece with no recognisable point is folded into the one before it.
 function splitClauses(text: string): Clause[] {
   const out: Clause[] = [];
+  const kind = (span: { start: number; end: number } | null) =>
+    span ? categorise(text.slice(span.start, span.end)) : null;
+  const ownPoint = (c: CategoryId | null) => c !== null && c !== 'dates';
   for (const sentence of sentenceSpans(text)) {
     let previous: Clause | undefined;
-    for (const piece of pieceSpans(text, sentence.start, sentence.end)) {
-      let span = trimmed(text, piece.start, piece.end);
-      if (!span) continue;
-      const time = TIME_RE.exec(text.slice(span.start, span.end));
+    const handle = (span: { start: number; end: number }): void => {
+      const slice = text.slice(span.start, span.end);
+      const asap = TIME_RE.exec(slice);
+      const time = asap ?? DEADLINE_RE.exec(slice);
       if (time) {
         const at = span.start + time.index;
-        out.push({ text: text.slice(at, at + time[0].length), category: 'dates', start: at });
-        const rest =
-          at === span.start
-            ? trimmed(text, at + time[0].length, span.end)
-            : trimmed(text, span.start, at);
-        if (!rest) continue;
-        span = rest;
+        const before = trimmed(text, span.start, at);
+        const after = trimmed(text, at + time[0].length, span.end);
+        // A deadline phrase is cut out only when the rest has a point of its own ("a website ... in 3 days");
+        // otherwise the whole piece ("launch within 2 weeks") is the date.
+        if (asap || ownPoint(kind(before)) || ownPoint(kind(after))) {
+          if (before) handle(before);
+          out.push({ text: text.slice(at, at + time[0].length), category: 'dates', start: at });
+          if (after) handle(after);
+          return;
+        }
+        if (!MONEY_RE.test(slice)) {
+          out.push({ text: slice, category: 'dates', start: span.start });
+          return;
+        }
       }
       let category = categorise(text.slice(span.start, span.end));
       if (category === 'deliverables' || category === 'features') {
@@ -92,10 +119,14 @@ function splitClauses(text: string): Clause[] {
       category = categorise(text.slice(span.start, span.end)) ?? category;
       if (!category) {
         if (previous) previous.text = text.slice(previous.start, span.end);
-        continue;
+        return;
       }
       previous = { text: text.slice(span.start, span.end), category, start: span.start };
       out.push(previous);
+    };
+    for (const piece of pieceSpans(text, sentence.start, sentence.end)) {
+      const span = trimmed(text, piece.start, piece.end);
+      if (span) handle(span);
     }
   }
   return out;
@@ -136,7 +167,7 @@ const MISSING_RULES: {
     id: 'deadline',
     category: 'dates',
     text: 'Deadline not stated',
-    present: DATE_RE,
+    present: new RegExp(`${DATE_RE.source}|${DEADLINE_RE.source}`, 'i'),
     question: 'Is there a date this needs to be ready by?',
     why: 'A deadline shapes the plan and the price.',
   },

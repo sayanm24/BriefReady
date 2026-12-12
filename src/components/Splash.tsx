@@ -1,35 +1,30 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import '../styles/splash.css';
+import { SPLASH_EVENT } from './splashEvents';
 
-const SEEN_KEY = 'briefready:splash-seen';
 const FADE_MS = 450;
 const FAILSAFE_MS = 6000;
 
-function alreadySeen(): boolean {
-  try {
-    return sessionStorage.getItem(SEEN_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-
-/** Intro video shown once per browser session, over the app while it loads. */
+/** Intro video shown over the app on every load. Its navy background is baked into the video. */
 export function Splash() {
-  const [phase, setPhase] = useState<'show' | 'fade' | 'gone'>(() =>
-    alreadySeen() ? 'gone' : 'show',
-  );
+  const [phase, setPhase] = useState<'show' | 'fade' | 'gone'>('show');
+  const [runId, setRunId] = useState(0);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   const finish = useCallback(() => setPhase((p) => (p === 'show' ? 'fade' : p)), []);
 
   useEffect(() => {
+    const onReplay = () => {
+      setRunId((n) => n + 1);
+      setPhase('show');
+    };
+    window.addEventListener(SPLASH_EVENT, onReplay);
+    return () => window.removeEventListener(SPLASH_EVENT, onReplay);
+  }, []);
+
+  useEffect(() => {
     if (phase === 'gone') return;
     if (phase === 'fade') {
-      try {
-        sessionStorage.setItem(SEEN_KEY, '1');
-      } catch {
-        /* private mode: fine to replay */
-      }
       const t = window.setTimeout(() => setPhase('gone'), FADE_MS);
       return () => window.clearTimeout(t);
     }
@@ -39,12 +34,16 @@ export function Splash() {
       if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') finish();
     };
     window.addEventListener('keydown', onKey);
-    videoRef.current?.play().catch(finish); // autoplay blocked → skip
+    const v = videoRef.current;
+    if (v) {
+      v.currentTime = 0;
+      v.play().catch(finish); // autoplay blocked → skip
+    }
     return () => {
       window.clearTimeout(failsafe);
       window.removeEventListener('keydown', onKey);
     };
-  }, [phase, finish]);
+  }, [phase, runId, finish]);
 
   useEffect(() => {
     if (phase === 'show') return;
@@ -62,6 +61,7 @@ export function Splash() {
       onClick={finish}
     >
       <video
+        key={runId}
         ref={videoRef}
         className="splash__video"
         src="/splash.webm"
