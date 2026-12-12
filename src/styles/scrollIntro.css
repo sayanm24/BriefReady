@@ -1149,13 +1149,38 @@ html:has(.si) {
   .si-timeline {
     left: max(1.5rem, 3vw);
     top: 15vh;
-    width: 170px;
-    box-sizing: border-box;
   }
-  /* The step card and its "Scroll to see" pill sit to the right of the full-length
-     timeline, so the two never overlap whatever the window height. */
-  .si-cap {
-    left: calc(max(1.5rem, 3vw) + 170px + 1.25rem);
+  /* The step card and its "Scroll to see" pill keep the bottom ~350px on the left.
+     The timeline (6 labels ≈ 220px + 5 tick groups of 4.5px + 4 gaps) gets the rest:
+     the tick spacing g is solved from 220 + 20g ≤ 85vh − 350px, capped at the full 10px. */
+  .si-ticks {
+    gap: clamp(2px, calc(4.25vh - 29px), 10px);
+    padding: clamp(2px, calc(4.25vh - 29px), 10px) 0;
+  }
+}
+/* Too short even for 2px ticks: keep the labels, drop the ticks. */
+@media (min-width: 761px) and (max-height: 730px) {
+  .si-ticks {
+    display: none;
+  }
+  .si-timeline li + li {
+    margin-top: 0.2rem;
+  }
+}
+/* Too short for a column above the step card: one row along the top. */
+@media (min-width: 761px) and (max-height: 645px) {
+  .si-timeline {
+    top: 14px;
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+  }
+  .si-timeline ol {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+  }
+  .si-timeline li + li {
+    margin-top: 0;
   }
 }
 @media (max-width: 760px) {
