@@ -10,7 +10,7 @@ import {
   EditIcon,
   PlusIcon,
 } from '../icons';
-import { CHAPTERS, T, chapterAt, createScene } from './scene';
+import { CHAPTERS, PHASE_END, PHASE_LABELS, createScene } from './scene';
 import '../../styles/scrollIntro.css';
 
 interface ScrollIntroProps {
@@ -22,6 +22,15 @@ interface ScrollIntroProps {
 
 /** Progress (0..1) at which the sequence counts as finished. */
 const END_AT = 0.985;
+/** Scene seconds played per real second going forward; going back rewinds fast. */
+const PLAY_SPEED = 1.15;
+const REWIND_SPEED = 9;
+/** Ignore further wheel input for this long after a phase step (absorbs trackpad momentum). */
+const STEP_LOCK_MS = 900;
+/** Wait this long after the splash has gone before the first phase plays by itself. */
+const AUTOSTART_DELAY_MS = 500;
+const LAST = PHASE_END.length - 1;
+
 /** Scrolling back above this re-arms the end trigger. */
 const REARM_AT = 0.9;
 
@@ -45,7 +54,8 @@ const PrintIcon = () => (
 export function ScrollIntro({ onStep, onEnd }: ScrollIntroProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
-  const [chapter, setChapter] = useState(-1);
+  const goRef = useRef<(i: number) => void>(() => undefined);
+  const [phase, setPhase] = useState(0);
   const onEndRef = useRef(onEnd);
   useEffect(() => {
     onEndRef.current = onEnd;
@@ -88,9 +98,10 @@ export function ScrollIntro({ onStep, onEnd }: ScrollIntroProps) {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let cur = 0;
     let target = 0;
+    let current = -1;
     let raf = 0;
-    let lastChapter = -2;
-    let visible = true;
+    let last = 0;
+    let lockUntil = 0;
 
     const fit = () => {
       const vw = window.innerWidth;
@@ -101,58 +112,147 @@ export function ScrollIntro({ onStep, onEnd }: ScrollIntroProps) {
       const sbw = Math.max(0, vw - document.documentElement.clientWidth);
       sticky.style.setProperty('--si-sbw', `${sbw}px`);
     };
-    const read = () => {
+    const vh = () => window.innerHeight;
+    const phaseNow = () => {
       const r = section.getBoundingClientRect();
-      const span = r.height - window.innerHeight;
-      target = span > 0 ? Math.min(1, Math.max(0, -r.top / span)) * T : 0;
+      return Math.min(LAST, Math.max(0, Math.round(-r.top / vh())));
     };
-    const draw = () => {
+    const pinned = () => {
+      const r = section.getBoundingClientRect();
+      return r.top <= 2 && r.top >= -LAST * vh() - 2;
+    };
+    const tick = (now: number) => {
+      raf = 0;
+      const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
+      last = now;
+      if (reduced) cur = target;
+      else if (cur < target) cur = Math.min(target, cur + dt * PLAY_SPEED);
+      else if (cur > target) cur = Math.max(target, cur - dt * REWIND_SPEED);
       scene.render(cur);
-      const ch = chapterAt(cur);
-      if (ch !== lastChapter) {
-        lastChapter = ch;
-        setChapter(ch);
+      if (cur !== target) raf = requestAnimationFrame(tick);
+      else last = 0;
+    };
+    const sync = () => {
+      const p = phaseNow();
+      if (p !== current) {
+        current = p;
+        setPhase(p);
+        // Phase 0 waits for the autostart; later phases play as soon as they are reached.
+        target = p === 0 && !started ? 0 : (PHASE_END[p] ?? 0);
+        // Jumped several phases (timeline click, fast scroll): skip straight to the last one.
+        const start = PHASE_END[p - 1] ?? 0;
+        if (cur < start) cur = start;
+        if (!raf) raf = requestAnimationFrame(tick);
       }
     };
-    const frame = () => {
-      raf = 0;
-      read();
-      const d = target - cur;
-      cur = reduced || Math.abs(d) < 0.002 ? target : cur + d * 0.12;
-      draw();
-      if (visible && cur !== target) raf = requestAnimationFrame(frame);
+    const go = (i: number) => {
+      const top = window.scrollY + section.getBoundingClientRect().top + i * vh();
+      window.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' });
     };
-    const kick = () => {
-      if (!raf && visible) raf = requestAnimationFrame(frame);
+    goRef.current = go;
+    /** One input = one phase. Returns true when the input was used here. */
+    const step = (dir: 1 | -1) => {
+      const p = phaseNow();
+      if (dir < 0 && p === 0) return false;
+      if (dir > 0 && p === LAST) {
+        onEndRef.current?.();
+        return true;
+      }
+      go(p + dir);
+      return true;
     };
-    const io = new IntersectionObserver(([e]) => {
-      visible = !!e?.isIntersecting;
-      kick();
-    });
-    io.observe(section);
+    const onWheel = (e: WheelEvent) => {
+      if (!pinned() || e.ctrlKey) return;
+      if (Date.now() < lockUntil) {
+        e.preventDefault();
+        return;
+      }
+      if (Math.abs(e.deltaY) < 4) return;
+      if (step(e.deltaY > 0 ? 1 : -1)) {
+        e.preventDefault();
+        lockUntil = Date.now() + STEP_LOCK_MS;
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (!pinned() || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (el?.closest('input, textarea, select, [contenteditable="true"]')) return;
+      const down = ['ArrowDown', 'PageDown', ' '].includes(e.key) && !e.shiftKey;
+      const up = ['ArrowUp', 'PageUp'].includes(e.key) || (e.key === ' ' && e.shiftKey);
+      if ((down || up) && step(down ? 1 : -1)) e.preventDefault();
+    };
+    let touchY: number | null = null;
+    const onTouchStart = (e: TouchEvent) => {
+      touchY = pinned() ? (e.touches[0]?.clientY ?? null) : null;
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      if (touchY === null) return;
+      const dy = touchY - (e.touches[0]?.clientY ?? touchY);
+      const p = phaseNow();
+      const leaving = (dy < 0 && p === 0) || (dy > 0 && p === LAST);
+      if (!leaving) e.preventDefault();
+    };
+    const onTouchEnd = (e: TouchEvent) => {
+      if (touchY === null) return;
+      const dy = touchY - (e.changedTouches[0]?.clientY ?? touchY);
+      touchY = null;
+      if (Math.abs(dy) > 40) step(dy > 0 ? 1 : -1);
+    };
     const onResize = () => {
       fit();
-      kick();
+      scene.render(cur);
     };
+    // Play the first phase (typing) by itself once the splash has gone.
+    let started = false;
+    let startTimer = 0;
+    const start = () => {
+      if (started) return;
+      started = true;
+      if (current === 0) {
+        target = PHASE_END[0] ?? 0;
+        if (!raf) raf = requestAnimationFrame(tick);
+      }
+    };
+    const waitForSplash = () => {
+      startTimer = window.setTimeout(
+        document.querySelector('.splash') ? waitForSplash : start,
+        document.querySelector('.splash') ? 150 : AUTOSTART_DELAY_MS,
+      );
+    };
+
     fit();
-    read();
-    cur = target;
-    draw();
+    current = phaseNow();
+    setPhase(current);
+    cur = target = current === 0 ? 0 : (PHASE_END[current] ?? 0);
+    scene.render(cur);
+    if (current === 0) waitForSplash();
+    else started = true;
     void document.fonts?.ready.then(() => {
       scene.measure();
-      draw();
+      scene.render(cur);
     });
-    window.addEventListener('scroll', kick, { passive: true });
+    window.addEventListener('scroll', sync, { passive: true });
     window.addEventListener('resize', onResize);
+    window.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: false });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
     return () => {
-      io.disconnect();
-      window.removeEventListener('scroll', kick);
+      window.removeEventListener('scroll', sync);
       window.removeEventListener('resize', onResize);
+      window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('touchend', onTouchEnd);
+      window.clearTimeout(startTimer);
       if (raf) cancelAnimationFrame(raf);
     };
   }, []);
 
-  const current = CHAPTERS[chapter];
+  const current = phase <= LAST - 1 ? CHAPTERS[phase] : undefined;
+  const chapter = phase;
 
   return (
     <section ref={sectionRef} className="si" aria-labelledby="si-heading" data-scroll-intro="">
@@ -414,13 +514,37 @@ export function ScrollIntro({ onStep, onEnd }: ScrollIntroProps) {
           </div>
         )}
 
-        {chapter === CHAPTERS.length && (
+        {phase === LAST && (
           <div className="si-end">
             <button type="button" className="btn btn-primary si-cta" onClick={() => onStep(false)}>
               Paste your message <ArrowRightIcon />
             </button>
           </div>
         )}
+
+        <nav className="si-timeline" aria-label="Intro steps">
+          <ol>
+            {PHASE_LABELS.map((label, i) => (
+              <li key={label} className={i === phase ? 'is-on' : i < phase ? 'is-done' : undefined}>
+                <button
+                  type="button"
+                  aria-current={i === phase ? 'step' : undefined}
+                  onClick={() => goRef.current(i)}
+                >
+                  <span className="si-dot" aria-hidden="true" />
+                  <span className="si-tl-label">{label}</span>
+                </button>
+                {i < LAST && (
+                  <span className="si-ticks" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                )}
+              </li>
+            ))}
+          </ol>
+        </nav>
 
         <button type="button" className="si-skip" onClick={() => onStep(false)}>
           Skip intro <ArrowDownIcon size={14} />

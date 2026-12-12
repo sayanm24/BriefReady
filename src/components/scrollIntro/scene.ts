@@ -52,6 +52,13 @@ export const CHAPTERS: Chapter[] = [
   },
 ];
 
+/**
+ * Scroll phases (one screen each): Paste, Scan, Review, Edit, Ask, Welcome. Each phase plays the
+ * scene up to its end time. Phase 0 starts by itself when the site opens.
+ */
+export const PHASE_END = [4.45, 6.5, 10.35, 13.85, 17.95, 21.6];
+export const PHASE_LABELS = ['Paste', 'Scan', 'Review', 'Edit', 'Ask', 'Welcome'];
+
 export function chapterAt(t: number): number {
   for (let i = CHAPTERS.length - 1; i >= 0; i--) {
     const c = CHAPTERS[i];
