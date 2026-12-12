@@ -492,13 +492,27 @@ export function ScrollIntro({ onStep, onEnd }: ScrollIntroProps) {
         <div className="si-hero" data-k="hero">
           <p className="si-eyebrow">BriefReady</p>
           <h2 id="si-heading">From a messy client message to a clear brief.</h2>
-          <p className="si-scroll">
-            Scroll to see how it works <ArrowDownIcon size={16} />
-          </p>
         </div>
 
         {current && (
           <div className="si-cap" key={chapter}>
+            <button
+              type="button"
+              className="si-hint"
+              onClick={() => goRef.current(phase + 1)}
+              aria-label="Next step of the BriefReady animation"
+            >
+              <span className="si-hint-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M7 7l5 5 5-5" />
+                  <path d="M7 13l5 5 5-5" />
+                </svg>
+              </span>
+              <span className="si-hint-txt">
+                <span className="si-hint-wheel">Scroll</span>
+                <span className="si-hint-touch">Swipe up</span> to see <b>BriefReady</b> in action
+              </span>
+            </button>
             <p className="si-cap-n">
               {String(chapter + 1).padStart(2, '0')} / {String(CHAPTERS.length).padStart(2, '0')}
             </p>

@@ -850,20 +850,92 @@ html:has(.si) {
   font: 700 clamp(2rem, 4.4vw, 3.9rem) / 1.08 var(--font-heading);
   color: #fff;
 }
-.si-scroll {
-  margin: 1rem 0 0;
+/* "Scroll to see BriefReady in action" banner, sits on top of the step card */
+.si-hint {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 12px);
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  font: 500 1rem var(--font-ui);
-  color: rgb(255 255 255 / 0.75);
+  gap: 0.6rem;
+  padding: 0.4rem 1rem 0.4rem 0.4rem;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 999px;
+  background: rgb(11 19 36 / 0.82);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 10px 26px rgb(5 12 40 / 0.35);
+  font: 500 0.875rem/1.2 var(--font-ui);
+  color: rgb(255 255 255 / 0.88);
+  white-space: nowrap;
+  cursor: pointer;
+  animation: si-in 420ms 180ms cubic-bezier(0.2, 0, 0, 1) both;
 }
-.si-scroll svg {
-  animation: si-bob 1.6s ease-in-out infinite;
+.si-hint b {
+  font-weight: 700;
+  color: #fff;
 }
-@keyframes si-bob {
-  50% {
-    transform: translateY(4px);
+.si-hint:hover {
+  background: rgb(11 19 36 / 0.95);
+}
+.si-hint:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.si-hint-touch {
+  display: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  .si-hint-wheel {
+    display: none;
+  }
+  .si-hint-touch {
+    display: inline;
+  }
+}
+.si-hint-arrow {
+  position: relative;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #f08a2c, #d96a0e);
+  box-shadow: 0 0 0 0 rgb(240 138 44 / 0.5);
+  animation: si-hint-ring 1.8s ease-out infinite;
+}
+.si-hint-arrow svg {
+  position: absolute;
+  inset: 3px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.si-hint-arrow path {
+  animation: si-hint-fall 1.4s cubic-bezier(0.45, 0, 0.3, 1) infinite;
+}
+.si-hint-arrow path + path {
+  animation-delay: 0.18s;
+}
+@keyframes si-hint-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(-7px);
+  }
+  35%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+}
+@keyframes si-hint-ring {
+  70%,
+  100% {
+    box-shadow: 0 0 0 9px rgb(240 138 44 / 0);
   }
 }
 
@@ -987,7 +1059,11 @@ html:has(.si) {
   .si-end {
     animation: none;
   }
-  .si-scroll svg {
+  .si-hint {
+    animation: none;
+  }
+  .si-hint-arrow,
+  .si-hint-arrow path {
     animation: none;
   }
 }
