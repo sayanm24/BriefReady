@@ -11,7 +11,8 @@ html:has(.si) {
 
 .si {
   position: relative;
-  height: 1000vh;
+  /* One screen per phase (6), plus one so the end trigger sits past the last phase. */
+  height: 700vh;
   width: 100vw;
   /* Full bleed: the page is offset right by the step-rail gutter, so undo half of it. */
   margin-left: calc(50% - 50vw - var(--rail-gutter, 0px) / 2);
@@ -988,6 +989,112 @@ html:has(.si) {
   }
   .si-scroll svg {
     animation: none;
+  }
+}
+
+/* ---------- phase timeline (side bar after the Claude Duet page) ---------- */
+.si-timeline {
+  position: absolute;
+  z-index: 2;
+}
+.si-timeline ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.si-timeline button {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.2rem 0;
+  border: 0;
+  background: none;
+  font: 500 0.95rem var(--font-ui);
+  color: rgb(255 255 255 / 0.62);
+  cursor: pointer;
+  transition: color 200ms;
+}
+.si-timeline button:hover {
+  color: #fff;
+}
+.si-timeline button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+.si-dot {
+  width: 14px;
+  height: 1.5px;
+  background: rgb(255 255 255 / 0.55);
+  border-radius: 2px;
+  transition:
+    width 250ms,
+    height 250ms,
+    border-radius 250ms,
+    background 250ms;
+}
+.si-timeline li.is-on button {
+  color: #fff;
+  font-weight: 700;
+}
+.si-timeline li.is-on .si-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-orange, #ea7a1a);
+  box-shadow: 0 0 0 4px rgb(234 122 26 / 0.25);
+}
+.si-timeline li.is-done .si-dot {
+  background: #ffb270;
+}
+.si-ticks {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 0;
+}
+.si-ticks i {
+  width: 14px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.3);
+}
+
+@media (min-width: 761px) {
+  .si-timeline {
+    left: max(1.5rem, 3vw);
+    top: 15vh;
+  }
+}
+@media (max-width: 760px) {
+  /* The welcome lockup is wider than the phone crop: shrink it to fit. */
+  .si-outro {
+    transform: scale(0.84);
+  }
+  .si-timeline {
+    top: 14px;
+    left: 14px;
+    right: 120px;
+  }
+  .si-timeline ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.6rem;
+  }
+  .si-ticks,
+  .si-timeline li:not(.is-on) .si-tl-label {
+    display: none;
+  }
+  .si-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.45);
+  }
+  .si-timeline li.is-on .si-dot {
+    width: 10px;
+    height: 10px;
   }
 }
 
