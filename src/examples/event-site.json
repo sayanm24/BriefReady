@@ -134,7 +134,7 @@
             "end": 463
           }
         ],
-        "reason": "\"Festive\" and \"quickly\" are not specific enough to build from.",
+        "reason": "\"Festive\" needs colours or examples, and \"quickly\" is not a date.",
         "vagueTerm": "quickly"
       },
       {
@@ -149,7 +149,7 @@
             "end": 660
           }
         ],
-        "reason": "They do not say how fast the new site must be."
+        "reason": "They say the old site was slow but give no target, such as pages loading in under 3 seconds."
       },
       {
         "id": "i10",

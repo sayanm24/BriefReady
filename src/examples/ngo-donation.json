@@ -109,7 +109,7 @@
             "end": 474
           }
         ],
-        "reason": "\"Small\" does not say what the budget is.",
+        "reason": "\"Small NGO budget\" gives no amount; ask for the most the foundation can spend.",
         "vagueTerm": "small"
       },
       {
@@ -184,14 +184,14 @@
         "id": "q5",
         "itemId": "m2",
         "priority": "medium",
-        "question": "Should the form ask for PAN, which 80G receipts need?",
-        "why": "Without PAN the receipt is not valid for tax."
+        "question": "Should the donation form collect the donor's PAN number?",
+        "why": "An 80G tax-exemption receipt is not valid without the donor's PAN."
       },
       {
         "id": "q6",
         "itemId": "m3",
         "priority": "low",
-        "question": "Who will share the 80G registration number and signatory details?",
+        "question": "Who will share the 80G tax-exemption registration number and the signatory's details?",
         "why": "They must appear on every receipt."
       }
     ],

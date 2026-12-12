@@ -81,7 +81,7 @@
             "end": 278
           }
         ],
-        "reason": "\"Good\" does not say who shoots the photos or to what standard.",
+        "reason": "\"Good photos\" does not say who shoots them or to what standard: phone photos or a professional shoot.",
         "vagueTerm": "good"
       },
       {
@@ -171,8 +171,8 @@
         "id": "q1",
         "itemId": "i9",
         "priority": "high",
-        "question": "On what date should customers start ordering through the QR menu?",
-        "why": "\"Before Onam\" does not give a real date."
+        "question": "What exact date do you need the QR menu ready?",
+        "why": "\"Before Onam\" (a Kerala festival in Aug–Sep) is not a fixed date."
       },
       {
         "id": "q2",

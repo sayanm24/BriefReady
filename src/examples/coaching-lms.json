@@ -39,14 +39,14 @@
             "end": 118
           }
         ],
-        "reason": "\"Around\" means the number of users is not firm.",
+        "reason": "\"Around 1,200\" is an estimate; growth over the year decides server size and running cost.",
         "vagueTerm": "around"
       },
       {
         "id": "i3",
         "category": "features",
-        "status": "unclear",
-        "text": "tests that follow the real NTA pattern",
+        "status": "confirmed",
+        "text": "mock tests follow the official NTA exam pattern for JEE and NEET",
         "quotes": [
           {
             "text": "Tests should be like the real NTA pattern",
@@ -54,8 +54,7 @@
             "end": 247
           }
         ],
-        "reason": "\"Like the real NTA pattern\" does not say which sections, timing or marks.",
-        "vagueTerm": "like the real NTA pattern"
+        "reason": "NTA publishes a fixed pattern for JEE Main and NEET (sections, time and marks), so this is specific."
       },
       {
         "id": "i4",
@@ -102,8 +101,8 @@
       {
         "id": "i7",
         "category": "constraints",
-        "status": "unclear",
-        "text": "robust when all students log in at once on Sunday mornings",
+        "status": "confirmed",
+        "text": "handles all students logging in at the same time on Sunday mornings",
         "quotes": [
           {
             "text": "We want it to be robust because all students log in at the same time on Sunday mornings",
@@ -111,8 +110,7 @@
             "end": 445
           }
         ],
-        "reason": "\"Robust\" does not say how many students log in at the same moment.",
-        "vagueTerm": "robust"
+        "reason": "The client explained \"robust\": every student logging in at once on Sunday mornings."
       },
       {
         "id": "i8",
@@ -154,7 +152,8 @@
             "end": 600
           }
         ],
-        "reason": "The client has not decided yet."
+        "reason": "The client has not decided yet.",
+        "vagueTerm": "not sure"
       },
       {
         "id": "i11",
@@ -168,7 +167,7 @@
             "end": 624
           }
         ],
-        "reason": "A range is given, not a fixed figure."
+        "reason": "\"8 to 10 lakh\" is a range; the upper limit decides what fits in the first version."
       },
       {
         "id": "i12",
@@ -182,7 +181,7 @@
             "end": 663
           }
         ],
-        "reason": "No exact start date for the batch is given."
+        "reason": "\"Before the new batch in April\" gives a month, not the exact day the platform must be ready."
       },
       {
         "id": "m1",
@@ -228,7 +227,7 @@
         "id": "q3",
         "itemId": "i11",
         "priority": "high",
-        "question": "Is ₹8 lakh or ₹10 lakh the real limit?",
+        "question": "Your budget is \"8 to 10 lakh\". What is the maximum we should plan for?",
         "why": "The range decides what fits in the first version."
       },
       {
@@ -239,25 +238,11 @@
         "why": "Each platform adds work."
       },
       {
-        "id": "q5",
-        "itemId": "i7",
-        "priority": "medium",
-        "question": "How many students take a test at the same moment on a Sunday morning?",
-        "why": "Peak load decides the server setup."
-      },
-      {
         "id": "q-users",
         "itemId": "i2",
         "priority": "medium",
         "question": "How many students will use the platform at launch, and how many do you expect in a year?",
         "why": "The number of users decides the server size and the monthly running cost."
-      },
-      {
-        "id": "q6",
-        "itemId": "i3",
-        "priority": "medium",
-        "question": "Which sections, timing and marks per question should the tests copy?",
-        "why": "\"Like the real NTA pattern\" is not exact."
       },
       {
         "id": "q7",

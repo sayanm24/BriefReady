@@ -53,7 +53,7 @@
             "end": 197
           }
         ],
-        "reason": "\"Modern\" means different things to different people.",
+        "reason": "\"Modern\" means different things to different people; ask for 2–3 websites whose look they like.",
         "vagueTerm": "modern"
       },
       {
@@ -68,7 +68,7 @@
             "end": 310
           }
         ],
-        "reason": "They are not sure what the ordering should be.",
+        "reason": "\"Some way to order online, maybe a form\" leaves open whether customers just send a request or also pay online.",
         "vagueTerm": "somehow"
       },
       {
@@ -83,7 +83,7 @@
             "end": 355
           }
         ],
-        "reason": "\"Soon\" does not give a real date.",
+        "reason": "\"Soon, before Diwali\" is not a date; ask for the exact day the site must be live.",
         "vagueTerm": "soon"
       },
       {
@@ -98,7 +98,7 @@
             "end": 381
           }
         ],
-        "reason": "\"Affordable\" does not say what the budget is.",
+        "reason": "\"Affordable\" gives no amount, so the work cannot be priced yet; ask for a ₹ range.",
         "vagueTerm": "affordable"
       },
       {
@@ -113,7 +113,7 @@
             "end": 443
           }
         ],
-        "reason": "\"User-friendly\" is a goal, not a requirement.",
+        "reason": "\"User-friendly\" is a goal every site has; it does not add a feature to build.",
         "vagueTerm": "user-friendly"
       },
       {
@@ -161,8 +161,8 @@
         "id": "q2",
         "itemId": "i5",
         "priority": "high",
-        "question": "By which date should the website be live ahead of Diwali?",
-        "why": "\"Soon\" does not give a real date."
+        "question": "What exact date do you need the website live?",
+        "why": "\"Soon, before Diwali\" is not a fixed date, and Diwali orders are the busiest time to launch."
       },
       {
         "id": "q3",

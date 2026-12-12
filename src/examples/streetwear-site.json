@@ -39,7 +39,7 @@
             "end": 177
           }
         ],
-        "reason": "\"Vibe\" and \"aesthetic\" are moods, not a design brief.",
+        "reason": "\"Pure vibe\" and \"lowkey aesthetic\" describe a mood, not a design; ask for 2–3 sites or Instagram pages they like.",
         "vagueTerm": "vibe"
       },
       {
@@ -54,7 +54,7 @@
             "end": 190
           }
         ],
-        "reason": "\"Pop\" needs an example of what should stand out.",
+        "reason": "\"Make it pop\" does not say what should stand out: colours, product photos or motion.",
         "vagueTerm": "pop"
       },
       {
@@ -69,7 +69,7 @@
             "end": 220
           }
         ],
-        "reason": "Going viral is a marketing outcome, not something a website can promise.",
+        "reason": "Going viral depends on marketing, not the website; agree what the site itself must do, such as easy sharing.",
         "vagueTerm": "go viral"
       },
       {
@@ -84,14 +84,14 @@
             "end": 243
           }
         ],
-        "reason": "\"AI-powered\" does not say what the AI should actually do.",
+        "reason": "\"AI-powered\" names no feature; ask what the AI should do, such as size suggestions or a chat assistant.",
         "vagueTerm": "AI-powered"
       },
       {
         "id": "i6",
         "category": "features",
-        "status": "unclear",
-        "text": "a seamless checkout",
+        "status": "confirmed",
+        "text": "an online checkout on the website",
         "quotes": [
           {
             "text": "a seamless checkout",
@@ -99,8 +99,7 @@
             "end": 268
           }
         ],
-        "reason": "\"Seamless\" is a goal, not a requirement.",
-        "vagueTerm": "seamless"
+        "reason": "A checkout is a clear feature; \"seamless\" just means few steps. How customers pay is listed under Missing."
       },
       {
         "id": "i7",
@@ -114,7 +113,7 @@
             "end": 309
           }
         ],
-        "reason": "\"Next-gen\" does not say what the drops page must do.",
+        "reason": "\"Next-gen\" does not say what the drops page must do: countdown timer, waitlist or limited stock?",
         "vagueTerm": "next-gen"
       },
       {
@@ -134,7 +133,7 @@
             "end": 373
           }
         ],
-        "reason": "\"Trendy\" is a matter of taste and needs an example.",
+        "reason": "\"Trendy, no cringe\" is personal taste; ask for examples of brands or sites the audience likes.",
         "vagueTerm": "trendy"
       },
       {
@@ -149,7 +148,7 @@
             "end": 414
           }
         ],
-        "reason": "\"Flexible\" does not say what the budget is.",
+        "reason": "\"Flexible if the vibe is right\" shows they will pay for quality, but gives no amount or upper limit, so the work cannot be priced yet.",
         "vagueTerm": "flexible"
       },
       {
@@ -164,7 +163,7 @@
             "end": 462
           }
         ],
-        "reason": "\"Soon-ish\" does not give a real date.",
+        "reason": "\"Soon-ish\" is not a date, and the next drop date is not given; ask for the exact launch day.",
         "vagueTerm": "soon"
       },
       {
@@ -226,8 +225,8 @@
         "id": "q2",
         "itemId": "i10",
         "priority": "high",
-        "question": "What is the date of your next drop?",
-        "why": "\"Soon-ish\" does not give a real date."
+        "question": "What date is your next product launch (\"drop\")?",
+        "why": "The site must be live before it, and \"soon-ish\" is not a fixed date."
       },
       {
         "id": "q3",

@@ -128,7 +128,7 @@
             "end": 151
           }
         ],
-        "reason": "\"About\" means the number of listings is not firm.",
+        "reason": "\"About 300\" is an estimate; the real number at peak affects search speed and hosting.",
         "vagueTerm": "about"
       },
       {
@@ -158,7 +158,7 @@
             "end": 679
           }
         ],
-        "reason": "\"Premium\" does not say what the design must include.",
+        "reason": "\"Premium\" is a feel, not a spec; ask for 2 property sites whose look they want to match.",
         "vagueTerm": "premium"
       },
       {
@@ -173,7 +173,7 @@
             "end": 736
           }
         ],
-        "reason": "No budget figure is given."
+        "reason": "\"To be discussed on a call\" gives no figure, so the work cannot be priced yet."
       },
       {
         "id": "m1",
@@ -204,7 +204,7 @@
         "id": "q2",
         "itemId": "i9",
         "priority": "high",
-        "question": "Is owner posting part of this project, or only planned for phase 2?",
+        "question": "Should property owners be able to post their own listings now, or only in phase 2?",
         "why": "Owner accounts and moderation are a large extra piece of work."
       },
       {
@@ -218,7 +218,7 @@
         "id": "q4",
         "itemId": "i4",
         "priority": "medium",
-        "question": "Do you have Zoho CRM API access, and which fields should a site-visit lead fill?",
+        "question": "Do you have Zoho CRM API access, and what should the site-visit form ask (name, phone, preferred date)?",
         "why": "The Zoho link has to be set up on your account."
       },
       {
