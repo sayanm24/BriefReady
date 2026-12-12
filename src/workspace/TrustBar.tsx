@@ -22,7 +22,7 @@ interface TrustBarProps {
 export function TrustBar({ trust, readiness, onStartOver }: TrustBarProps) {
   const { confirmed, total } = readiness;
   const pct = total > 0 ? Math.round((confirmed / total) * 100) : 0;
-  const label = `${confirmed} of ${plural(total, 'point', 'points').replace(/^\d+ /, '')} confirmed`;
+  const label = `${confirmed} of ${plural(total, 'point', 'points')} confirmed`;
   return (
     <div className="ws-topbar">
       <div className="ws-topbar-main">

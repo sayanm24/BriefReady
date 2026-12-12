@@ -56,6 +56,7 @@ Browser --POST /api/analyze--> Server handler
 - The package is CommonJS, so Vercel can resolve extensionless imports.
 - Edits made by the user are tagged "Edited by you" and are never shown as client words.
 - Edits can be undone one step at a time.
+- **The intro plays by itself.** The landing intro shows five steps (Paste, Scan, Review, Edit, Ask, then Welcome). Each step plays when you scroll. If you don't scroll for 0.6 seconds after a step finishes, the next one starts on its own. We added this because many first-time visitors (and judges opening the link) wait for something to happen instead of scrolling, and then never see how the app works. Scrolling, swiping, the arrow keys and the timeline still work at any time. The auto-play waits while the pointer is over the step card or the timeline, stops at Welcome, and is off when the device asks for reduced motion.
 
 ## APIs, models, libraries and services
 
@@ -86,14 +87,14 @@ The table below is copied from `eval/results.md`. These numbers are from **Basic
 | Vague mithai & bakery website         | basic | 7              | 0       | 100%                      | 57% (4/7)   | 1            |
 | Detailed clinic booking app           | basic | 18             | 0       | 100%                      | 89% (16/18) | 0            |
 | Jaipur diya online store              | basic | 7              | 0       | 100%                      | 100% (6/6)  | 0            |
-| Contradictory sangeet event site      | basic | 12             | 0       | 100%                      | 55% (6/11)  | 2            |
+| Contradictory sangeet event site      | basic | 13             | 0       | 100%                      | 64% (7/11)  | 2            |
 | Instruction injection                 | basic | 4              | 0       | 100%                      | 67% (2/3)   | 0            |
 | Udaipur wedding photographer          | basic | 5              | 0       | 100%                      | 75% (3/4)   | 1            |
-| Friendly message with no requirements | basic | 2              | 0       | 100%                      | n/a (0/0)   | 2            |
+| Friendly message with no requirements | basic | 3              | 0       | 100%                      | n/a (0/0)   | 3            |
 | Vague chai startup logo               | basic | 2              | 0       | 100%                      | 25% (1/4)   | 0            |
 | Udaipur wedding website               | basic | 6              | 0       | 100%                      | 60% (3/5)   | 1            |
-| Yoga app with conflicting dates       | basic | 7              | 0       | 100%                      | 67% (4/6)   | 0            |
-| **All 10 cases**                      |       | 70             | 0       | 100%                      | 70%         | 7            |
+| Yoga app with conflicting dates       | basic | 7              | 0       | 100%                      | 100% (6/6)  | 0            |
+| **All 10 cases**                      |       | 72             | 0       | 100%                      | 75%         | 8            |
 
 Agreement counts an expected label as matched when a reviewed point quoting the same words has the same status. Extra points are quoted points that match no expected label.
 

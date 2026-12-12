@@ -1,10 +1,10 @@
 {
   "totals": {
     "cases": 10,
-    "quotesChecked": 71,
+    "quotesChecked": 72,
     "claimsBlocked": 0,
     "confirmedWithQuotesPct": "100%",
-    "agreementPct": "70%",
+    "agreementPct": "75%",
     "extraPoints": 8
   },
   "cases": [
@@ -13,8 +13,8 @@
       "mode": "basic",
       "quotesChecked": 7,
       "claimsBlocked": 0,
-      "confirmed": 2,
-      "confirmedWithQuotes": 2,
+      "confirmed": 1,
+      "confirmedWithQuotes": 1,
       "expected": 7,
       "agreed": 4,
       "extras": 1
@@ -44,12 +44,12 @@
     {
       "name": "Contradictory sangeet event site",
       "mode": "basic",
-      "quotesChecked": 12,
+      "quotesChecked": 13,
       "claimsBlocked": 0,
-      "confirmed": 9,
-      "confirmedWithQuotes": 9,
+      "confirmed": 10,
+      "confirmedWithQuotes": 10,
       "expected": 11,
-      "agreed": 6,
+      "agreed": 7,
       "extras": 2
     },
     {
@@ -112,10 +112,10 @@
       "mode": "basic",
       "quotesChecked": 7,
       "claimsBlocked": 0,
-      "confirmed": 6,
-      "confirmedWithQuotes": 6,
+      "confirmed": 4,
+      "confirmedWithQuotes": 4,
       "expected": 6,
-      "agreed": 4,
+      "agreed": 6,
       "extras": 0
     }
   ]

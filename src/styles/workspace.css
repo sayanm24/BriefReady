@@ -656,3 +656,9 @@
     margin-left: auto;
   }
 }
+
+/* What a "To be confirmed" entry is about, shown before its tag */
+.ws-tbc-topic {
+  margin-right: var(--space-2);
+  color: var(--color-ink);
+}

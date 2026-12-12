@@ -52,6 +52,7 @@ export function buildBrief(result: AnalyzeResult, original?: string): Brief {
             text: 'To be confirmed',
             source: 'client',
             itemId: item.id,
+            topic: item.text,
             ...(tbcId ? { tbc: tbcId } : {}),
           };
     section.entries.push(entry);

@@ -9,6 +9,8 @@ export interface BriefEntry {
   itemId?: string;
   // Set when the entry is a "To be confirmed" placeholder; points at the question that resolves it.
   tbc?: string;
+  // For a "To be confirmed" entry: the point still open, so the brief says what needs confirming.
+  topic?: string;
   // "What to build" hint for confirmed client entries; dropped when the user edits the entry.
   hint?: string;
 }

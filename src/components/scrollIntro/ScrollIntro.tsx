@@ -29,6 +29,8 @@ const REWIND_SPEED = 9;
 const STEP_LOCK_MS = 900;
 /** Wait this long after the splash has gone before the first phase plays by itself. */
 const AUTOSTART_DELAY_MS = 500;
+/** After a phase has finished playing, move on by itself if the visitor has not scrolled for this long. */
+const AUTO_ADVANCE_MS = 600;
 const LAST = PHASE_END.length - 1;
 
 /** Scrolling back above this re-arms the end trigger. */
@@ -130,11 +132,36 @@ export function ScrollIntro({ onStep, onEnd }: ScrollIntroProps) {
       else if (cur > target) cur = Math.max(target, cur - dt * REWIND_SPEED);
       scene.render(cur);
       if (cur !== target) raf = requestAnimationFrame(tick);
-      else last = 0;
+      else {
+        last = 0;
+        scheduleAuto();
+      }
+    };
+    // Auto-advance: once a phase has played, go to the next one after AUTO_ADVANCE_MS
+    // unless the visitor scrolls, swipes or presses a key first. Stops at Welcome.
+    let autoTimer = 0;
+    const cancelAuto = () => {
+      window.clearTimeout(autoTimer);
+      autoTimer = 0;
+    };
+    const scheduleAuto = () => {
+      cancelAuto();
+      if (reduced || !started || current >= LAST || target !== PHASE_END[current]) return;
+      autoTimer = window.setTimeout(() => {
+        autoTimer = 0;
+        if (!pinned() || document.hidden || phaseNow() !== current || cur !== target) return;
+        // Wait while the visitor points at the step card or the timeline.
+        if (sticky.querySelector('.si-cap:hover, .si-timeline:hover')) {
+          scheduleAuto();
+          return;
+        }
+        go(current + 1);
+      }, AUTO_ADVANCE_MS);
     };
     const sync = () => {
       const p = phaseNow();
       if (p !== current) {
+        cancelAuto();
         current = p;
         setPhase(p);
         // Phase 0 waits for the autostart; later phases play as soon as they are reached.
@@ -152,6 +179,7 @@ export function ScrollIntro({ onStep, onEnd }: ScrollIntroProps) {
     goRef.current = go;
     /** One input = one phase. Returns true when the input was used here. */
     const step = (dir: 1 | -1) => {
+      cancelAuto();
       const p = phaseNow();
       if (dir < 0 && p === 0) return false;
       if (dir > 0 && p === LAST) {
@@ -247,6 +275,7 @@ export function ScrollIntro({ onStep, onEnd }: ScrollIntroProps) {
       window.removeEventListener('touchmove', onTouchMove);
       window.removeEventListener('touchend', onTouchEnd);
       window.clearTimeout(startTimer);
+      cancelAuto();
       if (raf) cancelAnimationFrame(raf);
     };
   }, []);

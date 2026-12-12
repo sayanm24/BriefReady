@@ -86,7 +86,7 @@ describe('formatters', () => {
     expect(md).toContain('# Bakery website');
     expect(md).toContain('- Gift cards _(edited by you)_');
     expect(md).toContain('- [ ] An online order form');
-    expect(md).toContain('- _To be confirmed_');
+    expect(md).toMatch(/- .+: _To be confirmed_/);
     expect(md).not.toContain('> ');
   });
 

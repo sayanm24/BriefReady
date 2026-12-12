@@ -146,3 +146,39 @@ describe('basicAnalyze deadlines', () => {
     expect(missing).toContain('Deadline not stated');
   });
 });
+
+describe('basicAnalyze judge re-test cases', () => {
+  const find = (msg: string, part: string) =>
+    basicAnalyze(msg).items.find((i) => i.text.toLowerCase().includes(part.toLowerCase()));
+
+  it('treats "if possible" as a wish, not a confirmed date', () => {
+    expect(find('We want it live by 15 January if possible.', '15 January')?.status).toBe(
+      'unclear',
+    );
+  });
+
+  it('marks both dates unclear when the client corrects themselves', () => {
+    const items = basicAnalyze(
+      'We need an app. Launch 1 March, no wait, launch 10 February.',
+    ).items.filter((i) => i.category === 'dates');
+    expect(items.length).toBeGreaterThanOrEqual(2);
+    expect(items.every((i) => i.status === 'unclear')).toBe(true);
+  });
+
+  it('marks "8 November or 15 November" unclear', () => {
+    expect(find('The sangeet is on 8 November or 15 November.', 'November')?.status).toBe(
+      'unclear',
+    );
+  });
+
+  it('keeps separate milestone dates confirmed', () => {
+    const items = basicAnalyze(
+      'First milestone due 15 January. Full tool live by 31 March.',
+    ).items.filter((i) => i.category === 'dates');
+    expect(items.every((i) => i.status === 'confirmed')).toBe(true);
+  });
+
+  it('picks up a family member sending material as a responsibility', () => {
+    expect(find('My brother will send the photos.', 'brother')?.category).toBe('responsibilities');
+  });
+});

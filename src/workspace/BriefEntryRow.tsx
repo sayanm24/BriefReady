@@ -27,6 +27,7 @@ export function BriefEntryRow({
     <li className="ws-row">
       {isTbcEntry(entry) ? (
         <div className="ws-editable">
+          {entry.topic && <span className="ws-tbc-topic">{entry.topic}</span>}
           {hasQuestion ? (
             <button
               type="button"

@@ -9,7 +9,7 @@ import { openTopics } from '../shared/build/topics';
 const CONSTRAINT_RE =
   /\b(budget|cost|price|must|can'?t|cannot|only|no more than|not more than|limit|within|gdpr|accessib\w+|compliant)\b/i;
 const RESPONSIBILITY_RE =
-  /\b(we(?:'ll| will) (?:send|provide|supply|write|handle|take care)|i(?:'ll| will) (?:send|provide|supply|write|handle)|you(?:'ll| will| should) (?:handle|provide|write|manage)|our team will|sign[- ]off|approve[sd]?)\b/i;
+  /\b((?:we|i|he|she|they)(?:'ll| will| would| can) (?:send|provide|supply|share|write|handle|take care|give|arrange|upload|manage)|you(?:'ll| will| should) (?:handle|provide|write|manage)|(?:my|our) (?:brother|sister|son|daughter|wife|husband|father|dad|mother|mom|mum|cousin|uncle|aunt|friend|partner|manager|accountant|designer|developer|staff|team|agents?|teachers?|office|ca)\b[^.?!]{0,30}?\b(?:will|would|can|is going to|to) (?:send|provide|supply|share|write|handle|give|arrange|upload|manage|take care)|our team will|sign[- ]off|approve[sd]?)\b/i;
 const NEED_RE = /\b(need|want|looking for|would like|build|create|make|require)\b/i;
 const DELIVERABLE_RE =
   /\b(website|web site|web app|app|application|online store|store|shop|landing page|portal|platform|system|logo|branding|site)\b/i;
@@ -143,6 +143,7 @@ export function basicAnalyze(text: string): AiResponse {
   const questions: AiQuestion[] = [];
   const moneySentences: Sentence[] = [];
   let title: AiResponse['title'] = null;
+  const starts = new Map<string, number>();
 
   for (const sentence of splitClauses(text)) {
     const category = sentence.category;
@@ -152,6 +153,7 @@ export function basicAnalyze(text: string): AiResponse {
     }
     const id = `i${items.length + 1}`;
     const vague = findVagueTerm(sentence.text);
+    starts.set(id, sentence.start);
     items.push({
       id,
       category,
@@ -166,6 +168,7 @@ export function basicAnalyze(text: string): AiResponse {
   }
 
   addMoney(moneySentences, items);
+  markDateConflicts(text, items, starts);
   for (const item of items) {
     if (item.status === 'unclear') {
       const important =
@@ -204,6 +207,45 @@ export function basicAnalyze(text: string): AiResponse {
   }
 
   return { title, items, questions };
+}
+
+// A client who corrects a date mid-message ("1 March, no wait, 10 February") or offers two
+// ("8 or 15 November") has not settled it: every date involved becomes Unclear.
+const CORRECTION_RE =
+  /\b(no wait|wait no|actually|sorry|i mean|scratch that|correction|make (?:it|that)|change (?:it|that) to|instead)\b/i;
+const MONTH_NAME =
+  'jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?';
+const DAY_MONTH_RE = new RegExp(
+  `\\b(?:\\d{1,2}(?:st|nd|rd|th)?\\s+(?:of\\s+)?(?:${MONTH_NAME})|(?:${MONTH_NAME})\\s+\\d{1,2}(?:st|nd|rd|th)?)\\b`,
+  'gi',
+);
+const datesIn = (s: string): string[] => (s.match(DAY_MONTH_RE) ?? []).map((d) => d.toLowerCase());
+
+function markDateConflicts(text: string, items: AiItem[], starts: Map<string, number>): void {
+  const unsettle = (item: AiItem, reason: string): void => {
+    item.status = 'unclear';
+    item.reason = reason;
+    delete item.vagueTerm;
+  };
+  const dated = items.filter((i) => i.category === 'dates' && datesIn(i.text).length > 0);
+  for (const item of dated) {
+    const own = datesIn(item.text);
+    if (new Set(own).size > 1 && /\bor\b/i.test(item.text))
+      unsettle(item, 'Two possible dates are given; ask which one is final.');
+  }
+  for (let k = 1; k < dated.length; k++) {
+    const a = dated[k - 1];
+    const b = dated[k];
+    if (!a || !b) continue;
+    const from = starts.get(a.id) ?? 0;
+    const to = (starts.get(b.id) ?? 0) + b.text.length;
+    const same = datesIn(a.text)[0] === datesIn(b.text)[0];
+    if (!same && CORRECTION_RE.test(text.slice(from, to))) {
+      const reason = `The client gives two dates (${a.text.match(DAY_MONTH_RE)?.[0] ?? a.text} and ${b.text.match(DAY_MONTH_RE)?.[0] ?? b.text}) and corrects themselves; ask which one is final.`;
+      unsettle(a, reason);
+      unsettle(b, reason);
+    }
+  }
 }
 
 // Two different amounts in one message are shown together as a contradiction for the freelancer to resolve.

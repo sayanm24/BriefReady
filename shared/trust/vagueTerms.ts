@@ -23,6 +23,31 @@ const MEASURED: RegExp[] = [
 const ENTRIES: VagueEntry[] = [
   // Specific phrases first: findVagueTerm returns the first match.
   {
+    term: 'if possible',
+    reason:
+      '"If possible" makes it a wish, not a commitment; ask whether it is a must or a nice-to-have.',
+  },
+  {
+    term: 'if we can',
+    reason:
+      '"If we can" makes it a wish, not a commitment; ask whether it is a must or a nice-to-have.',
+  },
+  { term: 'hopefully', reason: '"Hopefully" is not a commitment; ask whether this is fixed.' },
+  {
+    term: 'preferably',
+    reason: '"Preferably" is a preference, not a requirement; ask whether it is a must.',
+  },
+  {
+    term: 'ideally',
+    reason: '"Ideally" is a preference, not a requirement; ask whether it is a must.',
+  },
+  { term: 'tentatively', reason: '"Tentatively" means it may change; ask when it will be final.' },
+  { term: 'tentative', reason: '"Tentative" means it may change; ask when it will be final.' },
+  {
+    term: 'subject to',
+    reason: '"Subject to" depends on something not yet settled; ask what it depends on.',
+  },
+  {
     term: 'hit different',
     reason: '"Hit different" is a feeling, not a spec; ask for 2-3 examples they love.',
   },

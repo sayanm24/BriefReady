@@ -204,7 +204,7 @@ function PrintView({ state }: { state: WorkspaceState }) {
             <ul>
               {s.entries.map((e) => (
                 <li key={e.id}>
-                  {isTbcEntry(e) ? 'To be confirmed' : e.text}
+                  {isTbcEntry(e) ? `${e.topic ? `${e.topic}: ` : ''}To be confirmed` : e.text}
                   {edited(e.source)}
                 </li>
               ))}
