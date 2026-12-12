@@ -11,7 +11,9 @@ const mark = (text: string, source: EntrySource): string =>
   source === 'edited' ? `${text} _(edited by you)_` : text;
 
 function entryLine(entry: BriefEntry): string {
-  return entry.tbc ? '- _To be confirmed_' : `- ${mark(entry.text, entry.source)}`;
+  if (entry.tbc) return '- _To be confirmed_';
+  const line = `- ${mark(entry.text, entry.source)}`;
+  return entry.hint && entry.source === 'client' ? `${line}\n  - Build: ${entry.hint}` : line;
 }
 
 export function formatMarkdown(
