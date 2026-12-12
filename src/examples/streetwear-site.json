@@ -1,0 +1,289 @@
+{
+  "id": "streetwear-site",
+  "label": "Gen-Z streetwear brand website",
+  "description": "Slang and buzzwords from a Mumbai D2C label. Nearly every point comes back unclear.",
+  "text": "Yo! I'm Kabir Malhotra, founder of Drip Theory, a D2C streetwear label out of Mumbai. We need a website that's pure vibe, like lowkey aesthetic but the drip has to hit different. Make it pop and make it go viral on Insta. We want it AI-powered with a seamless checkout, and the drops page should feel next-gen. Gen Z is our whole audience, so it has to be trendy, no cringe. Budget is flexible if the vibe is right. Launch before our next drop, which is soon-ish. We already sell on Instagram DMs. Let's cook!",
+  "result": {
+    "title": {
+      "text": "Drip Theory streetwear website",
+      "quote": {
+        "text": "a D2C streetwear label out of Mumbai",
+        "start": 48,
+        "end": 84
+      }
+    },
+    "items": [
+      {
+        "id": "i1",
+        "category": "deliverables",
+        "status": "confirmed",
+        "text": "a website for their streetwear label",
+        "quotes": [
+          {
+            "text": "We need a website",
+            "start": 86,
+            "end": 103
+          }
+        ],
+        "reason": "The client wrote this directly."
+      },
+      {
+        "id": "i2",
+        "category": "constraints",
+        "status": "unclear",
+        "text": "a look that is \"pure vibe\" and \"lowkey aesthetic\"",
+        "quotes": [
+          {
+            "text": "pure vibe, like lowkey aesthetic but the drip has to hit different",
+            "start": 111,
+            "end": 177
+          }
+        ],
+        "reason": "\"Vibe\" and \"aesthetic\" are moods, not a design brief.",
+        "vagueTerm": "vibe"
+      },
+      {
+        "id": "i3",
+        "category": "constraints",
+        "status": "unclear",
+        "text": "a design that pops",
+        "quotes": [
+          {
+            "text": "Make it pop",
+            "start": 179,
+            "end": 190
+          }
+        ],
+        "reason": "\"Pop\" needs an example of what should stand out.",
+        "vagueTerm": "pop"
+      },
+      {
+        "id": "i4",
+        "category": "constraints",
+        "status": "unclear",
+        "text": "go viral on Instagram",
+        "quotes": [
+          {
+            "text": "make it go viral on Insta",
+            "start": 195,
+            "end": 220
+          }
+        ],
+        "reason": "Going viral is a marketing outcome, not something a website can promise.",
+        "vagueTerm": "go viral"
+      },
+      {
+        "id": "i5",
+        "category": "features",
+        "status": "unclear",
+        "text": "AI-powered features",
+        "quotes": [
+          {
+            "text": "We want it AI-powered",
+            "start": 222,
+            "end": 243
+          }
+        ],
+        "reason": "\"AI-powered\" does not say what the AI should actually do.",
+        "vagueTerm": "AI-powered"
+      },
+      {
+        "id": "i6",
+        "category": "features",
+        "status": "unclear",
+        "text": "a seamless checkout",
+        "quotes": [
+          {
+            "text": "a seamless checkout",
+            "start": 249,
+            "end": 268
+          }
+        ],
+        "reason": "\"Seamless\" is a goal, not a requirement.",
+        "vagueTerm": "seamless"
+      },
+      {
+        "id": "i7",
+        "category": "features",
+        "status": "unclear",
+        "text": "a drops page that feels next-gen",
+        "quotes": [
+          {
+            "text": "the drops page should feel next-gen",
+            "start": 274,
+            "end": 309
+          }
+        ],
+        "reason": "\"Next-gen\" does not say what the drops page must do.",
+        "vagueTerm": "next-gen"
+      },
+      {
+        "id": "i8",
+        "category": "constraints",
+        "status": "unclear",
+        "text": "a trendy look for a Gen Z audience",
+        "quotes": [
+          {
+            "text": "Gen Z is our whole audience",
+            "start": 311,
+            "end": 338
+          },
+          {
+            "text": "it has to be trendy, no cringe",
+            "start": 343,
+            "end": 373
+          }
+        ],
+        "reason": "\"Trendy\" is a matter of taste and needs an example.",
+        "vagueTerm": "trendy"
+      },
+      {
+        "id": "i9",
+        "category": "constraints",
+        "status": "unclear",
+        "text": "a flexible budget",
+        "quotes": [
+          {
+            "text": "Budget is flexible if the vibe is right",
+            "start": 375,
+            "end": 414
+          }
+        ],
+        "reason": "\"Flexible\" does not say what the budget is.",
+        "vagueTerm": "flexible"
+      },
+      {
+        "id": "i10",
+        "category": "dates",
+        "status": "unclear",
+        "text": "launch before the next drop",
+        "quotes": [
+          {
+            "text": "Launch before our next drop, which is soon-ish",
+            "start": 416,
+            "end": 462
+          }
+        ],
+        "reason": "\"Soon-ish\" does not give a real date.",
+        "vagueTerm": "soon"
+      },
+      {
+        "id": "i11",
+        "category": "open_decisions",
+        "status": "unclear",
+        "text": "they currently sell through Instagram DMs",
+        "quotes": [
+          {
+            "text": "We already sell on Instagram DMs",
+            "start": 464,
+            "end": 496
+          }
+        ],
+        "reason": "It is not clear whether the site must connect to Instagram or replace DM orders."
+      },
+      {
+        "id": "m1",
+        "category": "open_decisions",
+        "status": "missing",
+        "text": "Payment options not stated",
+        "quotes": [],
+        "reason": "The request doesn't say how customers pay."
+      },
+      {
+        "id": "m2",
+        "category": "responsibilities",
+        "status": "missing",
+        "text": "Who provides product photos and size charts not stated",
+        "quotes": [],
+        "reason": "The request doesn't say who supplies content."
+      },
+      {
+        "id": "m3",
+        "category": "features",
+        "status": "missing",
+        "text": "Number of products not stated",
+        "quotes": [],
+        "reason": "The request doesn't say how big the catalogue is."
+      },
+      {
+        "id": "m4",
+        "category": "open_decisions",
+        "status": "missing",
+        "text": "Shopify or custom build not stated",
+        "quotes": [],
+        "reason": "The request doesn't mention a platform."
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "itemId": "i9",
+        "priority": "high",
+        "question": "What budget range in ₹ are you comfortable with?",
+        "why": "\"Flexible\" does not give a figure."
+      },
+      {
+        "id": "q2",
+        "itemId": "i10",
+        "priority": "high",
+        "question": "What is the date of your next drop?",
+        "why": "\"Soon-ish\" does not give a real date."
+      },
+      {
+        "id": "q3",
+        "itemId": "i5",
+        "priority": "high",
+        "question": "What should the AI actually do: size suggestions, outfit picks, or a chat assistant?",
+        "why": "Each option is a very different amount of work."
+      },
+      {
+        "id": "q4",
+        "itemId": "i2",
+        "priority": "medium",
+        "question": "Can you share two or three websites or Instagram pages whose look you love?",
+        "why": "Examples make \"vibe\" and \"aesthetic\" concrete."
+      },
+      {
+        "id": "q5",
+        "itemId": "m1",
+        "priority": "medium",
+        "question": "Which payment options should checkout support: UPI, cards, cash on delivery?",
+        "why": "\"Seamless\" does not say what checkout includes."
+      },
+      {
+        "id": "q6",
+        "itemId": "i11",
+        "priority": "medium",
+        "question": "Should orders move from Instagram DMs to the website, or should both stay?",
+        "why": "Connecting Instagram adds work."
+      },
+      {
+        "id": "q7",
+        "itemId": "m2",
+        "priority": "medium",
+        "question": "Who will shoot the product photos and write the size charts?",
+        "why": "Content is often the slowest part to arrive."
+      },
+      {
+        "id": "q8",
+        "itemId": "i4",
+        "priority": "low",
+        "question": "What would count as success after launch: sales, sign-ups or followers?",
+        "why": "A website cannot promise to go viral, but it can track a goal."
+      },
+      {
+        "id": "q9",
+        "itemId": "m4",
+        "priority": "low",
+        "question": "Do you prefer Shopify or a custom-built site?",
+        "why": "The platform affects cost and running fees."
+      }
+    ],
+    "trust": {
+      "quotesChecked": 13,
+      "claimsBlocked": 0
+    },
+    "mode": "example",
+    "cached": false
+  }
+}

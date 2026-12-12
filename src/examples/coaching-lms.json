@@ -1,0 +1,284 @@
+{
+  "id": "coaching-lms",
+  "label": "Kota coaching institute LMS",
+  "description": "A mixed brief with a budget range, a load worry and an undecided live-class feature.",
+  "text": "Hello sir, I am Rajesh Choudhary, director of Lakshya Classes in Kota. We coach around 1,200 students for JEE and NEET. We want an LMS where students can watch recorded lectures and take weekly mock tests. Tests should be like the real NTA pattern with negative marking. Parents must get each test result on WhatsApp. Teachers will upload videos themselves. We want it to be robust because all students log in at the same time on Sunday mornings. Should also work in Hindi and English. Videos should not be downloadable or screen-recorded. We were thinking of doing live classes also but not sure yet. Budget is 8 to 10 lakh. Need it before the new batch in April.",
+  "result": {
+    "title": {
+      "text": "LMS for Lakshya Classes, Kota",
+      "quote": {
+        "text": "Lakshya Classes in Kota",
+        "start": 46,
+        "end": 69
+      }
+    },
+    "items": [
+      {
+        "id": "i1",
+        "category": "deliverables",
+        "status": "confirmed",
+        "text": "an LMS for recorded lectures and weekly mock tests",
+        "quotes": [
+          {
+            "text": "We want an LMS where students can watch recorded lectures and take weekly mock tests",
+            "start": 120,
+            "end": 204
+          }
+        ],
+        "reason": "The client wrote this directly."
+      },
+      {
+        "id": "i2",
+        "category": "constraints",
+        "status": "unclear",
+        "text": "about 1,200 JEE and NEET students",
+        "quotes": [
+          {
+            "text": "We coach around 1,200 students for JEE and NEET",
+            "start": 71,
+            "end": 118
+          }
+        ],
+        "reason": "\"Around\" means the number of users is not firm.",
+        "vagueTerm": "around"
+      },
+      {
+        "id": "i3",
+        "category": "features",
+        "status": "unclear",
+        "text": "tests that follow the real NTA pattern",
+        "quotes": [
+          {
+            "text": "Tests should be like the real NTA pattern",
+            "start": 206,
+            "end": 247
+          }
+        ],
+        "reason": "\"Like the real NTA pattern\" does not say which sections, timing or marks.",
+        "vagueTerm": "like the real NTA pattern"
+      },
+      {
+        "id": "i4",
+        "category": "features",
+        "status": "confirmed",
+        "text": "negative marking in mock tests",
+        "quotes": [
+          {
+            "text": "with negative marking",
+            "start": 248,
+            "end": 269
+          }
+        ],
+        "reason": "The client wrote this directly."
+      },
+      {
+        "id": "i5",
+        "category": "features",
+        "status": "confirmed",
+        "text": "each test result sent to parents on WhatsApp",
+        "quotes": [
+          {
+            "text": "Parents must get each test result on WhatsApp",
+            "start": 271,
+            "end": 316
+          }
+        ],
+        "reason": "The client wrote this directly."
+      },
+      {
+        "id": "i6",
+        "category": "responsibilities",
+        "status": "confirmed",
+        "text": "teachers upload the videos themselves",
+        "quotes": [
+          {
+            "text": "Teachers will upload videos themselves",
+            "start": 318,
+            "end": 356
+          }
+        ],
+        "reason": "The client wrote this directly."
+      },
+      {
+        "id": "i7",
+        "category": "constraints",
+        "status": "unclear",
+        "text": "robust when all students log in at once on Sunday mornings",
+        "quotes": [
+          {
+            "text": "We want it to be robust because all students log in at the same time on Sunday mornings",
+            "start": 358,
+            "end": 445
+          }
+        ],
+        "reason": "\"Robust\" does not say how many students log in at the same moment.",
+        "vagueTerm": "robust"
+      },
+      {
+        "id": "i8",
+        "category": "constraints",
+        "status": "confirmed",
+        "text": "works in Hindi and English",
+        "quotes": [
+          {
+            "text": "Should also work in Hindi and English",
+            "start": 447,
+            "end": 484
+          }
+        ],
+        "reason": "The client wrote this directly."
+      },
+      {
+        "id": "i9",
+        "category": "constraints",
+        "status": "confirmed",
+        "text": "videos cannot be downloaded or screen-recorded",
+        "quotes": [
+          {
+            "text": "Videos should not be downloadable or screen-recorded",
+            "start": 486,
+            "end": 538
+          }
+        ],
+        "reason": "The client wrote this directly."
+      },
+      {
+        "id": "i10",
+        "category": "open_decisions",
+        "status": "unclear",
+        "text": "live classes may be added",
+        "quotes": [
+          {
+            "text": "We were thinking of doing live classes also but not sure yet",
+            "start": 540,
+            "end": 600
+          }
+        ],
+        "reason": "The client has not decided yet."
+      },
+      {
+        "id": "i11",
+        "category": "constraints",
+        "status": "unclear",
+        "text": "a budget of 8 to 10 lakh",
+        "quotes": [
+          {
+            "text": "Budget is 8 to 10 lakh",
+            "start": 602,
+            "end": 624
+          }
+        ],
+        "reason": "A range is given, not a fixed figure."
+      },
+      {
+        "id": "i12",
+        "category": "dates",
+        "status": "unclear",
+        "text": "ready before the new batch in April",
+        "quotes": [
+          {
+            "text": "Need it before the new batch in April",
+            "start": 626,
+            "end": 663
+          }
+        ],
+        "reason": "No exact start date for the batch is given."
+      },
+      {
+        "id": "m1",
+        "category": "open_decisions",
+        "status": "missing",
+        "text": "Android app, iPhone app or website not stated",
+        "quotes": [],
+        "reason": "The request doesn't say where students use the LMS."
+      },
+      {
+        "id": "m2",
+        "category": "responsibilities",
+        "status": "missing",
+        "text": "Who writes the mock test questions not stated",
+        "quotes": [],
+        "reason": "The request doesn't say who supplies test content."
+      },
+      {
+        "id": "m3",
+        "category": "open_decisions",
+        "status": "missing",
+        "text": "Hosting and video storage not stated",
+        "quotes": [],
+        "reason": "The request doesn't mention hosting."
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "itemId": "i10",
+        "priority": "high",
+        "question": "Are live classes part of this project, or a later phase?",
+        "why": "Live classes are a large extra piece of work."
+      },
+      {
+        "id": "q2",
+        "itemId": "i12",
+        "priority": "high",
+        "question": "What is the exact start date of the April batch, and do you want a trial run before it?",
+        "why": "\"Before the new batch\" does not give a real date."
+      },
+      {
+        "id": "q3",
+        "itemId": "i11",
+        "priority": "high",
+        "question": "Is ₹8 lakh or ₹10 lakh the real limit?",
+        "why": "The range decides what fits in the first version."
+      },
+      {
+        "id": "q4",
+        "itemId": "m1",
+        "priority": "high",
+        "question": "Should students use an Android app, an iPhone app, a website, or all three?",
+        "why": "Each platform adds work."
+      },
+      {
+        "id": "q5",
+        "itemId": "i7",
+        "priority": "medium",
+        "question": "How many students take a test at the same moment on a Sunday morning?",
+        "why": "Peak load decides the server setup."
+      },
+      {
+        "id": "q6",
+        "itemId": "i3",
+        "priority": "medium",
+        "question": "Which sections, timing and marks per question should the tests copy?",
+        "why": "\"Like the real NTA pattern\" is not exact."
+      },
+      {
+        "id": "q7",
+        "itemId": "i9",
+        "priority": "medium",
+        "question": "Is blocking downloads plus a watermark enough, since screen recording cannot be fully blocked on every phone?",
+        "why": "Full screen-record blocking is not possible everywhere."
+      },
+      {
+        "id": "q8",
+        "itemId": "m2",
+        "priority": "low",
+        "question": "Who will write and upload the mock test questions?",
+        "why": "Content is often the slowest part to arrive."
+      },
+      {
+        "id": "q9",
+        "itemId": "m3",
+        "priority": "low",
+        "question": "Do you already have hosting, or should video storage be arranged too?",
+        "why": "Video storage is a running cost."
+      }
+    ],
+    "trust": {
+      "quotesChecked": 13,
+      "claimsBlocked": 0
+    },
+    "mode": "example",
+    "cached": false
+  }
+}

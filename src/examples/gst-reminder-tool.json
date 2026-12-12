@@ -1,0 +1,271 @@
+{
+  "id": "gst-reminder-tool",
+  "label": "Clear CA firm GST reminder tool",
+  "description": "Clear and complete brief from a Chennai CA firm. Almost every point is confirmed.",
+  "text": "Hello, I'm CA Sneha Iyer, partner at Iyer & Rao Associates, a chartered accountancy firm in Chennai with 140 business clients. We need a web-based GST and invoice reminder tool for our office. It must have exactly four pages: a login page, a client list, a due-dates calendar and a reminder log. Staff log in with their office email and password, and only the two partners can add or delete clients. For each client we store the GSTIN, contact name, mobile number and email. The tool must send an email and a WhatsApp reminder 7 days and 2 days before each GSTR-1 and GSTR-3B due date, and mark a reminder as done once the client uploads their invoices. Every reminder sent must appear in the reminder log with the date and time. It must be built in React with a Node.js backend and a PostgreSQL database, hosted on AWS Mumbai. Our budget is ₹2,40,000, paid in three equal milestones. The first milestone, the client list and login, is due on 15 January, and the full tool must be live by 31 March, before the new financial year. We will supply the client data as an Excel sheet and the reminder message wording. Mr. Vikram Rao is the project owner and will test and sign off each milestone. It is accepted when all 140 clients are imported and every test reminder reaches both email and WhatsApp.",
+  "result": {
+    "title": {
+      "text": "GST and invoice reminder tool for Iyer & Rao Associates",
+      "quote": {
+        "text": "a web-based GST and invoice reminder tool",
+        "start": 135,
+        "end": 176
+      }
+    },
+    "items": [
+      {
+        "id": "i1",
+        "category": "deliverables",
+        "status": "confirmed",
+        "text": "a web-based GST and invoice reminder tool for the office",
+        "quotes": [
+          {
+            "text": "We need a web-based GST and invoice reminder tool for our office",
+            "start": 127,
+            "end": 191
+          }
+        ],
+        "reason": "The client wrote this directly."
+      },
+      {
+        "id": "i2",
+        "category": "deliverables",
+        "status": "confirmed",
+        "text": "exactly four pages: login, client list, due-dates calendar and reminder log",
+        "quotes": [
+          {
+            "text": "It must have exactly four pages: a login page, a client list, a due-dates calendar and a reminder log",
+            "start": 193,
+            "end": 294
+          }
+        ],
+        "reason": "The client wrote this directly."
+      },
+      {
+        "id": "i3",
+        "category": "features",
+        "status": "confirmed",
+        "text": "staff log in with office email and password",
+        "quotes": [
+          {
+            "text": "Staff log in with their office email and password",
+            "start": 296,
+            "end": 345
+          }
+        ],
+        "reason": "The client wrote this directly."
+      },
+      {
+        "id": "i4",
+        "category": "features",
+        "status": "confirmed",
+        "text": "only the two partners can add or delete clients",
+        "quotes": [
+          {
+            "text": "only the two partners can add or delete clients",
+            "start": 351,
+            "end": 398
+          }
+        ],
+        "reason": "The client wrote this directly."
+      },
+      {
+        "id": "i5",
+        "category": "features",
+        "status": "confirmed",
+        "text": "each client record holds GSTIN, contact name, mobile number and email",
+        "quotes": [
+          {
+            "text": "For each client we store the GSTIN, contact name, mobile number and email",
+            "start": 400,
+            "end": 473
+          }
+        ],
+        "reason": "The client wrote this directly."
+      },
+      {
+        "id": "i6",
+        "category": "features",
+        "status": "confirmed",
+        "text": "email and WhatsApp reminders 7 days and 2 days before each GSTR-1 and GSTR-3B due date",
+        "quotes": [
+          {
+            "text": "send an email and a WhatsApp reminder 7 days and 2 days before each GSTR-1 and GSTR-3B due date",
+            "start": 489,
+            "end": 584
+          }
+        ],
+        "reason": "The client wrote this directly."
+      },
+      {
+        "id": "i7",
+        "category": "features",
+        "status": "confirmed",
+        "text": "a reminder is marked done once the client uploads invoices",
+        "quotes": [
+          {
+            "text": "mark a reminder as done once the client uploads their invoices",
+            "start": 590,
+            "end": 652
+          }
+        ],
+        "reason": "The client wrote this directly."
+      },
+      {
+        "id": "i8",
+        "category": "features",
+        "status": "confirmed",
+        "text": "every reminder sent is logged with date and time",
+        "quotes": [
+          {
+            "text": "Every reminder sent must appear in the reminder log with the date and time",
+            "start": 654,
+            "end": 728
+          }
+        ],
+        "reason": "The client wrote this directly."
+      },
+      {
+        "id": "i9",
+        "category": "constraints",
+        "status": "confirmed",
+        "text": "built in React with a Node.js backend and a PostgreSQL database",
+        "quotes": [
+          {
+            "text": "It must be built in React with a Node.js backend and a PostgreSQL database",
+            "start": 730,
+            "end": 804
+          }
+        ],
+        "reason": "The client wrote this directly."
+      },
+      {
+        "id": "i10",
+        "category": "constraints",
+        "status": "confirmed",
+        "text": "hosted on AWS Mumbai",
+        "quotes": [
+          {
+            "text": "hosted on AWS Mumbai",
+            "start": 806,
+            "end": 826
+          }
+        ],
+        "reason": "The client wrote this directly."
+      },
+      {
+        "id": "i11",
+        "category": "constraints",
+        "status": "confirmed",
+        "text": "a budget of ₹2,40,000 paid in three equal milestones",
+        "quotes": [
+          {
+            "text": "Our budget is ₹2,40,000, paid in three equal milestones",
+            "start": 828,
+            "end": 883
+          }
+        ],
+        "reason": "The client wrote this directly."
+      },
+      {
+        "id": "i12",
+        "category": "constraints",
+        "status": "confirmed",
+        "text": "accepted when all 140 clients are imported and every test reminder reaches email and WhatsApp",
+        "quotes": [
+          {
+            "text": "It is accepted when all 140 clients are imported and every test reminder reaches both email and WhatsApp",
+            "start": 1192,
+            "end": 1296
+          }
+        ],
+        "reason": "The client wrote this directly."
+      },
+      {
+        "id": "i13",
+        "category": "dates",
+        "status": "confirmed",
+        "text": "first milestone (client list and login) due on 15 January",
+        "quotes": [
+          {
+            "text": "The first milestone, the client list and login, is due on 15 January",
+            "start": 885,
+            "end": 953
+          }
+        ],
+        "reason": "The client wrote this directly."
+      },
+      {
+        "id": "i14",
+        "category": "dates",
+        "status": "confirmed",
+        "text": "full tool live by 31 March",
+        "quotes": [
+          {
+            "text": "the full tool must be live by 31 March, before the new financial year",
+            "start": 959,
+            "end": 1028
+          }
+        ],
+        "reason": "The client wrote this directly."
+      },
+      {
+        "id": "i15",
+        "category": "responsibilities",
+        "status": "confirmed",
+        "text": "the firm supplies client data as an Excel sheet and the reminder wording",
+        "quotes": [
+          {
+            "text": "We will supply the client data as an Excel sheet and the reminder message wording",
+            "start": 1030,
+            "end": 1111
+          }
+        ],
+        "reason": "The client wrote this directly."
+      },
+      {
+        "id": "i16",
+        "category": "responsibilities",
+        "status": "confirmed",
+        "text": "Mr. Vikram Rao owns the project and tests and signs off each milestone",
+        "quotes": [
+          {
+            "text": "Mr. Vikram Rao is the project owner and will test and sign off each milestone",
+            "start": 1113,
+            "end": 1190
+          }
+        ],
+        "reason": "The client wrote this directly."
+      },
+      {
+        "id": "m1",
+        "category": "open_decisions",
+        "status": "missing",
+        "text": "WhatsApp Business account and message costs not stated",
+        "quotes": [],
+        "reason": "The request doesn't say who sets up or pays for WhatsApp messages."
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "itemId": "m1",
+        "priority": "medium",
+        "question": "Do you already have a WhatsApp Business API account, or should we set one up?",
+        "why": "WhatsApp reminders need an approved account and have per-message costs."
+      },
+      {
+        "id": "q2",
+        "priority": "low",
+        "question": "If a due date falls on a Sunday or public holiday, should reminders follow the extended date?",
+        "why": "It decides how the due-dates calendar is filled."
+      }
+    ],
+    "trust": {
+      "quotesChecked": 17,
+      "claimsBlocked": 0
+    },
+    "mode": "example",
+    "cached": false
+  }
+}

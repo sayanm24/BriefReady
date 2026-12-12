@@ -1,0 +1,219 @@
+{
+  "id": "qr-menu",
+  "label": "Kochi restaurant QR menu",
+  "description": "Short and mostly clear, with an optional payment and a festival instead of a date.",
+  "text": "Hi, this is Thomas Varghese from Kayal Seafood Kitchen in Fort Kochi. We want a QR code menu for our 18 tables. Customers scan, see the menu in English and Malayalam, and order from the table. Orders should go straight to the kitchen tablet. Menu needs good photos of every dish. Prices change with the daily catch so I must be able to edit them myself from my phone. Payment by UPI at the table would be nice. Our budget is ₹60,000. Can we start before Onam?",
+  "result": {
+    "title": {
+      "text": "QR code menu for Kayal Seafood Kitchen",
+      "quote": {
+        "text": "Kayal Seafood Kitchen in Fort Kochi",
+        "start": 33,
+        "end": 68
+      }
+    },
+    "items": [
+      {
+        "id": "i1",
+        "category": "deliverables",
+        "status": "confirmed",
+        "text": "a QR code menu for 18 tables",
+        "quotes": [
+          {
+            "text": "We want a QR code menu for our 18 tables",
+            "start": 70,
+            "end": 110
+          }
+        ],
+        "reason": "The client wrote this directly."
+      },
+      {
+        "id": "i2",
+        "category": "features",
+        "status": "confirmed",
+        "text": "the menu in English and Malayalam",
+        "quotes": [
+          {
+            "text": "see the menu in English and Malayalam",
+            "start": 128,
+            "end": 165
+          }
+        ],
+        "reason": "The client wrote this directly."
+      },
+      {
+        "id": "i3",
+        "category": "features",
+        "status": "confirmed",
+        "text": "ordering from the table",
+        "quotes": [
+          {
+            "text": "order from the table",
+            "start": 171,
+            "end": 191
+          }
+        ],
+        "reason": "The client wrote this directly."
+      },
+      {
+        "id": "i4",
+        "category": "features",
+        "status": "confirmed",
+        "text": "orders go straight to the kitchen tablet",
+        "quotes": [
+          {
+            "text": "Orders should go straight to the kitchen tablet",
+            "start": 193,
+            "end": 240
+          }
+        ],
+        "reason": "The client wrote this directly."
+      },
+      {
+        "id": "i5",
+        "category": "features",
+        "status": "unclear",
+        "text": "good photos of every dish",
+        "quotes": [
+          {
+            "text": "Menu needs good photos of every dish",
+            "start": 242,
+            "end": 278
+          }
+        ],
+        "reason": "\"Good\" does not say who shoots the photos or to what standard.",
+        "vagueTerm": "good"
+      },
+      {
+        "id": "i6",
+        "category": "features",
+        "status": "confirmed",
+        "text": "the owner edits prices himself from his phone",
+        "quotes": [
+          {
+            "text": "I must be able to edit them myself from my phone",
+            "start": 318,
+            "end": 366
+          }
+        ],
+        "reason": "The client wrote this directly."
+      },
+      {
+        "id": "i7",
+        "category": "features",
+        "status": "unclear",
+        "text": "UPI payment at the table",
+        "quotes": [
+          {
+            "text": "Payment by UPI at the table would be nice",
+            "start": 368,
+            "end": 409
+          }
+        ],
+        "reason": "It is not clear whether UPI payment is required or optional.",
+        "vagueTerm": "would be nice"
+      },
+      {
+        "id": "i8",
+        "category": "constraints",
+        "status": "confirmed",
+        "text": "a budget of ₹60,000",
+        "quotes": [
+          {
+            "text": "Our budget is ₹60,000",
+            "start": 411,
+            "end": 432
+          }
+        ],
+        "reason": "The client wrote this directly."
+      },
+      {
+        "id": "i9",
+        "category": "dates",
+        "status": "unclear",
+        "text": "start before Onam",
+        "quotes": [
+          {
+            "text": "Can we start before Onam",
+            "start": 434,
+            "end": 458
+          }
+        ],
+        "reason": "Onam is a festival, not a launch date, and it is asked as a question."
+      },
+      {
+        "id": "m1",
+        "category": "responsibilities",
+        "status": "missing",
+        "text": "Who takes the dish photos not stated",
+        "quotes": [],
+        "reason": "The request doesn't say who supplies photos."
+      },
+      {
+        "id": "m2",
+        "category": "open_decisions",
+        "status": "missing",
+        "text": "Who provides the kitchen tablet not stated",
+        "quotes": [],
+        "reason": "The request doesn't say whether the tablet exists already."
+      },
+      {
+        "id": "m3",
+        "category": "open_decisions",
+        "status": "missing",
+        "text": "Hosting not stated",
+        "quotes": [],
+        "reason": "The request doesn't mention hosting."
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "itemId": "i9",
+        "priority": "high",
+        "question": "On what date should customers start ordering through the QR menu?",
+        "why": "\"Before Onam\" does not give a real date."
+      },
+      {
+        "id": "q2",
+        "itemId": "i7",
+        "priority": "high",
+        "question": "Must customers pay by UPI at the table, or is paying at the counter fine for now?",
+        "why": "Online payment needs a payment gateway."
+      },
+      {
+        "id": "q3",
+        "itemId": "m1",
+        "priority": "medium",
+        "question": "Will you supply the dish photos, or should a photographer be arranged?",
+        "why": "Photos for every dish take time to collect."
+      },
+      {
+        "id": "q4",
+        "itemId": "m2",
+        "priority": "medium",
+        "question": "Do you already have the kitchen tablet, or should we suggest one?",
+        "why": "The tablet decides how orders are shown."
+      },
+      {
+        "id": "q5",
+        "priority": "low",
+        "question": "Should dishes be hidden once the day's catch runs out?",
+        "why": "It changes how the menu is edited."
+      },
+      {
+        "id": "q6",
+        "itemId": "m3",
+        "priority": "low",
+        "question": "Do you already have a domain name and hosting?",
+        "why": "Hosting affects cost and setup time."
+      }
+    ],
+    "trust": {
+      "quotesChecked": 10,
+      "claimsBlocked": 0
+    },
+    "mode": "example",
+    "cached": false
+  }
+}

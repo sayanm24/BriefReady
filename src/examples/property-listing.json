@@ -1,0 +1,253 @@
+{
+  "id": "property-listing",
+  "label": "Gurugram property listing site",
+  "description": "Detailed features, but a \"premium\" look, a maybe-phase-2 feature and no budget.",
+  "text": "Good afternoon. I'm Ananya Khanna, I run Khanna Realty in Sector 54, Gurugram. We list about 300 flats and builder floors for resale and rent at a time. We need a property listing website where buyers can filter by sector, budget, BHK and ready-to-move or under-construction. Every listing needs a photo gallery, floor plan and a 'Schedule site visit' button that sends the lead to our CRM, which is Zoho. My three agents will add and edit listings. We also want something like 99acres, with owners posting their own properties, but maybe in phase 2. The site must be RERA compliant and show our RERA number on every page. Design should be premium, we deal in ₹2 crore plus homes. Target launch is 1 March. Budget we can discuss on call.",
+  "result": {
+    "title": {
+      "text": "Khanna Realty property listing website",
+      "quote": {
+        "text": "Khanna Realty in Sector 54, Gurugram",
+        "start": 41,
+        "end": 77
+      }
+    },
+    "items": [
+      {
+        "id": "i1",
+        "category": "deliverables",
+        "status": "confirmed",
+        "text": "a property listing website",
+        "quotes": [
+          {
+            "text": "We need a property listing website",
+            "start": 153,
+            "end": 187
+          }
+        ],
+        "reason": "The client wrote this directly."
+      },
+      {
+        "id": "i2",
+        "category": "features",
+        "status": "confirmed",
+        "text": "filters for sector, budget, BHK and ready-to-move or under-construction",
+        "quotes": [
+          {
+            "text": "buyers can filter by sector, budget, BHK and ready-to-move or under-construction",
+            "start": 194,
+            "end": 274
+          }
+        ],
+        "reason": "The client wrote this directly."
+      },
+      {
+        "id": "i3",
+        "category": "features",
+        "status": "confirmed",
+        "text": "a photo gallery and floor plan on every listing",
+        "quotes": [
+          {
+            "text": "Every listing needs a photo gallery, floor plan",
+            "start": 276,
+            "end": 323
+          }
+        ],
+        "reason": "The client wrote this directly."
+      },
+      {
+        "id": "i4",
+        "category": "features",
+        "status": "confirmed",
+        "text": "a Schedule site visit button that sends the lead to Zoho CRM",
+        "quotes": [
+          {
+            "text": "a 'Schedule site visit' button that sends the lead to our CRM",
+            "start": 328,
+            "end": 389
+          },
+          {
+            "text": "which is Zoho",
+            "start": 391,
+            "end": 404
+          }
+        ],
+        "reason": "The client wrote this directly."
+      },
+      {
+        "id": "i5",
+        "category": "responsibilities",
+        "status": "confirmed",
+        "text": "three agents add and edit listings",
+        "quotes": [
+          {
+            "text": "My three agents will add and edit listings",
+            "start": 406,
+            "end": 448
+          }
+        ],
+        "reason": "The client wrote this directly."
+      },
+      {
+        "id": "i6",
+        "category": "constraints",
+        "status": "confirmed",
+        "text": "RERA compliant, with the RERA number on every page",
+        "quotes": [
+          {
+            "text": "The site must be RERA compliant and show our RERA number on every page",
+            "start": 551,
+            "end": 621
+          }
+        ],
+        "reason": "The client wrote this directly."
+      },
+      {
+        "id": "i7",
+        "category": "dates",
+        "status": "confirmed",
+        "text": "target launch on 1 March",
+        "quotes": [
+          {
+            "text": "Target launch is 1 March",
+            "start": 681,
+            "end": 705
+          }
+        ],
+        "reason": "The client wrote this directly."
+      },
+      {
+        "id": "i8",
+        "category": "constraints",
+        "status": "unclear",
+        "text": "about 300 flats and builder floors listed at a time",
+        "quotes": [
+          {
+            "text": "We list about 300 flats and builder floors for resale and rent at a time",
+            "start": 79,
+            "end": 151
+          }
+        ],
+        "reason": "\"About\" means the number of listings is not firm.",
+        "vagueTerm": "about"
+      },
+      {
+        "id": "i9",
+        "category": "open_decisions",
+        "status": "unclear",
+        "text": "owners posting their own properties, like 99acres, maybe in phase 2",
+        "quotes": [
+          {
+            "text": "something like 99acres, with owners posting their own properties, but maybe in phase 2",
+            "start": 463,
+            "end": 549
+          }
+        ],
+        "reason": "It is not clear whether owner posting is part of this project or a later phase.",
+        "vagueTerm": "something like"
+      },
+      {
+        "id": "i10",
+        "category": "constraints",
+        "status": "unclear",
+        "text": "a premium design for ₹2 crore plus homes",
+        "quotes": [
+          {
+            "text": "Design should be premium, we deal in ₹2 crore plus homes",
+            "start": 623,
+            "end": 679
+          }
+        ],
+        "reason": "\"Premium\" does not say what the design must include.",
+        "vagueTerm": "premium"
+      },
+      {
+        "id": "i11",
+        "category": "open_decisions",
+        "status": "unclear",
+        "text": "budget to be discussed on a call",
+        "quotes": [
+          {
+            "text": "Budget we can discuss on call",
+            "start": 707,
+            "end": 736
+          }
+        ],
+        "reason": "No budget figure is given."
+      },
+      {
+        "id": "m1",
+        "category": "features",
+        "status": "missing",
+        "text": "Whether listings need a map view not stated",
+        "quotes": [],
+        "reason": "The request doesn't mention maps."
+      },
+      {
+        "id": "m2",
+        "category": "open_decisions",
+        "status": "missing",
+        "text": "Hosting and domain not stated",
+        "quotes": [],
+        "reason": "The request doesn't mention hosting."
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "itemId": "i11",
+        "priority": "high",
+        "question": "What budget range should we plan around before the call?",
+        "why": "The budget decides what can be built."
+      },
+      {
+        "id": "q2",
+        "itemId": "i9",
+        "priority": "high",
+        "question": "Is owner posting part of this project, or only planned for phase 2?",
+        "why": "Owner accounts and moderation are a large extra piece of work."
+      },
+      {
+        "id": "q3",
+        "itemId": "i10",
+        "priority": "medium",
+        "question": "Can you share two property websites whose look feels premium to you?",
+        "why": "Examples make \"premium\" concrete."
+      },
+      {
+        "id": "q4",
+        "itemId": "i4",
+        "priority": "medium",
+        "question": "Do you have Zoho CRM API access, and which fields should a site-visit lead fill?",
+        "why": "The Zoho link has to be set up on your account."
+      },
+      {
+        "id": "q5",
+        "itemId": "i8",
+        "priority": "medium",
+        "question": "What is the most listings you expect to show at once?",
+        "why": "Listing volume affects search and hosting."
+      },
+      {
+        "id": "q6",
+        "itemId": "m1",
+        "priority": "low",
+        "question": "Should listings show on a map of Gurugram sectors?",
+        "why": "Maps add setup work and may have usage costs."
+      },
+      {
+        "id": "q7",
+        "itemId": "m2",
+        "priority": "low",
+        "question": "Do you already have a domain name and hosting?",
+        "why": "Hosting affects cost and setup time."
+      }
+    ],
+    "trust": {
+      "quotesChecked": 13,
+      "claimsBlocked": 0
+    },
+    "mode": "example",
+    "cached": false
+  }
+}

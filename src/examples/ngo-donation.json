@@ -1,0 +1,205 @@
+{
+  "id": "ngo-donation",
+  "label": "Bhubaneswar NGO donation page",
+  "description": "Short request: features are clear, but the budget and deadline are not.",
+  "text": "Namaskar. I am Subhashree Mohanty from Aashray Foundation, Bhubaneswar. We support girls' education in tribal districts of Odisha. We need a donation page on our existing WordPress site. Donors should get an 80G receipt automatically by email. We want monthly donations as well as one-time. Please keep the page in English and Odia. We get FCRA funds also, so foreign donations may come later. Our trustee Mr. Bijay Das will approve the design. Small budget as we are an NGO, and the annual report launch is on 26 January.",
+  "result": {
+    "title": {
+      "text": "Donation page for Aashray Foundation",
+      "quote": {
+        "text": "Aashray Foundation, Bhubaneswar",
+        "start": 39,
+        "end": 70
+      }
+    },
+    "items": [
+      {
+        "id": "i1",
+        "category": "deliverables",
+        "status": "confirmed",
+        "text": "a donation page on the existing WordPress site",
+        "quotes": [
+          {
+            "text": "We need a donation page on our existing WordPress site",
+            "start": 131,
+            "end": 185
+          }
+        ],
+        "reason": "The client wrote this directly."
+      },
+      {
+        "id": "i2",
+        "category": "features",
+        "status": "confirmed",
+        "text": "an 80G receipt emailed automatically to donors",
+        "quotes": [
+          {
+            "text": "Donors should get an 80G receipt automatically by email",
+            "start": 187,
+            "end": 242
+          }
+        ],
+        "reason": "The client wrote this directly."
+      },
+      {
+        "id": "i3",
+        "category": "features",
+        "status": "confirmed",
+        "text": "monthly and one-time donations",
+        "quotes": [
+          {
+            "text": "We want monthly donations as well as one-time",
+            "start": 244,
+            "end": 289
+          }
+        ],
+        "reason": "The client wrote this directly."
+      },
+      {
+        "id": "i4",
+        "category": "constraints",
+        "status": "confirmed",
+        "text": "the page in English and Odia",
+        "quotes": [
+          {
+            "text": "keep the page in English and Odia",
+            "start": 298,
+            "end": 331
+          }
+        ],
+        "reason": "The client wrote this directly."
+      },
+      {
+        "id": "i5",
+        "category": "responsibilities",
+        "status": "confirmed",
+        "text": "trustee Mr. Bijay Das approves the design",
+        "quotes": [
+          {
+            "text": "Our trustee Mr. Bijay Das will approve the design",
+            "start": 394,
+            "end": 443
+          }
+        ],
+        "reason": "The client wrote this directly."
+      },
+      {
+        "id": "i6",
+        "category": "open_decisions",
+        "status": "unclear",
+        "text": "foreign donations under FCRA may come later",
+        "quotes": [
+          {
+            "text": "We get FCRA funds also, so foreign donations may come later",
+            "start": 333,
+            "end": 392
+          }
+        ],
+        "reason": "Foreign donations need a separate FCRA account; it is not clear if they are in scope."
+      },
+      {
+        "id": "i7",
+        "category": "constraints",
+        "status": "unclear",
+        "text": "a small NGO budget",
+        "quotes": [
+          {
+            "text": "Small budget as we are an NGO",
+            "start": 445,
+            "end": 474
+          }
+        ],
+        "reason": "\"Small\" does not say what the budget is.",
+        "vagueTerm": "small"
+      },
+      {
+        "id": "i8",
+        "category": "dates",
+        "status": "unclear",
+        "text": "the annual report launch is on 26 January",
+        "quotes": [
+          {
+            "text": "the annual report launch is on 26 January",
+            "start": 480,
+            "end": 521
+          }
+        ],
+        "reason": "It is not clear whether the page must be live by the report launch."
+      },
+      {
+        "id": "m1",
+        "category": "open_decisions",
+        "status": "missing",
+        "text": "Payment gateway not stated",
+        "quotes": [],
+        "reason": "The request doesn't say how donations are collected."
+      },
+      {
+        "id": "m2",
+        "category": "features",
+        "status": "missing",
+        "text": "Collecting donor PAN for 80G receipts not stated",
+        "quotes": [],
+        "reason": "80G receipts need the donor PAN, but the request does not mention it."
+      },
+      {
+        "id": "m3",
+        "category": "responsibilities",
+        "status": "missing",
+        "text": "Who supplies the 80G registration details not stated",
+        "quotes": [],
+        "reason": "The request doesn't say who provides them."
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "itemId": "i8",
+        "priority": "high",
+        "question": "Must the donation page be live before the annual report launch on 26 January?",
+        "why": "The report launch is the only date given."
+      },
+      {
+        "id": "q2",
+        "itemId": "i7",
+        "priority": "high",
+        "question": "What budget in ₹ can the foundation set aside for this page?",
+        "why": "\"Small\" does not give a figure."
+      },
+      {
+        "id": "q3",
+        "itemId": "m1",
+        "priority": "high",
+        "question": "Which payment gateway do you use or prefer, such as Razorpay?",
+        "why": "Recurring donations need gateway support."
+      },
+      {
+        "id": "q4",
+        "itemId": "i6",
+        "priority": "medium",
+        "question": "Should the page accept foreign donations now, or only Indian donations for now?",
+        "why": "FCRA donations need a separate bank account and checks."
+      },
+      {
+        "id": "q5",
+        "itemId": "m2",
+        "priority": "medium",
+        "question": "Should the form ask for PAN, which 80G receipts need?",
+        "why": "Without PAN the receipt is not valid for tax."
+      },
+      {
+        "id": "q6",
+        "itemId": "m3",
+        "priority": "low",
+        "question": "Who will share the 80G registration number and signatory details?",
+        "why": "They must appear on every receipt."
+      }
+    ],
+    "trust": {
+      "quotesChecked": 9,
+      "claimsBlocked": 0
+    },
+    "mode": "example",
+    "cached": false
+  }
+}
