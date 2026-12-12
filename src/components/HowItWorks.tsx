@@ -1,4 +1,4 @@
-import { AlertIcon, CheckIcon, DashIcon } from './icons';
+import { StatusTag } from './StatusTag';
 
 export function HowItWorks() {
   return (
@@ -21,25 +21,19 @@ export function HowItWorks() {
 
         <ul className="how-points">
           <li className="how-point">
-            <span className="tag tag-confirmed">
-              <CheckIcon size={14} /> Confirmed
-            </span>
+            <StatusTag status="confirmed" iconSize={14} />
             <span className="how-point-text">
               A website for the mithai shop that shows opening hours.
             </span>
           </li>
           <li className="how-point">
-            <span className="tag tag-unclear">
-              <AlertIcon size={14} /> Unclear
-            </span>
+            <StatusTag status="unclear" iconSize={14} />
             <span className="how-point-text">
               &ldquo;Modern&rdquo; can mean many things. Ask for two sites they like.
             </span>
           </li>
           <li className="how-point">
-            <span className="tag tag-missing">
-              <DashIcon size={14} /> Missing
-            </span>
+            <StatusTag status="missing" iconSize={14} />
             <span className="how-point-text">
               No exact launch date. &ldquo;Before Diwali&rdquo; needs a day.
             </span>

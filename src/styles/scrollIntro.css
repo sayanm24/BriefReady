@@ -8,7 +8,8 @@ html:has(.si) {
   position: relative;
   height: 1000vh;
   width: 100vw;
-  margin-left: calc(50% - 50vw);
+  /* Full bleed: the page is offset right by the step-rail gutter, so undo half of it. */
+  margin-left: calc(50% - 50vw - var(--rail-gutter, 0px) / 2);
   margin-bottom: var(--space-10, 2.5rem);
 }
 
