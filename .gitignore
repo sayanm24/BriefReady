@@ -4,3 +4,5 @@ dist
 .env.local
 .vercel
 *.log
+BUGS.md
+PROJECT_BRIEF.md
