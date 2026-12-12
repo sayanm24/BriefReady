@@ -57,7 +57,8 @@ const bakery: ExampleSource = {
         status: 'unclear',
         text: 'a modern, clean, uncomplicated look',
         quotes: ['something modern, nothing too complicated, just something nice and clean'],
-        reason: '"Modern" means different things to different people.',
+        reason:
+          '"Modern" means different things to different people; ask for 2–3 websites whose look they like.',
         vagueTerm: 'modern',
       }),
       make('i4', {
@@ -65,7 +66,8 @@ const bakery: ExampleSource = {
         status: 'unclear',
         text: 'some way to order online',
         quotes: ['order online somehow, maybe some kind of form'],
-        reason: 'They are not sure what the ordering should be.',
+        reason:
+          '"Some way to order online, maybe a form" leaves open whether customers just send a request or also pay online.',
         vagueTerm: 'somehow',
       }),
       make('i5', {
@@ -73,7 +75,7 @@ const bakery: ExampleSource = {
         status: 'unclear',
         text: 'done soon, before Diwali',
         quotes: ['done soon, ideally before Diwali'],
-        reason: '"Soon" does not give a real date.',
+        reason: '"Soon, before Diwali" is not a date; ask for the exact day the site must be live.',
         vagueTerm: 'soon',
       }),
       make('i6', {
@@ -81,7 +83,8 @@ const bakery: ExampleSource = {
         status: 'unclear',
         text: 'an affordable budget',
         quotes: ['Our budget is affordable'],
-        reason: '"Affordable" does not say what the budget is.',
+        reason:
+          '"Affordable" gives no amount, so the work cannot be priced yet; ask for a ₹ range.',
         vagueTerm: 'affordable',
       }),
       make('i7', {
@@ -89,7 +92,7 @@ const bakery: ExampleSource = {
         status: 'unclear',
         text: 'a user-friendly site',
         quotes: ['make it user-friendly'],
-        reason: '"User-friendly" is a goal, not a requirement.',
+        reason: '"User-friendly" is a goal every site has; it does not add a feature to build.',
         vagueTerm: 'user-friendly',
       }),
       make('m1', {
@@ -133,8 +136,8 @@ const bakery: ExampleSource = {
         'q2',
         'high',
         'i5',
-        'By which date should the website be live ahead of Diwali?',
-        '"Soon" does not give a real date.',
+        'What exact date do you need the website live?',
+        '"Soon, before Diwali" is not a fixed date, and Diwali orders are the busiest time to launch.',
       ),
       q(
         'q3',
@@ -474,7 +477,7 @@ const event: ExampleSource = {
         status: 'unclear',
         text: 'look festive and be live quickly',
         quotes: ['look festive and be live quickly'],
-        reason: '"Festive" and "quickly" are not specific enough to build from.',
+        reason: '"Festive" needs colours or examples, and "quickly" is not a date.',
         vagueTerm: 'quickly',
       }),
       make('i9', {
@@ -482,7 +485,8 @@ const event: ExampleSource = {
         status: 'unclear',
         text: 'the last invite site was far too slow',
         quotes: ['our last invite site was far too slow and guests gave up'],
-        reason: 'They do not say how fast the new site must be.',
+        reason:
+          'They say the old site was slow but give no target, such as pages loading in under 3 seconds.',
       }),
       make('i10', {
         category: 'responsibilities',
@@ -716,7 +720,8 @@ const streetwear: ExampleSource = {
         status: 'unclear',
         text: 'a look that is "pure vibe" and "lowkey aesthetic"',
         quotes: ['pure vibe, like lowkey aesthetic but the drip has to hit different'],
-        reason: '"Vibe" and "aesthetic" are moods, not a design brief.',
+        reason:
+          '"Pure vibe" and "lowkey aesthetic" describe a mood, not a design; ask for 2–3 sites or Instagram pages they like.',
         vagueTerm: 'vibe',
       }),
       make('i3', {
@@ -724,7 +729,8 @@ const streetwear: ExampleSource = {
         status: 'unclear',
         text: 'a design that pops',
         quotes: ['Make it pop'],
-        reason: '"Pop" needs an example of what should stand out.',
+        reason:
+          '"Make it pop" does not say what should stand out: colours, product photos or motion.',
         vagueTerm: 'pop',
       }),
       make('i4', {
@@ -732,7 +738,8 @@ const streetwear: ExampleSource = {
         status: 'unclear',
         text: 'go viral on Instagram',
         quotes: ['make it go viral on Insta'],
-        reason: 'Going viral is a marketing outcome, not something a website can promise.',
+        reason:
+          'Going viral depends on marketing, not the website; agree what the site itself must do, such as easy sharing.',
         vagueTerm: 'go viral',
       }),
       make('i5', {
@@ -740,23 +747,25 @@ const streetwear: ExampleSource = {
         status: 'unclear',
         text: 'AI-powered features',
         quotes: ['We want it AI-powered'],
-        reason: '"AI-powered" does not say what the AI should actually do.',
+        reason:
+          '"AI-powered" names no feature; ask what the AI should do, such as size suggestions or a chat assistant.',
         vagueTerm: 'AI-powered',
       }),
       make('i6', {
         category: 'features',
-        status: 'unclear',
-        text: 'a seamless checkout',
+        status: 'confirmed',
+        text: 'an online checkout on the website',
         quotes: ['a seamless checkout'],
-        reason: '"Seamless" is a goal, not a requirement.',
-        vagueTerm: 'seamless',
+        reason:
+          'A checkout is a clear feature; "seamless" just means few steps. How customers pay is listed under Missing.',
       }),
       make('i7', {
         category: 'features',
         status: 'unclear',
         text: 'a drops page that feels next-gen',
         quotes: ['the drops page should feel next-gen'],
-        reason: '"Next-gen" does not say what the drops page must do.',
+        reason:
+          '"Next-gen" does not say what the drops page must do: countdown timer, waitlist or limited stock?',
         vagueTerm: 'next-gen',
       }),
       make('i8', {
@@ -764,7 +773,8 @@ const streetwear: ExampleSource = {
         status: 'unclear',
         text: 'a trendy look for a Gen Z audience',
         quotes: ['Gen Z is our whole audience', 'it has to be trendy, no cringe'],
-        reason: '"Trendy" is a matter of taste and needs an example.',
+        reason:
+          '"Trendy, no cringe" is personal taste; ask for examples of brands or sites the audience likes.',
         vagueTerm: 'trendy',
       }),
       make('i9', {
@@ -772,7 +782,8 @@ const streetwear: ExampleSource = {
         status: 'unclear',
         text: 'a flexible budget',
         quotes: ['Budget is flexible if the vibe is right'],
-        reason: '"Flexible" does not say what the budget is.',
+        reason:
+          '"Flexible if the vibe is right" shows they will pay for quality, but gives no amount or upper limit, so the work cannot be priced yet.',
         vagueTerm: 'flexible',
       }),
       make('i10', {
@@ -780,7 +791,8 @@ const streetwear: ExampleSource = {
         status: 'unclear',
         text: 'launch before the next drop',
         quotes: ['Launch before our next drop, which is soon-ish'],
-        reason: '"Soon-ish" does not give a real date.',
+        reason:
+          '"Soon-ish" is not a date, and the next drop date is not given; ask for the exact launch day.',
         vagueTerm: 'soon',
       }),
       make('i11', {
@@ -831,8 +843,8 @@ const streetwear: ExampleSource = {
         'q2',
         'high',
         'i10',
-        'What is the date of your next drop?',
-        '"Soon-ish" does not give a real date.',
+        'What date is your next product launch ("drop")?',
+        'The site must be live before it, and "soon-ish" is not a fixed date.',
       ),
       q(
         'q3',
@@ -1094,16 +1106,17 @@ const coaching: ExampleSource = {
         status: 'unclear',
         text: 'about 1,200 JEE and NEET students',
         quotes: ['We coach around 1,200 students for JEE and NEET'],
-        reason: '"Around" means the number of users is not firm.',
+        reason:
+          '"Around 1,200" is an estimate; growth over the year decides server size and running cost.',
         vagueTerm: 'around',
       }),
       make('i3', {
         category: 'features',
-        status: 'unclear',
-        text: 'tests that follow the real NTA pattern',
+        status: 'confirmed',
+        text: 'mock tests follow the official NTA exam pattern for JEE and NEET',
         quotes: ['Tests should be like the real NTA pattern'],
-        reason: '"Like the real NTA pattern" does not say which sections, timing or marks.',
-        vagueTerm: 'like the real NTA pattern',
+        reason:
+          'NTA publishes a fixed pattern for JEE Main and NEET (sections, time and marks), so this is specific.',
       }),
       make('i4', {
         category: 'features',
@@ -1128,13 +1141,13 @@ const coaching: ExampleSource = {
       }),
       make('i7', {
         category: 'constraints',
-        status: 'unclear',
-        text: 'robust when all students log in at once on Sunday mornings',
+        status: 'confirmed',
+        text: 'handles all students logging in at the same time on Sunday mornings',
         quotes: [
           'We want it to be robust because all students log in at the same time on Sunday mornings',
         ],
-        reason: '"Robust" does not say how many students log in at the same moment.',
-        vagueTerm: 'robust',
+        reason:
+          'The client explained "robust": every student logging in at once on Sunday mornings.',
       }),
       make('i8', {
         category: 'constraints',
@@ -1162,14 +1175,16 @@ const coaching: ExampleSource = {
         status: 'unclear',
         text: 'a budget of 8 to 10 lakh',
         quotes: ['Budget is 8 to 10 lakh'],
-        reason: 'A range is given, not a fixed figure.',
+        reason:
+          '"8 to 10 lakh" is a range; the upper limit decides what fits in the first version.',
       }),
       make('i12', {
         category: 'dates',
         status: 'unclear',
         text: 'ready before the new batch in April',
         quotes: ['Need it before the new batch in April'],
-        reason: 'No exact start date for the batch is given.',
+        reason:
+          '"Before the new batch in April" gives a month, not the exact day the platform must be ready.',
       }),
       make('m1', {
         category: 'open_decisions',
@@ -1212,7 +1227,7 @@ const coaching: ExampleSource = {
         'q3',
         'high',
         'i11',
-        'Is ₹8 lakh or ₹10 lakh the real limit?',
+        'Your budget is "8 to 10 lakh". What is the maximum we should plan for?',
         'The range decides what fits in the first version.',
       ),
       q(
@@ -1223,25 +1238,11 @@ const coaching: ExampleSource = {
         'Each platform adds work.',
       ),
       q(
-        'q5',
-        'medium',
-        'i7',
-        'How many students take a test at the same moment on a Sunday morning?',
-        'Peak load decides the server setup.',
-      ),
-      q(
         'q-users',
         'medium',
         'i2',
         'How many students will use the platform at launch, and how many do you expect in a year?',
         'The number of users decides the server size and the monthly running cost.',
-      ),
-      q(
-        'q6',
-        'medium',
-        'i3',
-        'Which sections, timing and marks per question should the tests copy?',
-        '"Like the real NTA pattern" is not exact.',
       ),
       q(
         'q7',
@@ -1320,7 +1321,8 @@ const qrMenu: ExampleSource = {
         status: 'unclear',
         text: 'good photos of every dish',
         quotes: ['Menu needs good photos of every dish'],
-        reason: '"Good" does not say who shoots the photos or to what standard.',
+        reason:
+          '"Good photos" does not say who shoots them or to what standard: phone photos or a professional shoot.',
         vagueTerm: 'good',
       }),
       make('i6', {
@@ -1379,8 +1381,8 @@ const qrMenu: ExampleSource = {
         'q1',
         'high',
         'i9',
-        'On what date should customers start ordering through the QR menu?',
-        '"Before Onam" does not give a real date.',
+        'What exact date do you need the QR menu ready?',
+        '"Before Onam" (a Kerala festival in Aug–Sep) is not a fixed date.',
       ),
       q(
         'q2',
@@ -1506,7 +1508,8 @@ const property: ExampleSource = {
         status: 'unclear',
         text: 'about 300 flats and builder floors listed at a time',
         quotes: ['We list about 300 flats and builder floors for resale and rent at a time'],
-        reason: '"About" means the number of listings is not firm.',
+        reason:
+          '"About 300" is an estimate; the real number at peak affects search speed and hosting.',
         vagueTerm: 'about',
       }),
       make('i9', {
@@ -1523,7 +1526,8 @@ const property: ExampleSource = {
         status: 'unclear',
         text: 'a premium design for ₹2 crore plus homes',
         quotes: ['Design should be premium, we deal in ₹2 crore plus homes'],
-        reason: '"Premium" does not say what the design must include.',
+        reason:
+          '"Premium" is a feel, not a spec; ask for 2 property sites whose look they want to match.',
         vagueTerm: 'premium',
       }),
       make('i11', {
@@ -1531,7 +1535,7 @@ const property: ExampleSource = {
         status: 'unclear',
         text: 'budget to be discussed on a call',
         quotes: ['Budget we can discuss on call'],
-        reason: 'No budget figure is given.',
+        reason: '"To be discussed on a call" gives no figure, so the work cannot be priced yet.',
       }),
       make('m1', {
         category: 'features',
@@ -1560,7 +1564,7 @@ const property: ExampleSource = {
         'q2',
         'high',
         'i9',
-        'Is owner posting part of this project, or only planned for phase 2?',
+        'Should property owners be able to post their own listings now, or only in phase 2?',
         'Owner accounts and moderation are a large extra piece of work.',
       ),
       q(
@@ -1574,7 +1578,7 @@ const property: ExampleSource = {
         'q4',
         'medium',
         'i4',
-        'Do you have Zoho CRM API access, and which fields should a site-visit lead fill?',
+        'Do you have Zoho CRM API access, and what should the site-visit form ask (name, phone, preferred date)?',
         'The Zoho link has to be set up on your account.',
       ),
       q(
@@ -1671,7 +1675,7 @@ const ngo: ExampleSource = {
         status: 'unclear',
         text: 'a small NGO budget',
         quotes: ['Small budget as we are an NGO'],
-        reason: '"Small" does not say what the budget is.',
+        reason: '"Small NGO budget" gives no amount; ask for the most the foundation can spend.',
         vagueTerm: 'small',
       }),
       make('i8', {
@@ -1736,14 +1740,14 @@ const ngo: ExampleSource = {
         'q5',
         'medium',
         'm2',
-        'Should the form ask for PAN, which 80G receipts need?',
-        'Without PAN the receipt is not valid for tax.',
+        "Should the donation form collect the donor's PAN number?",
+        "An 80G tax-exemption receipt is not valid without the donor's PAN.",
       ),
       q(
         'q6',
         'low',
         'm3',
-        'Who will share the 80G registration number and signatory details?',
+        "Who will share the 80G tax-exemption registration number and the signatory's details?",
         'They must appear on every receipt.',
       ),
     ],
