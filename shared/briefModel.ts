@@ -9,6 +9,8 @@ export interface BriefEntry {
   itemId?: string;
   // Set when the entry is a "To be confirmed" placeholder; points at the question that resolves it.
   tbc?: string;
+  // "What to build" hint for confirmed client entries; dropped when the user edits the entry.
+  hint?: string;
 }
 
 export type BriefSectionId =
