@@ -33,5 +33,4 @@ export type Priority = (typeof PRIORITY_IDS)[number];
 
 export const MAX_INPUT_CHARS = 10_000;
 export const MAX_MISSING_ITEMS = 8;
-export const MIN_QUESTIONS = 5;
 export const MAX_QUESTIONS = 7;

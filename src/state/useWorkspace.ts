@@ -22,9 +22,9 @@ function initialState(args: { original: string; result: AnalyzeResult }): Reduce
     return { current: saved.edits, previous: null };
   }
   const fresh: WorkspaceState = {
-    brief: buildBrief(args.result),
+    brief: buildBrief(args.result, args.original),
     checklist: buildChecklist(args.result),
-    questions: buildQuestions(args.result),
+    questions: buildQuestions(args.result, args.original),
   };
   return { current: fresh, previous: null };
 }

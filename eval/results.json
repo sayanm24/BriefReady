@@ -1,11 +1,11 @@
 {
   "totals": {
     "cases": 10,
-    "quotesChecked": 70,
+    "quotesChecked": 71,
     "claimsBlocked": 0,
     "confirmedWithQuotesPct": "100%",
     "agreementPct": "70%",
-    "extraPoints": 7
+    "extraPoints": 8
   },
   "cases": [
     {
@@ -77,13 +77,13 @@
     {
       "name": "Friendly message with no requirements",
       "mode": "basic",
-      "quotesChecked": 2,
+      "quotesChecked": 3,
       "claimsBlocked": 0,
-      "confirmed": 2,
-      "confirmedWithQuotes": 2,
+      "confirmed": 3,
+      "confirmedWithQuotes": 3,
       "expected": 0,
       "agreed": 0,
-      "extras": 2
+      "extras": 3
     },
     {
       "name": "Vague chai startup logo",

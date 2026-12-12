@@ -1,8 +1,8 @@
-import { IMPORTANT_CATEGORIES, MAX_QUESTIONS, MIN_QUESTIONS } from '../categories';
+import { IMPORTANT_CATEGORIES, MAX_QUESTIONS } from '../categories';
 import type { Priority } from '../categories';
 import type { EditableQuestion } from '../briefModel';
 import type { AnalyzeResult } from '../types';
-import { STANDARD_QUESTIONS } from './standardQuestions';
+import { isCovered, openTopics, topicQuestion, topicsAskedBy } from './topics';
 
 const ORDER: Record<Priority, number> = { high: 0, medium: 1, low: 2 };
 
@@ -13,8 +13,17 @@ function byPriority(list: EditableQuestion[]): EditableQuestion[] {
     .map((x) => x.q);
 }
 
-// 5-7 questions, highest priority first; padded from standard questions when the request gave too few.
-export function buildQuestions(result: AnalyzeResult): EditableQuestion[] {
+// Without the original message, the quotes (exact client wording) stand in for it.
+function clientText(result: AnalyzeResult): string {
+  const quotes = result.items.flatMap((i) => i.quotes.map((q) => q.text));
+  if (result.title) quotes.push(result.title.quote.text);
+  return quotes.join('\n');
+}
+
+// At most 7 questions, highest priority first. Only unclear or missing things are asked about: a question
+// on something the client already stated is dropped, and padding comes from relevant topics nobody covered.
+export function buildQuestions(result: AnalyzeResult, original?: string): EditableQuestion[] {
+  const text = original ?? clientText(result);
   const own: EditableQuestion[] = result.questions.map((q) => ({ ...q, source: 'client' }));
   // Every unclear or missing item shown in the brief needs a question for its "To be confirmed" entry to point at.
   for (const item of result.items) {
@@ -28,21 +37,38 @@ export function buildQuestions(result: AnalyzeResult): EditableQuestion[] {
       source: 'client',
     });
   }
+  // A free-standing question about a topic the client already covered asks for something they told us.
+  const asksStated = (q: EditableQuestion): boolean =>
+    q.itemId === undefined &&
+    topicsAskedBy(q.question).some((t) => isCovered(t, text, result.items));
+  const relevantOwn = own.filter((q) => !asksStated(q));
+
   // Questions behind a "To be confirmed" entry are kept first; the rest fill any remaining room.
   const unresolved = new Set(result.items.filter((i) => i.status !== 'confirmed').map((i) => i.id));
   const isLinked = (q: EditableQuestion): boolean =>
     q.itemId !== undefined && unresolved.has(q.itemId);
-  const ranked = byPriority(own);
+  const ranked = byPriority(relevantOwn);
   const kept = new Set(
     [...ranked.filter(isLinked), ...ranked.filter((q) => !isLinked(q))].slice(0, MAX_QUESTIONS),
   );
   const sorted = ranked.filter((q) => kept.has(q));
-  if (sorted.length >= MIN_QUESTIONS) return sorted;
+  if (sorted.length >= MAX_QUESTIONS) return sorted;
 
+  // Fewer than 7 is fine for a clear request: only gaps that apply to this project are added.
+  const relevanceText = [text, result.title?.text ?? '', ...result.items.map((i) => i.text)].join(
+    '\n',
+  );
   const have = new Set(sorted.map((q) => q.id));
-  for (const std of STANDARD_QUESTIONS) {
-    if (sorted.length >= MIN_QUESTIONS) break;
-    if (!have.has(std.id)) sorted.push({ ...std });
+  const gaps = openTopics(
+    text,
+    result.items,
+    sorted.map((q) => q.question),
+    relevanceText,
+  );
+  for (const topic of gaps) {
+    if (sorted.length >= MAX_QUESTIONS) break;
+    const q = topicQuestion(topic);
+    if (!have.has(q.id)) sorted.push(q);
   }
   return byPriority(sorted);
 }

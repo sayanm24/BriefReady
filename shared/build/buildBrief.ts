@@ -22,8 +22,9 @@ const SECTION_OF: Record<CategoryId, BriefSectionId> = {
   open_decisions: 'constraints',
 };
 
-export function buildBrief(result: AnalyzeResult): Brief {
-  const questions = buildQuestions(result);
+// Pass the client's original message when available so questions skip what it already states.
+export function buildBrief(result: AnalyzeResult, original?: string): Brief {
+  const questions = buildQuestions(result, original);
 
   const sections: BriefSection[] = SECTIONS.map((s) => ({ ...s, entries: [] }));
   for (const item of result.items) {

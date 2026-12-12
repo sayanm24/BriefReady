@@ -1149,6 +1149,13 @@ html:has(.si) {
   .si-timeline {
     left: max(1.5rem, 3vw);
     top: 15vh;
+    width: 170px;
+    box-sizing: border-box;
+  }
+  /* The step card and its "Scroll to see" pill sit to the right of the full-length
+     timeline, so the two never overlap whatever the window height. */
+  .si-cap {
+    left: calc(max(1.5rem, 3vw) + 170px + 1.25rem);
   }
 }
 @media (max-width: 760px) {

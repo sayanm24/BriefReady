@@ -189,6 +189,13 @@
         "why": "Photos for every dish take time to collect."
       },
       {
+        "id": "q-photo-std",
+        "itemId": "i5",
+        "priority": "medium",
+        "question": "What standard do the dish photos need: clear phone photos, or a professional shoot in one style?",
+        "why": "\"Good photos\" can mean anything from phone shots to a paid shoot."
+      },
+      {
         "id": "q4",
         "itemId": "m2",
         "priority": "medium",

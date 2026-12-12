@@ -246,6 +246,13 @@
         "why": "Peak load decides the server setup."
       },
       {
+        "id": "q-users",
+        "itemId": "i2",
+        "priority": "medium",
+        "question": "How many students will use the platform at launch, and how many do you expect in a year?",
+        "why": "The number of users decides the server size and the monthly running cost."
+      },
+      {
         "id": "q6",
         "itemId": "i3",
         "priority": "medium",

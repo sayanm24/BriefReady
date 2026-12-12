@@ -3,9 +3,9 @@ import { buildQuestions } from '../shared/build/buildQuestions';
 import { RESULT } from './fixtures';
 
 describe('buildQuestions', () => {
-  it('pads to at least 5 and puts high priority first', () => {
+  it('keeps its own questions, at most 7, high priority first', () => {
     const qs = buildQuestions(RESULT);
-    expect(qs.length).toBeGreaterThanOrEqual(5);
+    expect(qs.length).toBeGreaterThanOrEqual(2);
     expect(qs.length).toBeLessThanOrEqual(7);
     expect(qs[0]?.id).toBe('q2');
     const order = qs.map((q) => ({ high: 0, medium: 1, low: 2 })[q.priority]);

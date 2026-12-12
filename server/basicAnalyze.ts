@@ -1,33 +1,11 @@
+import { MAX_MISSING_ITEMS, MAX_QUESTIONS } from '../shared/categories';
 import type { CategoryId } from '../shared/categories';
 import type { AiItem, AiQuestion, AiResponse } from '../shared/types';
 import { extractFacts } from '../shared/trust/factTokens';
 import { findVagueTerm } from '../shared/trust/vagueTerms';
+import { DATE_RE, DEADLINE_RE, MONEY_RE } from '../shared/build/patterns';
+import { openTopics } from '../shared/build/topics';
 
-const MONTHS =
-  'jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?';
-const WEEKDAYS_FULL = 'monday|tuesday|wednesday|thursday|friday|saturday|sunday';
-// Short forms only where they are unlikely to be ordinary words ("sun", "sat", "mon" and "wed" are left out).
-const WEEKDAYS = `${WEEKDAYS_FULL}|tues?|thu(?:rs?)?|fri`;
-const END_OF = 'eod|eow|eom|end of (?:the )?(?:day|week|month|year)';
-const DATE_RE = new RegExp(
-  `\\b(deadline|due|launch|go[- ]live|opening(?!\\s+(?:hours?|times?|timings?))|opens?|ready (?:by|before)|before|until|diwali|holi|dussehra|navratri|eid|asap|as soon as possible|soon|next (?:week|month)|this (?:week|month)|weeks?|months?|days?|fortnights?|weekends?|today|tomorrow|tonight|${WEEKDAYS}|${END_OF}|quarter|q[1-4]|20\\d\\d|${MONTHS}|\\d{1,2}/\\d{1,2}|\\d{1,2}[-.]\\d{1,2}[-.]\\d{2,4}|\\d{1,2}(?:st|nd|rd|th))\\b`,
-  'i',
-);
-const NUMBER =
-  '\\d+|(?:a\\s+)?few|(?:a\\s+)?couple(?:\\s+of)?|an?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve';
-const DAY_OF_MONTH = `\\d{1,2}(?:st|nd|rd|th)(?:\\s+(?:of\\s+)?(?:${MONTHS}))?|\\d{1,2}\\s+(?:${MONTHS})|(?:${MONTHS})\\s+\\d{1,2}(?:st|nd|rd|th)?`;
-// A deadline phrase can become its own dates clause: "in 3 days", "by Friday", "before the 15th", "tomorrow".
-const DEADLINE_RE = new RegExp(
-  [
-    `\\b(?:in|within|by|before|after|under|next)\\s+(?:the\\s+)?(?:next\\s+)?(?:${NUMBER})\\s+(?:business\\s+|working\\s+)?(?:hours?|days?|weeks?|months?|years?|fortnights?)\\b`,
-    `\\b(?:by|before|on|until|till)\\s+(?:the\\s+)?(?:today|tomorrow|tonight|${END_OF}|(?:next|this)\\s+(?:week|month|year|weekend|${WEEKDAYS_FULL})|${WEEKDAYS}|${DAY_OF_MONTH}|${MONTHS}|\\d{1,2}[-./]\\d{1,2}(?:[-./]\\d{2,4})?)\\b`,
-    `\\b(?:next|this)\\s+(?:week|month|year|weekend|fortnight|${WEEKDAYS_FULL})\\b`,
-    `\\b(?:today|tomorrow|tonight|${END_OF})\\b`,
-  ].join('|'),
-  'i',
-);
-const MONEY_RE =
-  /[$£€₹]\s?\d|\b(?:rs\.?|inr)\s?\d|\b\d[\d,.]*\s?(?:k|usd|eur|gbp|inr|rs|rupees|lakhs?|lacs?|crores?|dollars|pounds|euros)\b/i;
 const CONSTRAINT_RE =
   /\b(budget|cost|price|must|can'?t|cannot|only|no more than|not more than|limit|within|gdpr|accessib\w+|compliant)\b/i;
 const RESPONSIBILITY_RE =
@@ -147,48 +125,6 @@ function nounFor(s: string): string {
   return `${noun.charAt(0).toUpperCase()}${noun.slice(1)} project`;
 }
 
-const MISSING_RULES: {
-  id: string;
-  category: CategoryId;
-  text: string;
-  present: RegExp;
-  question: string;
-  why: string;
-}[] = [
-  {
-    id: 'budget',
-    category: 'open_decisions',
-    text: 'Budget not stated',
-    present: new RegExp(`budget|${MONEY_RE.source}`, 'i'),
-    question: 'What budget do you have in mind for this project?',
-    why: 'The budget decides what can be built.',
-  },
-  {
-    id: 'deadline',
-    category: 'dates',
-    text: 'Deadline not stated',
-    present: new RegExp(`${DATE_RE.source}|${DEADLINE_RE.source}`, 'i'),
-    question: 'Is there a date this needs to be ready by?',
-    why: 'A deadline shapes the plan and the price.',
-  },
-  {
-    id: 'content',
-    category: 'responsibilities',
-    text: 'Who provides the content is not stated',
-    present: /content|photos?|copy|text|images?|logo/i,
-    question: 'Who will provide the text, photos and other content?',
-    why: 'Content is often the slowest part to arrive.',
-  },
-  {
-    id: 'hosting',
-    category: 'open_decisions',
-    text: 'Hosting not stated',
-    present: /host(?:ing)?|domain|server|\bdeploy/i,
-    question: 'Do you already have hosting and a domain, or should those be set up too?',
-    why: 'Hosting affects cost and setup time.',
-  },
-];
-
 function questionFor(item: AiItem, term: string | undefined, important: boolean): AiQuestion {
   const text = term
     ? `You mentioned "${term}". What does that look like in practice?`
@@ -240,23 +176,30 @@ export function basicAnalyze(text: string): AiResponse {
     }
   }
 
-  for (const rule of MISSING_RULES) {
-    if (rule.present.test(text)) continue;
-    const id = `m-${rule.id}`;
+  // Gaps come from the shared topic list: only decisions that apply to this project and that the
+  // message does not already settle. Capped so every missing item can keep its question.
+  const room = Math.min(MAX_MISSING_ITEMS, Math.max(MAX_QUESTIONS - questions.length, 2));
+  const gaps = openTopics(
+    text,
+    items,
+    questions.map((q) => q.question),
+  ).slice(0, room);
+  for (const topic of gaps) {
+    const id = `m-${topic.id}`;
     items.push({
       id,
-      category: rule.category,
+      category: topic.category,
       status: 'missing',
-      text: rule.text,
+      text: topic.missing,
       quotes: [],
       reason: "The request doesn't mention this.",
     });
     questions.push({
       id: `q-${id}`,
       itemId: id,
-      priority: rule.id === 'budget' || rule.id === 'deadline' ? 'high' : 'medium',
-      question: rule.question,
-      why: rule.why,
+      priority: topic.priority,
+      question: topic.question,
+      why: topic.why,
     });
   }
 

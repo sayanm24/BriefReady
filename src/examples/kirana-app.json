@@ -38,22 +38,14 @@
       },
       {
         "id": "m2",
-        "category": "responsibilities",
+        "category": "deliverables",
         "status": "missing",
-        "text": "Who delivers the orders not stated",
+        "text": "Features and number of screens not stated",
         "quotes": [],
-        "reason": "The request doesn't say who does deliveries."
+        "reason": "The request names no features beyond \"like Swiggy\"."
       },
       {
         "id": "m3",
-        "category": "features",
-        "status": "missing",
-        "text": "Features the app must have not stated",
-        "quotes": [],
-        "reason": "The request names no screens or features."
-      },
-      {
-        "id": "m4",
         "category": "dates",
         "status": "missing",
         "text": "Deadline not stated",
@@ -61,36 +53,28 @@
         "reason": "The request doesn't give a date."
       },
       {
-        "id": "m5",
+        "id": "m4",
         "category": "open_decisions",
         "status": "missing",
         "text": "Android, iPhone or website not stated",
         "quotes": [],
-        "reason": "The request doesn't say where the app must run."
+        "reason": "The request doesn't say where customers will use the app."
       },
       {
-        "id": "m6",
-        "category": "open_decisions",
+        "id": "m5",
+        "category": "features",
         "status": "missing",
         "text": "How customers pay not stated",
         "quotes": [],
-        "reason": "The request doesn't mention payment."
+        "reason": "The request doesn't say how orders are paid."
       },
       {
-        "id": "m7",
-        "category": "responsibilities",
+        "id": "m6",
+        "category": "features",
         "status": "missing",
-        "text": "Who adds products, prices and stock not stated",
+        "text": "Whether customers log in not stated",
         "quotes": [],
-        "reason": "The request doesn't say who manages the catalogue."
-      },
-      {
-        "id": "m8",
-        "category": "open_decisions",
-        "status": "missing",
-        "text": "Hosting not stated",
-        "quotes": [],
-        "reason": "The request doesn't mention hosting."
+        "reason": "The request doesn't say if customers need an account."
       }
     ],
     "questions": [
@@ -98,8 +82,8 @@
         "id": "q1",
         "itemId": "i1",
         "priority": "high",
-        "question": "Should customers order only from your store, or from many kirana stores like on Swiggy?",
-        "why": "One shop versus a marketplace is a very different amount of work."
+        "question": "Should customers order only from your store or from many stores like on Swiggy, and who delivers: your own staff or a delivery partner?",
+        "why": "One shop versus a marketplace, and own versus partner delivery, is a very different amount of work."
       },
       {
         "id": "q2",
@@ -112,43 +96,36 @@
         "id": "q3",
         "itemId": "m2",
         "priority": "high",
-        "question": "Who will deliver orders: your own staff or a delivery partner?",
-        "why": "Delivery tracking changes what the app must do."
+        "question": "Roughly how many screens or features do you need (product list, cart, order tracking, offers), and who will add products and prices?",
+        "why": "The feature list and catalogue size set the price."
       },
       {
         "id": "q4",
-        "itemId": "m4",
+        "itemId": "m3",
         "priority": "medium",
         "question": "By which date do you need the app live?",
         "why": "The deadline decides what fits in the first version."
       },
       {
         "id": "q5",
-        "itemId": "m5",
+        "itemId": "m4",
         "priority": "medium",
         "question": "Should customers use an Android app, an iPhone app, a website, or all three?",
         "why": "Each platform adds work."
       },
       {
         "id": "q6",
-        "itemId": "m6",
+        "itemId": "m5",
         "priority": "medium",
-        "question": "Should customers pay by UPI in the app, cash on delivery, or both?",
+        "question": "Should customers pay by UPI in the app, cash on delivery, or both? Do you already have a payment gateway such as Razorpay?",
         "why": "Online payment needs a payment gateway."
       },
       {
         "id": "q7",
-        "itemId": "m7",
-        "priority": "low",
-        "question": "Who will add the products, prices and stock, and how many products are there?",
-        "why": "The catalogue size affects how the admin side is built."
-      },
-      {
-        "id": "q8",
-        "itemId": "m8",
-        "priority": "low",
-        "question": "Do you already have hosting, or should that be arranged too?",
-        "why": "Hosting is a running cost."
+        "itemId": "m6",
+        "priority": "medium",
+        "question": "Will customers need to log in? If yes, with what (mobile number + OTP, email + password, Google)?",
+        "why": "Accounts add screens and are needed for order history and saved addresses."
       }
     ],
     "trust": {

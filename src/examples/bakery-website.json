@@ -172,6 +172,13 @@
         "why": "\"Some kind of form\" can mean very different amounts of work."
       },
       {
+        "id": "q3b",
+        "itemId": "m3",
+        "priority": "high",
+        "question": "If customers pay online, which options do you want: UPI, cards, or cash on pickup?",
+        "why": "Online payment needs a gateway, which changes cost and setup time."
+      },
+      {
         "id": "q4",
         "itemId": "i3",
         "priority": "medium",
@@ -191,13 +198,6 @@
         "priority": "medium",
         "question": "Do you already have a domain name and hosting?",
         "why": "Hosting affects cost and setup time."
-      },
-      {
-        "id": "q-m3",
-        "itemId": "m3",
-        "priority": "high",
-        "question": "Could you clarify: How online orders are paid not stated?",
-        "why": "The request doesn't mention payment."
       }
     ],
     "trust": {
