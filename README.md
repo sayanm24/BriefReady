@@ -1,90 +1,66 @@
 # BriefReady
 
-![CI](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg)
-<!-- replace OWNER/REPO after pushing to GitHub -->
+[![CI](https://github.com/sayanm24/BriefReady/actions/workflows/ci.yml/badge.svg)](https://github.com/sayanm24/BriefReady/actions/workflows/ci.yml)
 
-**Turn a vague client message into a clear, checkable project brief.**
+Clients rarely send a clear brief. You get "need a website, something modern, budget around 50k, by Diwali if possible" and have to work out the rest yourself.
 
-A freelancer pastes what the client sent: an email, a WhatsApp chat or call notes. BriefReady sorts every point into **Confirmed**, **Unclear** or **Missing**, quotes the client's exact words for each one, and writes a draft brief, a deliverables checklist and the questions to send back before quoting a price.
+BriefReady helps with that. Paste the client's message (an email, a WhatsApp chat or your call notes) and it splits everything into what's **confirmed**, what's **unclear** and what's **missing**. Each point comes with the client's exact words. You also get a draft brief, a checklist and a short list of questions to send back before you quote a price.
 
-**Code, not the AI, decides what counts as Confirmed.** Every point must be backed by words that really appear in the client's message. Anything the AI invents is blocked.
+One rule shaped the whole build: a point is only marked Confirmed if the client's own words back it up. That check is plain code, not the AI, so the AI can't sneak in a requirement the client never asked for.
 
 Live app: _add the Vercel URL here after deploying_
 
 ![BriefReady intro](docs/screenshots/01-intro.png)
 
----
+## Try it
 
-## Contents
+1. Open the live app. Watch the short intro or hit **Skip intro**.
+2. Pick one of the 10 examples, or paste your own message and click **Review request**.
+3. Look through the result, fix anything you disagree with, then copy the questions or the whole brief.
 
-- [Try it in 3 steps](#try-it-in-3-steps)
-- [Screenshots](#screenshots)
-- [How it works](#how-it-works)
-- [Trust check rules](#trust-check-rules)
-- [Features](#features)
-- [Main technical decisions](#main-technical-decisions)
-- [APIs, models, libraries and services](#apis-models-libraries-and-services)
-- [Evaluation](#evaluation)
-- [Known limitations](#known-limitations)
-- [Run locally](#run-locally)
-- [Deploy](#deploy)
-- [Project structure](#project-structure)
+The examples load from saved results, so they work without an API key and nothing gets sent anywhere.
 
----
+## A quick tour
 
-## Try it in 3 steps
+### Paste the message
 
-1. Open the live app. Watch the short intro, or click **Skip intro**.
-2. Click one of the 10 examples, or paste a client message and click **Review request**.
-3. Check the result, edit the brief if needed, then copy the questions or the whole brief.
-
-The examples open instantly from saved results, so they work without an API key and send nothing anywhere.
-
----
-
-## Screenshots
-
-### 1. Paste the client's message
-
-Paste any message of up to 10,000 characters, or pick one of 10 examples covering a vague bakery site, a clinic booking app, a two-line kirana request, Gen-Z slang, a contradictory event site and more.
+Paste up to 10,000 characters. There are 10 examples if you just want to see how it works: a vague bakery site, a clinic booking app, a two-line kirana request, a streetwear brand written entirely in slang, an event site where the client contradicts themselves, and a few more.
 
 ![Paste screen](docs/screenshots/02-paste.png)
 
-### 2. Review: every point with the client's exact words
+### Review
 
-The client's message stays on the left, with every quoted phrase highlighted; click a highlight to jump to its point. On the right, each point shows its status, the exact quote, why it got that status and, for features, what to build. The bar at the top shows how many quotes were checked and how many unsupported claims were blocked.
+The client's message stays on the left with every quoted phrase highlighted, and clicking a highlight takes you to its point. On the right, each point shows its status, the exact quote and a one-line reason. Features also get a short "what to build" hint. The bar at the top shows how many quotes were checked and how many claims were blocked.
 
 ![Review tab](docs/screenshots/03-review.png)
 
-### 3. Unclear points say what is vague and why
+### Unclear points
 
-Filter by Confirmed, Unclear or Missing. Here the client gave two budgets (₹50,000 and ₹40,000), asked for a site that is "festive" and "quick", and complained the old site was "slow" without giving a target. BriefReady flags each one and names the vague word.
+This client gave two different budgets (₹50,000 and ₹40,000), wants the site to look "festive" and go live "quickly", and says the last site was "too slow" without giving a target. Each of these is marked Unclear, and the vague word is pointed out.
 
 ![Unclear filter](docs/screenshots/04-unclear.png)
 
-### 4. Brief: an editable draft built only from Confirmed points
+### Brief
 
-Title, summary, deliverables, features, constraints and open decisions. Every line can be edited, moved or deleted, with 50 steps of undo. Anything you change is tagged "Edited by you" in copies and exports, so it is never passed off as the client's words.
+The draft brief is built only from Confirmed points. You can edit, reorder or delete any line, and undo goes back 50 steps. Anything you change gets an "Edited by you" tag in copies and exports, so your wording never looks like the client's.
 
 ![Brief tab](docs/screenshots/05-brief.png)
 
-### 5. Questions to send back, most important first
+### Questions
 
-Each question is about something Unclear or Missing, never about something the client already said. Priority is shown as a solid colour tag (high = dark red, medium = dark orange, low = dark blue) that you can change, and each question says why it is worth asking.
+These are the questions to send the client. They only cover things that are unclear or missing, never things the client already told you. Each has a priority (dark red for high, dark orange for medium, dark blue for low) that you can change, plus a short note on why it's worth asking.
 
 ![Questions tab](docs/screenshots/06-questions.png)
 
-### 6. Step rail
+### The step rail
 
-On desktop, the left rail is a slim strip of icon tiles. Hover over it, or tab into it, and it opens to show every step name; it closes when the mouse leaves or when you press Esc. On phones it becomes a bottom bar.
+On a computer, the rail on the left stays as a thin strip of icons so it doesn't get in the way. Move your mouse over it (or tab into it) and it opens to show the step names. On a phone it turns into a bar at the bottom.
 
-![Step rail, expanded](docs/screenshots/07-rail.png)
-
----
+![Step rail, collapsed and expanded](docs/screenshots/07-rail.png)
 
 ## How it works
 
-**Our own algorithm always runs first. The AI only rechecks its work, and the app keeps working when the AI can't.**
+Our own rule-based analyser runs first, every time. If an API key is set, the AI then checks that draft and corrects it. If the AI is down or we've hit the API limit, you still get the analyser's draft. Whichever result comes out goes through the same trust check before you see it.
 
 ```
 Browser --POST /api/analyze--> Server handler
@@ -113,87 +89,76 @@ Browser --POST /api/analyze--> Server handler
                     AnalyzeResult --> Browser
 ```
 
-**1. Rule-based analyser (always first).** `server/basic/` splits the message into phrases (`segment.ts`), works out what each phrase is (`classify.ts`) and `server/basicAnalyze.ts` resolves the whole message. It handles:
+**The analyser.** `server/basic/segment.ts` breaks the message into short phrases and `server/basic/classify.ts` works out what each phrase is. `server/basicAnalyze.ts` then puts it all together. It knows about:
 
-- exclusions ("no mobile app") and changes of mind ("scratch the blog")
-- budgets as opposed to prices or fees
-- corrected or conflicting dates, and responsibilities ("my cousin will write the text")
-- client questions and open decisions
-- quoted email replies, signatures, greetings and text written to the AI
+- things the client rules out ("no mobile app")
+- changes of mind ("actually, scratch the blog")
+- the difference between a budget and a price
+- dates that get corrected or conflict
+- who is responsible for what ("my cousin will write the text")
+- questions the client asks back
+- quoted email replies, signatures and greetings
+- text that tries to give the AI instructions
 
-Every result starts as this draft, so a user always gets an answer.
+**The AI recheck.** The AI gets the client's message together with the analyser's draft. Its job is to fix the draft: correct wrong labels, add anything the rules missed and drop anything the message doesn't support. It never starts from scratch, and it can only quote the client's exact words. It makes one call at temperature 0.2 with a 25-second timeout, and a failed call gets one retry.
 
-**2. AI recheck.** If `OPENROUTER_API_KEY` is set, the AI receives both the client message and the draft. It keeps the correct points, fixes wrong categories or priorities, adds points the rules missed and drops points the message doesn't support. It never starts from scratch, and it must quote only the client's exact words. It makes one call with temperature 0.2 and a 25-second timeout, and transient errors get one retry.
+**When the API limit is hit.** If OpenRouter replies with `429 Too Many Requests`, we don't retry. The server stops calling the AI for as long as OpenRouter asks (its `Retry-After` header), or 60 seconds if it doesn't say, and never longer than 10 minutes. Until then, every request gets the analyser's draft straight away. Timeouts, broken JSON and other errors fall back the same way, so nobody sees an error just because the AI isn't available.
 
-**3. When the API limit is reached.** If OpenRouter answers `429 Too Many Requests`, the server doesn't retry. It pauses the AI for the time OpenRouter asks for (the `Retry-After` header, or 60 seconds by default, 10 minutes at most). During the pause every request goes straight to the rule-based draft, with no wasted calls and no waiting. A timeout, bad JSON or any other error also falls back to the draft. Users never see an error just because the AI is unavailable.
-
-**4. Trust check.** Whichever result wins, AI or rules, passes the same code-based check before it reaches the browser (see below).
-
-**Cache.** Successful AI results are saved under a SHA-256 hash of the normalised text, so the same message pasted twice gets the same answer instantly. Rule-based results are not cached, so the AI gets a fresh chance once a pause ends.
-
----
+**Cache.** Good AI results are saved under a hash of the message, so pasting the same text twice is instant. Results from the analyser alone aren't cached, so the AI gets another try once the pause is over.
 
 ## Trust check rules
 
-- A quote counts as found only when it matches the client's text, ignoring case, extra whitespace, and curly as opposed to straight quotes.
-- A claim with no real quote is dropped. If it is an important category it becomes a Missing item; otherwise it is removed. Each one is counted as **blocked**.
-- A number, date or currency that is not in its quote moves the point to Unclear and is counted as blocked. This covers lakh and crore as well as ₹.
-- A vague word inside a quote ("around", "quickly", "festive", "if possible", slang such as "lowkey") moves the point to Unclear and names the word.
+- A quote only counts if it really appears in the client's text. Case, extra spaces and curly or straight quote marks are ignored.
+- A claim without a real quote is dropped and counted as blocked. If it was about something important, it comes back as a Missing point.
+- If a number, date or amount isn't in the quote it came with, the point moves to Unclear and is counted as blocked. This covers lakh and crore as well as ₹.
+- A vague word in a quote ("around", "quickly", "festive", "if possible", or slang like "lowkey") moves the point to Unclear and names the word.
 - Every high-priority Unclear or Missing point gets a question.
-- The brief and the checklist are put together by code from Confirmed points only.
-- The title is checked too: if it has a number or date that isn't in its quote, the client's own words are used instead.
+- The brief and the checklist are built in code from Confirmed points only.
+- The title is checked too. If it has a number or date that isn't in its quote, the client's own words are used instead.
 
----
+## What's in the app
 
-## Features
+| Part          | What it does                                                                                                                                                                                 |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Review        | Confirmed, Unclear and Missing points grouped by category, each with its quote, the reason, the vague word if there is one, and a "what to build" hint for features (38 rules, no AI).       |
+| Highlights    | Every quote is highlighted in the original message. Click it or press Enter to jump to its point. If two points share a phrase, clicking again switches between them.                        |
+| Brief         | Edit the title, summary, deliverables, features, constraints and open decisions. Reorder, add or delete lines (delete asks you to click twice). Undo goes back 50 steps.                     |
+| Questions     | Up to 7 questions, most important first, each with a reason. You can change the priority and add your own.                                                                                   |
+| Export        | Copy everything, copy just the questions, download Markdown or print. Your edits are always marked "Edited by you".                                                                          |
+| Progress      | A bar showing something like "6 of 13 points confirmed", plus how many quotes were checked and how many claims were blocked.                                                                 |
+| Safety        | If the message tries to give the AI instructions, they're ignored and flagged. Messages that aren't project requests (a recipe, "call me") get one question back instead of a made-up brief. |
+| Intro         | A five-step scroll intro (Paste, Scan, Review, Edit, Ask) that plays by itself and can be skipped.                                                                                           |
+| Accessibility | Works with the keyboard, shows clear focus, uses AA contrast, respects reduced motion and has screen-reader labels.                                                                          |
 
-| Area          | What you get                                                                                                                                                                                      |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Review        | Confirmed, Unclear and Missing points grouped by category. Each has the exact quote, the reason for its status, the vague word if any, and a "What to build" hint for features (38 rules, no AI). |
-| Highlights    | Every quote is highlighted in the original message. Click or press Enter to jump to its point; a phrase used by two points cycles between them.                                                   |
-| Brief         | Editable title, summary, deliverables, features, constraints and open decisions. Move, delete (with a second click to confirm) and add. Undo up to 50 steps.                                      |
-| Questions     | Up to 7 questions, most important first, each with a reason. Priority is changeable, and you can add your own questions with an optional reason.                                                  |
-| Export        | Copy all, copy questions, Markdown download and print. User edits are always marked "Edited by you".                                                                                              |
-| Readiness     | A bar showing "6 of 13 points confirmed", plus how many quotes were checked and how many claims were blocked.                                                                                     |
-| Safety        | Text in the message that tries to instruct the AI is ignored and flagged. Messages that aren't project requests (a recipe, "call me") get one question instead of a fake brief.                   |
-| Intro         | A five-step scroll intro (Paste, Scan, Review, Edit, Ask) that plays by itself, with a Skip intro button.                                                                                         |
-| Accessibility | Keyboard navigation everywhere, visible focus, AA colour contrast, reduced-motion support and screen-reader labels.                                                                               |
+## Decisions we made, and why
 
----
+- **The analyser goes first and the AI checks it.** The draft is ready before we call the AI, so falling back costs nothing, the app keeps working at zero cost when we hit the API limit, and the AI gets something concrete to correct instead of a blank page.
+- **We don't retry on a rate limit.** Retrying a 429 only burns time. We wait out the pause and serve the analyser's draft in the meantime.
+- **The trust logic is pure functions** in `shared/`, so we can test it without a server or a browser.
+- **Client and server share Zod schemas**, so both check the same shapes. The AI's JSON is checked against the same schema too.
+- **The examples are saved results.** They work offline and without a key.
+- **The package is CommonJS** so Vercel can resolve imports that have no file extension.
+- **Your edits never pass as the client's words.** Anything you change is tagged in every copy and export.
+- **The intro moves on by itself.** A lot of people, judges included, open a link and wait instead of scrolling. If nothing happens for 0.6 seconds after a step finishes, the next one plays. It pauses while your mouse is over the step card or the timeline, stops at Welcome, and is off if your device asks for reduced motion.
+- **The rail waits a moment before opening and closing.** It opens 0.12 seconds after your mouse arrives and closes 0.25 seconds after it leaves, so it doesn't flicker when the mouse just passes by.
 
-## Main technical decisions
+## What we used
 
-- **Algorithm first, AI as a reviewer.** The rule-based draft is always ready before the AI is called. This makes the app fast to fail over, keeps working at zero cost when the API limit is hit, and gives the AI a concrete draft to correct instead of a blank page.
-- **Rate-limit pause instead of retries.** A 429 is never retried. The server waits out the `Retry-After` time and serves the rule-based draft meanwhile.
-- **Trust logic as pure functions** in `shared/`, so it can be tested without a server or a browser.
-- **Shared Zod schemas** between client and server, so both check the same shapes. The AI's JSON is validated against the same schema.
-- **Saved example results**, so the 10 examples work offline and without an API key.
-- **CommonJS package**, so Vercel can resolve imports without file extensions.
-- **User edits are never shown as client words.** They are tagged "Edited by you" everywhere they are copied or exported.
-- **The intro plays by itself.** If you don't scroll for 0.6 seconds after a step finishes, the next step starts. Many first-time visitors, judges included, wait for something to happen instead of scrolling. The auto-play waits while the pointer is over the step card or timeline, stops at Welcome, and is off for reduced motion.
-- **Auto-expanding step rail.** The rail stays a slim strip of icon tiles so it never covers the work. It opens 0.12 seconds after the mouse arrives and closes 0.25 seconds after it leaves, so it doesn't flicker as the mouse passes.
-
----
-
-## APIs, models, libraries and services
-
-- **OpenRouter** chat completions API. The default model is `openai/gpt-4o-mini`; set `OPENROUTER_MODEL` to use any other OpenRouter model (Claude, Gemini, Llama and others) without code changes.
+- **OpenRouter** chat completions API. The default model is `openai/gpt-4o-mini`. Set `OPENROUTER_MODEL` to use any other OpenRouter model (Claude, Gemini, Llama and so on) without touching the code.
 - React 18, Vite 5, TypeScript and Zod.
-- Express, for local development only, and `@vercel/node` for the Vercel API function.
+- Express for local development, and `@vercel/node` for the Vercel API function.
 - Vitest for tests.
-- ESLint, Prettier, concurrently, tsx and dotenv for tooling.
+- ESLint, Prettier, concurrently, tsx and dotenv.
 - Google Fonts: Bricolage Grotesque, Instrument Sans and Source Serif 4.
 - Vercel for hosting and GitHub Actions for CI.
 
----
-
-## Evaluation
+## How well it works
 
 ```
 npm run evaluate
 ```
 
-This uses the AI path if `OPENROUTER_API_KEY` is set; otherwise it runs the rules only. The table is copied from `eval/results.md`. These numbers are **rules only**, because no AI key was available during development.
+This uses the AI if `OPENROUTER_API_KEY` is set and the analyser alone if not. The numbers below come from `eval/results.md` and are for the **analyser alone**, since we didn't have an AI key while building.
 
 | Case                                  | Mode  | Quotes checked | Blocked | Confirmed with real quote | Agreement    | Extra points |
 | ------------------------------------- | ----- | -------------- | ------- | ------------------------- | ------------ | ------------ |
@@ -209,35 +174,31 @@ This uses the AI path if `OPENROUTER_API_KEY` is set; otherwise it runs the rule
 | Yoga app with conflicting dates       | basic | 7              | 0       | 100%                      | 100% (6/6)   | 0            |
 | **All 10 cases**                      |       | 73             | 0       | 100%                      | 91%          | 4            |
 
-Agreement counts an expected label as matched when a reviewed point quoting the same words has the same status. Extra points are quoted points that match no expected label.
+"Agreement" means a point we expected was found with the same status and quoting the same words. "Extra points" are quoted points we didn't expect.
 
 ### Tricky test messages
 
-The 25 messages from our own test report (written to test the tool the way a judge might) are kept in `tests/judge/`, with one check per reported bug plus checks for every problem found when we retested: **383 checks, all passing**. Examples include "no ruled-out item confirmed", "no budget split at a comma" and "the right questions for the job". They run with `npm test`. `npm run judge` prints a scoreboard, and `npm run judge T12` shows one message's full output.
+We also wrote a test report of our own, with 25 tricky messages meant to test the tool the way a judge might. They live in `tests/judge/` with a check for every bug we found, plus more checks for problems that turned up when we retested. That's 383 checks, and they all pass. A few examples: nothing the client ruled out gets marked Confirmed, no budget is split at a comma, and the questions fit the kind of job.
 
-The rules were tuned against these messages. The 10 evaluation cases above served as a separate check that the changes didn't just fit those messages: agreement there rose from 75% to 91%.
+They run as part of `npm test`. `npm run judge` prints a scoreboard, and `npm run judge T12` shows the full result for one message.
 
-### Test suite
+We tuned the rules against these 25 messages and used the 10 evaluation cases above to make sure we weren't just fitting to them. Agreement on those went from 75% to 91%.
 
-**484 tests** across 15 files (including the 383 tricky-message checks) cover the trust check, the rule-based analyser, the brief and question builders, the vague-word list, the cache, the rate limit and the API handler. The handler tests use mocked AI replies and check that the draft is sent to the AI, that a 429 pauses the AI with no second call, and that server errors fall back to the rules.
+### Tests
 
----
+There are 484 tests across 15 files, including the 383 checks above. They cover the trust check, the analyser, the brief and question builders, the vague-word list, the cache, the rate limit and the API handler. The handler tests fake the AI's replies and check three things: the AI receives the draft, a 429 pauses the AI without a second call, and server errors fall back to the analyser.
 
 ## Known limitations
 
-Every bug we found and fixed, what caused it and how we fixed it, is in **[BUGS.md](BUGS.md)** (also as [BUGS.pdf](BUGS.pdf)).
+- We've only tested the AI path with fake replies, not with a real API key yet.
+- The analyser runs on rules tuned against 35 messages, so new ways of phrasing things can still slip through. When one does, we add it to `tests/judge/` before fixing it.
+- Mixed Hindi and English (Hinglish) is only partly understood by the rules.
+- The cache, the rate limit and the AI pause are kept in memory, so each Vercel instance has its own copy. Another instance might try the API once before it pauses too, but the user still gets the analyser's result.
+- There are no accounts or sharing yet. Those are planned for Round 3.
 
-- The AI path is tested only with mocked replies, not with a live API key.
-- The rules are heuristic, tuned on 35 messages; new phrasing can slip through. Each new miss should be added to `tests/judge/` first.
-- Mixed Hindi–English (Hinglish) messages are only partly understood by the rules.
-- The cache, the rate limit and the AI pause are kept in memory, so each Vercel server instance has its own. Another instance may try the API once before it pauses too; the user still gets the rule-based result.
-- There are no accounts or sharing yet; these are planned for Round 3.
+## Running it locally
 
----
-
-## Run locally
-
-Requires Node 20 or later.
+You need Node 20 or newer.
 
 ```
 npm install
@@ -245,54 +206,48 @@ cp .env.example .env        # optional: add OPENROUTER_API_KEY
 npm run dev                 # Vite on port 5173, API on port 8787 via proxy
 ```
 
-Without an API key the app runs on the rule-based analyser only. Everything works, and the examples are unchanged.
+Without a key everything still works on the analyser alone, and the examples are the same.
 
-| Command                | What it does                                              |
-| ---------------------- | --------------------------------------------------------- |
-| `npm test`             | All Vitest tests, including the tricky-message checks     |
-| `npm run judge`        | Tricky-message scoreboard (`npm run judge T12` for one)   |
-| `npm run evaluate`     | Runs the 10 evaluation cases and writes `eval/results.md` |
-| `npm run lint`         | ESLint                                                    |
-| `npm run typecheck`    | TypeScript                                                |
-| `npm run format:check` | Prettier                                                  |
-| `npm run build`        | Production build to `dist/`                               |
+| Command                | What it does                                           |
+| ---------------------- | ------------------------------------------------------ |
+| `npm test`             | Runs all tests, including the tricky-message checks    |
+| `npm run judge`        | Scoreboard for the tricky messages (`T12` for one)     |
+| `npm run evaluate`     | Runs the 10 evaluation cases, writes `eval/results.md` |
+| `npm run lint`         | ESLint                                                 |
+| `npm run typecheck`    | TypeScript                                             |
+| `npm run format:check` | Prettier                                               |
+| `npm run build`        | Production build into `dist/`                          |
 
 ### Environment variables
 
-| Name                 | Required | Default              | Purpose                                                 |
-| -------------------- | -------- | -------------------- | ------------------------------------------------------- |
-| `OPENROUTER_API_KEY` | No       | (empty)              | Turns on the AI recheck. Get one at openrouter.ai/keys. |
-| `OPENROUTER_MODEL`   | No       | `openai/gpt-4o-mini` | Any model ID from openrouter.ai/models.                 |
+| Name                 | Needed? | Default              | What it's for                                          |
+| -------------------- | ------- | -------------------- | ------------------------------------------------------ |
+| `OPENROUTER_API_KEY` | No      | empty                | Turns on the AI recheck. Get one at openrouter.ai/keys |
+| `OPENROUTER_MODEL`   | No      | `openai/gpt-4o-mini` | Any model ID from openrouter.ai/models                 |
 
----
-
-## Deploy
+## Deploying
 
 1. Import the repository in Vercel.
-2. Set `OPENROUTER_API_KEY` and, optionally, `OPENROUTER_MODEL`.
+2. Add `OPENROUTER_API_KEY`, and `OPENROUTER_MODEL` if you want a different model.
 
-`vercel.json` sets the build command to `npm run build`, the output folder to `dist`, and the maximum duration of `api/analyze.ts` to 60 seconds.
+`vercel.json` sets the build command to `npm run build`, the output folder to `dist`, and gives `api/analyze.ts` up to 60 seconds.
 
----
-
-## Project structure
+## Where things are
 
 ```
 shared/          schemas, types, trust check, brief/checklist/question builders,
                  vague-word list, build hints, gap topics, clarify questions, formatters
-server/          analyze handler, OpenRouter client (with rate-limit pause),
-                 prompt, cache, rate limit, dev server
-server/basic/    rule-based analyser parts: segment.ts, classify.ts (basicAnalyze.ts sits in server/)
+server/          analyze handler, rule-based analyser (basicAnalyze.ts), OpenRouter
+                 client with the rate-limit pause, prompt, cache, rate limit, dev server
+server/basic/    analyser parts: segment.ts and classify.ts
 api/             Vercel function (analyze.ts)
 src/             React app: intro, paste screen, workspace, step rail, examples
 scripts/         evaluate.ts
 eval/            evaluation requests and results
-tests/           Vitest tests; tests/judge/ holds the 25 tricky test messages
-docs/            README screenshots
+tests/           Vitest tests; tests/judge/ has the 25 tricky test messages
+docs/            screenshots for this README
 ```
 
----
+## A note on AI tools
 
-## Note
-
-AI tools (Claude Code) were used during development to write and review code. Every feature was checked with tests and by running the app.
+We used AI tools (Claude Code) while building this, to help write and review code. We checked every feature ourselves, with tests and by using the app.
