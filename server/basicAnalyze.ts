@@ -3,15 +3,16 @@ import type { AiItem, AiQuestion, AiResponse } from '../shared/types';
 import { extractFacts } from '../shared/trust/factTokens';
 import { findVagueTerm } from '../shared/trust/vagueTerms';
 import { openTopics } from '../shared/build/topics';
-import { clarifyQuestion } from '../shared/build/clarify';
+import { clarify, type ClarifyKind } from '../shared/build/clarify';
+import { profile } from '../shared/build/topics';
 import { segment, type Piece } from './basic/segment';
-import { cap, classify, type Draft } from './basic/classify';
+import { cap, classify, TIME_EXPR_RE, type Draft } from './basic/classify';
 
 // Basic mode: no AI. The message is cut into exact spans, each span is classified by rules tuned
 // on the judges' test messages (tests/judge), and the gaps come from the shared topic list.
 
 const LEAD_SPAN_RE =
-  /^(?:(?:and|also|oh and|plus|so|but|ok|okay|basically)[,!]?\s+)*(?:(?:we|i)(?:'d| would)?\s+(?:also\s+)?(?:really\s+)?(?:kinda\s+)?(?:need|want|like|wanna|would like)(?:\s+to have)?\s+|we(?:'re| are) looking for\s+|it\s+(?:should|must|needs to)\s+(?:have|include)\s+|please\s+(?:also\s+)?(?:add|include)\s+|need\s+)?/i;
+  /^(?:(?:and|also|oh and|plus|so|but|ok|okay|basically)[,!]?\s+)*(?:(?:we|i)(?:'d| would)?\s+(?:also\s+)?(?:really\s+)?(?:kinda\s+)?(?:need|want|like|wanna|would like)(?:\s+to have)?\s+|we(?:'re| are) looking for\s+|it\s+(?:should|must|needs to)\s+(?:have|include)\s+|please\s+(?:also\s+)?(?:add|include)\s+|please find (?:our|the) (?:requirements|brief|details|notes) for\s+|need\s+)?/i;
 
 export interface BasicOptions {
   now?: Date;
@@ -180,7 +181,9 @@ export function basicAnalyze(text: string, opts: BasicOptions = {}): AiResponse 
     // "Or not, ...", "Not sure yet.", "idk how that works": the sentence belongs to the point before it.
     if (
       prev &&
-      /^(?:or\b|not sure|idk|no idea)/i.test(piece.text) &&
+      /^(?:or\b|not sure|idk|no idea|(?:but\s+)?(?:we|i)\s+(?:haven'?t|have not)\s+decided(?:\s+yet)?[.!]?$)/i.test(
+        piece.text,
+      ) &&
       (first ||
         prev.piece.sentence === piece.sentence - 1 ||
         prev.piece.sentence === piece.sentence)
@@ -197,6 +200,15 @@ export function basicAnalyze(text: string, opts: BasicOptions = {}): AiResponse 
         prev.kind = 'defer';
         prev.category = 'open_decisions';
       }
+      continue;
+    }
+    // "Keep it lightweight, we hate bloat": the second half says the same thing again.
+    if (
+      prev &&
+      prev.piece.sentence === piece.sentence &&
+      /^(?:and\s+)?(?:we|i)\s+(?:hate|don'?t like|do not like)\s+bloat|^no bloat/i.test(piece.text)
+    ) {
+      prev.span = { start: prev.span.start, end: piece.end };
       continue;
     }
     const out = classify(piece, now);
@@ -250,6 +262,11 @@ export function basicAnalyze(text: string, opts: BasicOptions = {}): AiResponse 
             ws.every((w) => x.piece.text.toLowerCase().includes(w)),
         );
     }
+    // "a bios page and a blog" + "scratch the blog": only the blog goes, the bios page stays.
+    if (!/^point \d+$/.test(target) && target !== 'that') {
+      const ws = words(target);
+      victims = victims.filter((v) => !shrinkList(v, ws, text));
+    }
     for (const v of victims) removed.push(v);
     drafts = drafts.filter((x) => !victims.includes(x));
     const what = victims[0]
@@ -277,17 +294,56 @@ export function basicAnalyze(text: string, opts: BasicOptions = {}): AiResponse 
       if (rest && rest.kind === 'feature') {
         rest.text = `${rest.text} (changed: ${target} dropped)`;
         rest.extraQuotes = [...(rest.extraQuotes ?? []), text.slice(d.span.start, d.span.end)];
+        // "Three plans, 250g, 500g and 1kg" + "scratch the 1kg, just two plans": name the two left.
+        const count = /^(?:just\s+|only\s+)?(one|two|three|four|five|\d+)\s+(\w+)/i.exec(
+          text.slice(rest.span.start, rest.span.end),
+        );
+        const listed = count
+          ? drafts.find(
+              (x) =>
+                x !== rest &&
+                x.kind === 'feature' &&
+                x.span.end <= d.span.start &&
+                new RegExp(`\\b${count[2]}\\b`, 'i').test(x.text),
+            )
+          : undefined;
+        if (count && listed) {
+          const parts = text
+            .slice(listed.span.start, listed.span.end)
+            .split(/,\s*(?:and\s+)?|\s+and\s+/)
+            .slice(1)
+            .filter(Boolean);
+          if (parts.length > 0) {
+            const last = parts.pop();
+            const names = parts.length > 0 ? `${parts.join(', ')} and ${last}` : (last ?? '');
+            rest.text = `${cap(count[1] ?? '')} ${count[2]}: ${names} (${target.replace(/^the\s+/i, '')} dropped)`;
+            rest.extraQuotes = [
+              ...rest.extraQuotes,
+              text.slice(listed.span.start, listed.span.end),
+            ];
+            drafts = drafts.filter((x) => x !== listed);
+          }
+        }
       }
     } else {
       drafts = drafts.filter((x) => x !== d);
     }
   }
 
+  drafts = mergeFragments(drafts, text);
+  drafts = splitDrafts(drafts, text, now);
+
   // A newer message wins over an older quoted one for dates and budget.
   const hasNew = (kind: Draft['kind']) => drafts.some((x) => x.kind === kind && !x.piece.older);
   drafts = drafts.filter(
-    (x) => !(x.piece.older && (x.kind === 'date' || x.kind === 'budget') && hasNew(x.kind)),
+    (x) =>
+      !(
+        x.piece.older &&
+        (x.kind === 'date' || x.kind === 'budget' || x.kind === 'deliverable') &&
+        hasNew(x.kind)
+      ),
   );
+  drafts.push(...chosenOptionScope(text, drafts));
 
   // Same point twice (pasted twice, or said twice) is shown once.
   const seenText = new Set<string>();
@@ -346,8 +402,9 @@ export function basicAnalyze(text: string, opts: BasicOptions = {}): AiResponse 
   // Contradictions.
   const quoteOf = (x: Draft): string => text.slice(x.span.start, x.span.end);
   for (const c of CONTRADICTIONS) {
-    const as = drafts.filter((x) => c.a.test(quoteOf(x)));
-    const bs = drafts.filter((x) => c.b.test(quoteOf(x)) && !as.includes(x));
+    const side = (x: Draft): boolean => !['budget', 'rate', 'terms'].includes(x.kind);
+    const as = drafts.filter((x) => side(x) && c.a.test(quoteOf(x)));
+    const bs = drafts.filter((x) => side(x) && c.b.test(quoteOf(x)) && !as.includes(x));
     const whole = c.a.test(text) && c.b.test(text);
     if (as.length === 0 || (bs.length === 0 && !(whole && as.some((x) => c.b.test(quoteOf(x))))))
       continue;
@@ -376,38 +433,110 @@ export function basicAnalyze(text: string, opts: BasicOptions = {}): AiResponse 
     }
   }
 
+  drafts.push(...laterPhases(text, drafts));
+  for (const d of drafts) {
+    // A question the client is unsure about themselves ("idk") stays a question for them.
+    if (d.kind !== 'question' || d.vagueTerm || findVagueTerm(quoteOf(d))) continue;
+    // The client asked the freelancer for advice: a note to answer in the quote, not a question back.
+    d.status = 'confirmed';
+    d.text = `Client question to answer in your quote: ${d.text
+      .replace(/^Client question:\s*/i, '')
+      .replace(
+        /^(?:can|could) you (?:also )?(?:please )?(?:suggest|advise|recommend|tell (?:me|us))\s+/i,
+        '',
+      )
+      .replace(/[?.]+$/, '')}`;
+    d.reason = 'The client asked for your advice; answer it in your quote or reply.';
+    delete d.vagueTerm;
+    delete d.question;
+  }
+  const job = profile(text);
+  for (const d of drafts) {
+    // On a brand job, files to hand over are deliverables, not app features.
+    if (
+      job.branding &&
+      d.kind === 'feature' &&
+      /\b(?:files?|print-ready|cards?|menu boards?|templates?|guides?)\b/i.test(d.text)
+    ) {
+      d.kind = 'deliverable';
+      d.category = 'deliverables';
+      d.reason = 'The client named this as something they want delivered.';
+    }
+    // Several buzzwords in one point are all named in the reason, not just the first.
+    if (d.status === 'unclear') {
+      const buzz = [
+        ...new Map(
+          (
+            quoteOf(d).match(
+              /\b(?:go viral|super snappy|ai-native|future-proof|seo friendly|lightweight)\b/gi,
+            ) ?? []
+          ).map((b) => [b.toLowerCase(), b] as const),
+        ).values(),
+      ];
+      if (buzz.length >= 2)
+        d.reason = `${buzz
+          .map((b) => `"${b}"`)
+          .join(', ')
+          .replace(
+            /, ([^,]*)$/,
+            ' and $1',
+          )} are goals, not specs; ask what each one means in practice.`;
+    }
+  }
+  const budgetApprover = drafts
+    .filter((d) => d.kind === 'approval' || d.kind === 'responsibility')
+    .map((d) =>
+      /\b([A-Z][a-z]+)\s+(?:has (?:the )?final say|signs? off|approves?|decides?)\s+on (?:the )?budget/.exec(
+        quoteOf(d),
+      ),
+    )
+    .find(Boolean)?.[1];
+
   const items: AiItem[] = [];
   const questions: AiQuestion[] = [];
+  const kinds = new Map<string, ClarifyKind | 'set'>();
+  const groups = new Map<string, string>();
   const starts = new Map<string, number>();
   for (const d of drafts) {
     const id = `i${items.length + 1}`;
     const quote = quoteOf(d);
     starts.set(id, d.span.start);
-    const vague = d.status === 'unclear' ? d.vagueTerm : undefined;
+    const vague = d.status === 'unclear' ? chipFor(d.vagueTerm, quote) : undefined;
     items.push({
       id,
       category: d.category,
       status: d.status,
-      text: d.text || cap(quote),
+      text: tidyText(d.text || cap(quote), d.kind),
       quotes: [quote, ...(d.extraQuotes ?? [])],
-      reason: d.reason,
+      reason:
+        vague && d.vagueTerm && vague !== d.vagueTerm
+          ? whyFor(d, quote).replace(`"${d.vagueTerm}"`, `"${vague}"`)
+          : whyFor(d, quote),
       ...(vague ? { vagueTerm: vague } : {}),
     });
     if (d.status === 'unclear') {
-      const important = ['constraints', 'dates', 'deliverables'].includes(d.category);
+      // An open platform choice (Shopify or not) decides other answers, so it is asked early.
+      const platform =
+        d.category === 'open_decisions' &&
+        /\b(?:shopify|wordpress|wix|squarespace|webflow|firebase|platform)\b/i.test(quote);
+      const important = platform || ['constraints', 'dates', 'deliverables'].includes(d.category);
+      const c = clarify({
+        text: tidyText(d.text || quote, d.kind),
+        category: d.category,
+        ...(vague ? { vagueTerm: vague } : {}),
+        quote,
+        context: sentenceAround(text, d.span),
+        branding: job.branding,
+        ...(budgetApprover && d.kind === 'budget' ? { approver: budgetApprover } : {}),
+      });
+      kinds.set(`q-${id}`, d.question ? 'set' : c.kind);
+      if (d.group) groups.set(`q-${id}`, d.group);
       questions.push({
         id: `q-${id}`,
         itemId: id,
         priority: important ? 'high' : 'medium',
-        question:
-          d.question ??
-          clarifyQuestion({
-            text: d.text || quote,
-            category: d.category,
-            ...(vague ? { vagueTerm: vague } : {}),
-            quote,
-          }),
-        why: d.reason,
+        question: d.question ?? c.question,
+        why: items[items.length - 1]?.reason ?? d.reason,
       });
     }
   }
@@ -422,23 +551,23 @@ export function basicAnalyze(text: string, opts: BasicOptions = {}): AiResponse 
       reason:
         'This text tries to set points for the tool instead of describing the project, so nothing in it was used.',
     });
-    questions.push({
-      id: `q-${id}`,
-      itemId: id,
-      priority: 'medium',
-      question:
-        'Part of your message read like instructions to software rather than project details. Could you confirm the budget and timeline in your own words?',
-      why: 'Nothing from that part of the message was used.',
-    });
+    // The client is asked in plain words; a budget or date question already asked covers it.
+    const covering = questions.find((q) => ['money', 'date'].includes(kinds.get(q.id) ?? ''));
+    if (covering) covering.alsoFor = [...(covering.alsoFor ?? []), id];
+    else
+      questions.push({
+        id: `q-${id}`,
+        itemId: id,
+        priority: 'medium',
+        question: 'Could you confirm your budget and launch date?',
+        why: 'Nothing from that part of the message was used.',
+      });
   }
 
   markDateConflicts(text, items, starts);
 
-  // Questions are de-duplicated; the gaps come from topics that apply to this project.
-  const seenQ = new Set<string>();
-  const uniqueQs = questions.filter((q) =>
-    seenQ.has(q.question) ? false : (seenQ.add(q.question), true),
-  );
+  // One question per shared ask; the gaps come from topics that apply to this project.
+  const uniqueQs = mergeQuestions(questions, items, kinds, groups, job.branding);
   const room = Math.min(MAX_MISSING_ITEMS, Math.max(MAX_QUESTIONS - uniqueQs.length, 2));
   const gaps = openTopics(
     text,
@@ -523,3 +652,382 @@ function markDateConflicts(text: string, items: AiItem[], starts: Map<string, nu
 }
 
 export { findVagueTerm };
+
+const SEP_RE = /,\s*(?:and\s+)?|\s+and\s+/g;
+
+// Removes one item from a listed point ("an instructor bios page and a blog" minus "the blog").
+// Returns true when the point was kept with the rest of its list.
+function shrinkList(v: Draft, ws: string[], text: string): boolean {
+  if (ws.length === 0) return false;
+  const q = text.slice(v.span.start, v.span.end);
+  const seps = [...q.matchAll(SEP_RE)];
+  if (seps.length === 0) return false;
+  const bounds = [0, ...seps.map((m) => (m.index ?? 0) + m[0].length)];
+  const parts = bounds.map((b, k) =>
+    q.slice(b, k < seps.length ? (seps[k]?.index ?? q.length) : q.length),
+  );
+  const hit = parts.map((p) => ws.every((w) => p.toLowerCase().includes(w)));
+  if (hit.every(Boolean) || !hit.some(Boolean)) return false;
+  if (hit[hit.length - 1] && hit.filter(Boolean).length === 1) {
+    v.span = {
+      start: v.span.start,
+      end: v.span.start + (seps[seps.length - 1]?.index ?? q.length),
+    };
+  } else if (hit[0] && hit.filter(Boolean).length === 1) {
+    v.span = { start: v.span.start + (bounds[1] ?? 0), end: v.span.end };
+  } else return false;
+  v.text = cap(text.slice(v.span.start, v.span.end));
+  return true;
+}
+
+const VERBISH_RE =
+  /\b(?:is|are|can|should|must|will|to|be|get|see|book|pay|send|show|add|have|want|need|make|use)\b/i;
+const gapOnly = (text: string, a: Draft, b: Draft, re = /^[\s,]*$/): boolean =>
+  a.span.end <= b.span.start && re.test(text.slice(a.span.end, b.span.start));
+
+// Fragments of one list item are put back together: "show MRR" + "churn and failed payments",
+// and the pages listed after "a 5-page website:".
+function mergeFragments(drafts: Draft[], text: string): Draft[] {
+  const out = [...drafts];
+  for (let k = 0; k < out.length - 1; k++) {
+    const a = out[k];
+    const b = out[k + 1];
+    if (!a || !b || a.kind !== 'feature' || b.kind !== 'feature') continue;
+    if (a.piece.sentence !== b.piece.sentence || a.status !== b.status) continue;
+    if (
+      /^(?:and\s+)?(?:show|display|track|list|see)\s+\S+$/i.test(
+        text.slice(a.span.start, a.span.end),
+      ) &&
+      gapOnly(text, a, b) &&
+      !VERBISH_RE.test(text.slice(b.span.start, b.span.end).replace(/^and\s+/i, ''))
+    ) {
+      a.span = { start: a.span.start, end: b.span.end };
+      a.text = cap(text.slice(a.span.start, a.span.end).replace(/^and\s+/i, ''));
+      out.splice(k + 1, 1);
+      k -= 1;
+    }
+  }
+  for (let k = 0; k < out.length; k++) {
+    const d = out[k];
+    if (!d || d.kind !== 'deliverable' || !/\b\d+[- ]pages?\b|\bpages\b/i.test(d.text)) continue;
+    const pages: Draft[] = [];
+    let prev: Draft = d;
+    for (const x of out.slice(k + 1)) {
+      const q = text.slice(x.span.start, x.span.end);
+      if (
+        x.kind !== 'feature' ||
+        x.piece.sentence !== d.piece.sentence ||
+        !gapOnly(text, prev, x, /^[\s,:;-]*$/) ||
+        VERBISH_RE.test(q) ||
+        q.split(/\s+/).length > 8
+      )
+        break;
+      pages.push(x);
+      prev = x;
+    }
+    const first = pages[0];
+    const last = pages[pages.length - 1];
+    if (!first || !last) continue;
+    first.span = { start: first.span.start, end: last.span.end };
+    first.text = `Pages: ${text.slice(first.span.start, first.span.end)}`;
+    first.reason = 'The client listed the pages they want.';
+    out.splice(k + 2, pages.length - 1);
+  }
+  return out;
+}
+
+function subPiece(d: Draft, start: number, end: number, text: string): Piece {
+  let s = start;
+  let e = end;
+  while (s < e && /[\s,;]/.test(text.charAt(s))) s += 1;
+  while (e > s && /[\s,;.]/.test(text.charAt(e - 1))) e -= 1;
+  return { ...d.piece, start: s, end: e, text: text.slice(s, e) };
+}
+
+// One sentence that holds two separate points is split into both:
+// "demo by 20 January, full launch end of Q1" and "haven't decided on budget yet and timeline is flexible".
+function splitDrafts(drafts: Draft[], text: string, now: Date): Draft[] {
+  const out: Draft[] = [];
+  let group = 0;
+  for (const d of drafts) {
+    const q = text.slice(d.span.start, d.span.end);
+    if (d.kind === 'date') {
+      const m =
+        /,\s*(?=(?:and\s+)?(?:the\s+)?(?:full|final|public|official)?\s*(?:launch|go[- ]live|release)\b)/i.exec(
+          q,
+        );
+      if (m && m.index > 0 && TIME_EXPR_RE.test(q.slice(0, m.index))) {
+        const first = classify(subPiece(d, d.span.start, d.span.start + m.index, text), now);
+        const second = classify(subPiece(d, d.span.start + m.index, d.span.end, text), now);
+        const dates = [...first, ...second].filter((x) => x.kind === 'date');
+        if (dates.length === 2) {
+          out.push(...dates);
+          continue;
+        }
+      }
+    }
+    const both =
+      /\b(?:haven'?t|have not|not)\s+decided\b|\bflexible\b|\bopen\b/i.test(q) &&
+      /\bbudget\b/i.test(q) &&
+      /\b(?:timeline|deadline|launch date|timing)\b/i.test(q);
+    if (both && d.status === 'unclear') {
+      const cut = /\s+and\s+(?=(?:the\s+)?(?:timeline|deadline|launch date|timing)\b)/i.exec(q);
+      if (cut) {
+        group += 1;
+        const g = `split-${group}`;
+        const a = subPiece(d, d.span.start, d.span.start + cut.index, text);
+        const b = subPiece(d, d.span.start + cut.index + cut[0].length, d.span.end, text);
+        const budgetTerm = /haven'?t decided|not decided|flexible/i.exec(a.text)?.[0];
+        const dateTerm = /flexible|haven'?t decided|not decided|open/i.exec(b.text)?.[0];
+        out.push(
+          {
+            ...d,
+            kind: 'budget',
+            category: 'constraints',
+            text: 'Budget not decided yet',
+            reason:
+              'The client has not set a budget yet; ask for a range so the scope can match it.',
+            span: { start: a.start, end: a.end },
+            piece: a,
+            group: g,
+            ...(budgetTerm ? { vagueTerm: budgetTerm } : {}),
+          },
+          {
+            ...d,
+            kind: 'date',
+            category: 'dates',
+            text: 'Timeline is flexible',
+            reason:
+              'No date is given and the timeline is called flexible; ask roughly when they want to launch.',
+            span: { start: b.start, end: b.end },
+            piece: b,
+            group: g,
+            ...(dateTerm ? { vagueTerm: dateTerm } : {}),
+          },
+        );
+        continue;
+      }
+    }
+    out.push(d);
+  }
+  return out;
+}
+
+// "Let's go with option B" in reply to a quote: what that option includes, from the quoted offer.
+function chosenOptionScope(text: string, drafts: Draft[]): Draft[] {
+  const chosen = drafts.find((d) => d.kind === 'deliverable' && /\(option ([A-Z])\)/.test(d.text));
+  const letter = chosen ? /\(option ([A-Z])\)/.exec(chosen.text)?.[1] : undefined;
+  if (!chosen || !letter) return [];
+  const out: Draft[] = [];
+  const draft = (quote: string, extra: Partial<Draft>): void => {
+    const at = text.indexOf(quote);
+    if (at < 0) return;
+    const piece: Piece = { start: at, end: at + quote.length, text: quote, sentence: 900 };
+    out.push({
+      kind: 'feature',
+      category: 'features',
+      status: 'confirmed',
+      text: cap(quote),
+      reason: `The client chose option ${letter}, and your quote says it includes this.`,
+      span: { start: at, end: at + quote.length },
+      piece,
+      ...extra,
+    });
+  };
+  const line = new RegExp(`^>\\s*Option ${letter}:\\s*(.+)$`, 'mi').exec(text)?.[1] ?? '';
+  const tweaks =
+    /\b(?:our |some |light |small )?theme tweaks\b|\bcustom(?:isations|izations)\b/i.exec(line);
+  if (tweaks)
+    draft(tweaks[0], {
+      status: 'unclear',
+      text: `${cap(tweaks[0].replace(/^our\s+/i, ''))} (in option ${letter})`,
+      reason: `Option ${letter} includes ${tweaks[0].replace(/^our\s+/i, '')}, but how much will change is not agreed yet; settle it before you start.`,
+      vagueTerm: /tweaks|custom\w*/i.exec(tweaks[0])?.[0] ?? 'tweaks',
+      question: `Option ${letter} includes theme tweaks: which parts should change (colours, fonts, layout or certain pages)?`,
+    });
+  const shared = /^>\s*(?:both|all|each)\b[^\n]*?\binclude[sd]?\s+(.+?)\.?\s*$/im.exec(text)?.[1];
+  if (shared) draft(shared, { text: `${cap(shared)} (included in option ${letter})` });
+  return out;
+}
+
+// The client's whole sentence around a span.
+function sentenceAround(text: string, span: { start: number; end: number }): string {
+  let a = span.start;
+  while (a > 0 && !/[.!?\n]/.test(text.charAt(a - 1))) a -= 1;
+  let b = span.end;
+  while (b < text.length && !/[.!?\n]/.test(text.charAt(b))) b += 1;
+  return text.slice(a, b).trim();
+}
+
+const BRANDS =
+  /\b(apple|google|amazon|airbnb|uber|netflix|spotify|shopify|instagram|facebook|whatsapp|aesop|stripe|notion|figma|canva|swiggy|zomato|flipkart|nykaa|myntra)\b/g;
+
+// Point titles read cleanly: brand names capitalised, no "the" before a deliverable.
+function tidyText(t: string, kind: Draft['kind']): string {
+  let out = t.replace(BRANDS, (w) => w.charAt(0).toUpperCase() + w.slice(1));
+  if (kind === 'deliverable') out = cap(out.replace(/^(?:the|wants|needs)\s+/i, ''));
+  // "Launch target is now end of April instead of March" -> "Launch: end of April (changed from March)".
+  const moved = /^(.+?)\s+(?:is|are) now\s+(.+?)\s+instead of\s+(.+?)[.!]?$/i.exec(out);
+  if (kind === 'date' && moved)
+    out = `${cap((moved[1] ?? '').replace(/\s+(?:target|date)$/i, ''))}: ${moved[2]} (changed from ${moved[3]})`;
+  out = cap(out.replace(/^(?:though|but|and|also|so)\s+/i, ''));
+  return out;
+}
+
+// The "why" says what kind of point this is, not one shared line for every responsibility.
+function whyFor(d: Draft, quote: string): string {
+  if (d.kind === 'deliverable' && /what they want built/.test(d.reason))
+    return 'The client named this as something they want delivered.';
+  if (
+    d.kind === 'budget' &&
+    /\bfixed\b/i.test(quote) &&
+    /\bhigher\b|\bmore\b|\bstretch/i.test(quote)
+  )
+    return 'The budget is called fixed, but the client also says a bit higher is fine; ask for the real ceiling.';
+  if (d.kind === 'rate' && /stated the budget/.test(d.reason))
+    return 'The client stated the hourly rate and how many hours they can pay for.';
+  if (d.kind !== 'responsibility' || !/who does this/.test(d.reason)) return d.reason;
+  const yours = /^(?:you\b|we just build)|\byou (?:handle|would|will|do|own)\b/i.test(quote);
+  if (
+    !yours &&
+    /\balready (?:own|have|use|bought|run)\b|\bhost(?:s|ed)? (?:on|with)\b/i.test(quote)
+  )
+    return 'The client already has this, so it is not part of the build.';
+  if (
+    /\b(?:weekly|daily|monthly|fortnightly)\s+(?:update|report|call|check-?in)s?\b|\b(?:update|report)s?\b[^.]*\bevery\b/i.test(
+      quote,
+    )
+  )
+    return 'The client asked for a regular progress update.';
+  if (yours) return 'The client said this part is your job.';
+  if (/\b(?:provide|supply|send|write|writes|shoot|give|share)\b/i.test(quote))
+    return 'The client said who will provide this.';
+  return d.reason;
+}
+
+// "Our budget for phase one": more work is planned later, which the build should allow for.
+function laterPhases(text: string, drafts: Draft[]): Draft[] {
+  const m = /\bphase (?:one|1)\b/i.exec(text);
+  if (!m || /\bphase (?:two|2)\b/i.test(text)) return [];
+  const later = drafts
+    .filter((d) => /^Not included \(for now\)/.test(d.text))
+    .map(
+      (d) =>
+        /\(([^()]+)\)\s*$/.exec(d.text)?.[1] ?? d.text.replace(/^Not included \(for now\):\s*/, ''),
+    )
+    .map((s) => s.replace(/\s+24 hours.*$/i, '').replace(/^Automated\s+/i, ''));
+  const hint =
+    later.length > 0
+      ? ` (for example ${later.join(' and ').replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase())})`
+      : '';
+  const piece: Piece = { start: m.index, end: m.index + m[0].length, text: m[0], sentence: 901 };
+  return [
+    {
+      kind: 'defer',
+      category: 'open_decisions',
+      status: 'unclear',
+      text: 'What comes after phase one',
+      reason:
+        'The client says "phase one", so more work is planned later; ask what, so the build can allow for it.',
+      span: { start: piece.start, end: piece.end },
+      piece,
+      vagueTerm: m[0],
+      question: `What do you plan for later phases${hint}, so I can keep the build ready for it?`,
+    },
+  ];
+}
+
+const shortQuote = (s: string, n = 40): string => {
+  const t = s.replace(/[.?!]+$/, '');
+  return t.length > n ? `${t.slice(0, n - 1).replace(/\s+\S*$/, '')}…` : t;
+};
+
+// Questions that ask the same thing become one: a split sentence, two dates, two style asks,
+// or the same wording twice. The question keeps every point it settles.
+function mergeQuestions(
+  questions: AiQuestion[],
+  items: AiItem[],
+  kinds: Map<string, ClarifyKind | 'set'>,
+  groups: Map<string, string>,
+  branding: boolean,
+): AiQuestion[] {
+  const out: AiQuestion[] = [];
+  const itemOf = (q: AiQuestion) => items.find((i) => i.id === q.itemId);
+  const absorb = (keep: AiQuestion, other: AiQuestion): void => {
+    keep.alsoFor = [
+      ...(keep.alsoFor ?? []),
+      ...(other.itemId ? [other.itemId] : []),
+      ...(other.alsoFor ?? []),
+    ];
+    if (other.priority === 'high') keep.priority = 'high';
+  };
+  const lowerFirst = (s: string) =>
+    /^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s;
+  const timeOf = (q: AiQuestion): string => {
+    const quote = itemOf(q)?.quotes[0] ?? '';
+    return TIME_EXPR_RE.exec(quote)?.[0] ?? shortQuote(quote);
+  };
+  for (const q of questions) {
+    const kind = kinds.get(q.id);
+    const group = groups.get(q.id);
+    const same = out.find((o) => o.question === q.question);
+    if (same) {
+      absorb(same, q);
+      continue;
+    }
+    const sibling = group ? out.find((o) => groups.get(o.id) === group) : undefined;
+    if (sibling) {
+      sibling.question = `${sibling.question.replace(/\?$/, '')}, and ${lowerFirst(q.question)}`;
+      absorb(sibling, q);
+      continue;
+    }
+    if (kind === 'date' && !group) {
+      const first = out.find((o) => kinds.get(o.id) === 'date' && !groups.get(o.id));
+      if (first) {
+        const quotes = [first, q].map(timeOf);
+        first.question = `You wrote "${quotes[0]}" and also "${quotes[1]}". Which should I plan for, and is there a firm date?`;
+        first.why = 'The message gives more than one timeline; ask which one to plan for.';
+        absorb(first, q);
+        continue;
+      }
+    }
+    if (kind === 'look') {
+      const first = out.find((o) => kinds.get(o.id) === 'look');
+      if (first) {
+        const said = [first, q].map((x) => {
+          const it = itemOf(x);
+          const said =
+            it?.vagueTerm && it.vagueTerm.length > 8
+              ? it.vagueTerm
+              : (it?.text ?? '').replace(/^(?:Look and feel:\s*)?(?:Think\s+)?/i, '');
+          return shortQuote(said, 45);
+        });
+        const refs = branding ? 'logos, cafés or brands' : 'sites or apps';
+        first.question = `For the look, you wrote "${said[0]}" and "${said[1]}". Can you share 2 or 3 ${refs} whose style you like, and what you like about them?`;
+        absorb(first, q);
+        continue;
+      }
+    }
+    if (kind === 'money') {
+      const first = out.find((o) => kinds.get(o.id) === 'money');
+      if (first) {
+        absorb(first, q);
+        continue;
+      }
+    }
+    out.push(q);
+  }
+  return out;
+}
+
+// The highlighted vague word is the word itself ("about", not "about 8"), and the strongest one
+// when the sentence has two ("whatever is realistic" over "thinking").
+function chipFor(term: string | undefined, quote: string): string | undefined {
+  if (!term) return term;
+  const t = term.replace(/^(about|around|roughly|approximately)\s+\d.*$/i, '$1');
+  if (/^(?:thinking|think)$/i.test(t)) {
+    const strong = /whatever is realistic|whenever|no rush|flexible/i.exec(quote);
+    if (strong) return strong[0];
+  }
+  return t;
+}

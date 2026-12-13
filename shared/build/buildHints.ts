@@ -117,22 +117,25 @@ function authHint(s: string): string | null {
 }
 
 function integrationHint(s: string): string | null {
-  const tool = /\bzoho\b/i.test(s)
-    ? 'Zoho CRM'
-    : /\bhubspot\b/i.test(s)
-      ? 'HubSpot'
-      : /\bsalesforce\b/i.test(s)
-        ? 'Salesforce'
-        : /\bgoogle calendar\b/i.test(s)
-          ? 'Google Calendar'
-          : /\bgoogle sheets?\b/i.test(s)
-            ? 'Google Sheets'
-            : /\bcrm\b/i.test(s)
-              ? 'the CRM'
-              : null;
-  if (!tool) return null;
-  if (/\blead|enquir/i.test(s)) return `Form that pushes each lead into ${tool} via its API`;
-  return `API integration with ${tool}`;
+  const named: [RegExp, string][] = [
+    [/\bzoho\b/i, 'Zoho CRM'],
+    [/\bhubspot\b/i, 'HubSpot'],
+    [/\bsalesforce\b/i, 'Salesforce'],
+    [/\bstripe\b/i, 'Stripe'],
+    [/\bgoogle calendar\b/i, 'Google Calendar'],
+    [/\bgoogle sheets?\b/i, 'Google Sheets'],
+  ];
+  const tools = named.filter(([re]) => re.test(s)).map(([, name]) => name);
+  if (tools.length === 0 && /\bcrm\b/i.test(s)) tools.push('the CRM');
+  // Stripe alone is a payment, not a data integration.
+  if (
+    tools.length === 0 ||
+    (tools.length === 1 && tools[0] === 'Stripe' && !/\bpull|\bsync|\bdata\b/i.test(s))
+  )
+    return null;
+  const list = joinList(tools);
+  if (/\blead|enquir/i.test(s)) return `Form that pushes each lead into ${list} via its API`;
+  return `API integration${tools.length > 1 ? 's' : ''} with ${list}`;
 }
 
 function languageHint(s: string): string | null {
@@ -173,7 +176,7 @@ const RULES: Rule[] = [
       : null,
   (s) =>
     /\bmonthly\b.*\bdonat|\brecurring\b|\bsubscriptions?\b/i.test(s)
-      ? 'Recurring payments (subscriptions) via a gateway like Razorpay, plus one-time'
+      ? 'Recurring payments (subscriptions) through the payment provider, plus one-time payments'
       : null,
   (s) =>
     /\bfcra\b/i.test(s)
@@ -275,7 +278,9 @@ const RULES: Rule[] = [
       : null,
   (s) =>
     /\bfloor plans?\b/i.test(s)
-      ? 'Image storage per listing for the photo gallery and floor plan'
+      ? /\b(?:listings?|propert\w*|flats?|apartments?|real estate)\b/i.test(s)
+        ? 'Image storage per listing for the photo gallery and floor plan'
+        : 'Secure file upload with storage per client account'
       : null,
   (s) =>
     /\bvideos?\b|\brecorded lectures?\b/i.test(s)

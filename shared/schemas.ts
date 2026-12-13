@@ -23,6 +23,8 @@ export const AiItemSchema = z.object({
 export const AiQuestionSchema = z.object({
   id: z.string().min(1),
   itemId: z.string().optional(),
+  // Other points this one question also settles (one question for a conflict or a shared style ask).
+  alsoFor: z.array(z.string()).optional(),
   priority: PrioritySchema,
   question: z.string().min(1),
   why: z.string(),

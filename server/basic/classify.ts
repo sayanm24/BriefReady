@@ -37,6 +37,8 @@ export interface Draft {
   target?: string;
   extraQuotes?: string[];
   question?: string;
+  // Points split from one sentence share a group, so they can share one question.
+  group?: string;
 }
 
 const MONTH =
@@ -165,7 +167,7 @@ const lead = (s: string): string =>
       '',
     )
     .replace(
-      /^(?:can (?:u|you) (?:please )?(?:make|build|create|do)(?: me| us)?|(?:we|i)(?:'d| would)?\s+(?:also\s+)?(?:really\s+)?(?:kinda\s+)?(?:need|want|like|wanna|would like)(?:\s+to have)?|we(?:'re| are) looking for|it\s+(?:should|must|needs to)\s+(?:have|include)|please\s+(?:add|include)|need)\s+/i,
+      /^(?:can (?:u|you) (?:please )?(?:make|build|create|do)(?: me| us)?|(?:we|i)(?:'d| would)?\s+(?:also\s+)?(?:really\s+)?(?:kinda\s+)?(?:need|want|like|wanna|would like)(?:\s+to have)?|we(?:'re| are) looking for|it\s+(?:should|must|needs to)\s+(?:have|include)|(?:please\s+)?(?:also\s+)?(?:add|include)|need)\s+/i,
       '',
     );
 export const cap = (s: string): string => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
@@ -173,6 +175,9 @@ const clean = (s: string): string =>
   cap(
     lead(s.trim())
       .replace(/\s*(?:pls|please|fr|tbh|lol)\s*$/i, '')
+      .replace(/\s+instead$/i, '')
+      .replace(/^it to\s+/i, 'goal: ')
+      .replace(/^(.+?)\s+(?:connected|integrated|synced|linked)$/i, 'connect $1')
       .trim(),
   );
 
@@ -408,6 +413,55 @@ export function classify(piece: Piece, now: Date): Draft[] {
     ...extra,
   });
   if (/\byour (?:portfolio|work|site)\b/i.test(t) && !NEED_RE.test(t)) return [];
+  if (/\bfixed[- ]price\b/i.test(t) && /\bquote\b/i.test(t))
+    return [
+      make(
+        'terms',
+        'constraints',
+        'confirmed',
+        'Pricing: the client wants a fixed-price quote',
+        'The client asked for one fixed price rather than hourly billing.',
+      ),
+    ];
+  // "We want to revamp greenleafinteriors.in": the existing site is the job.
+  const revamp =
+    /^(?:(?:but|and|so)\s+)?(?:(?:we|i)\s+(?:also\s+)?(?:want|need|would like|'d like)\s+to\s+)?(revamp|redesign|rebuild|refresh|redo|overhaul)\s+(.+?)[.!]?$/i.exec(
+      t,
+    );
+  if (
+    revamp &&
+    /\.(?:com|in|co\.uk|org|io|net|health)\b|\b(?:site|website|app|store|shop|portal)\b/i.test(
+      revamp[2] ?? '',
+    )
+  )
+    return [
+      make(
+        'deliverable',
+        'deliverables',
+        'confirmed',
+        `${cap((revamp[1] ?? '').toLowerCase())} of ${/\./.test(revamp[2] ?? '') ? 'the existing site ' : ''}${(revamp[2] ?? '').replace(/^(?:the|our|my)\s+/i, 'the existing ')}`,
+        'The client named the site they want reworked.',
+      ),
+    ];
+  // "we might need your help with SEO content too": an extra the client may add to the job.
+  const help =
+    /\b(?:might|may|could|probably)\s+(?:also\s+)?need\s+(?:your|some)\s+help\s+with\s+(.+?)(?:\s+too|\s+as well)?[.!]?$/i.exec(
+      t,
+    );
+  if (help)
+    return [
+      make(
+        'request',
+        'features',
+        'unclear',
+        `${cap(help[1] ?? '')} (the client might need your help)`,
+        'The client might want you to do this too; confirm whether it is part of the job and the price.',
+        {
+          vagueTerm: /\bmight\b/i.exec(t)?.[0] ?? 'might',
+          question: `Do you want me to take on ${help[1] ?? 'this'} too? I can add it to the quote as a separate line.`,
+        },
+      ),
+    ];
   // "I'm opening a coffee cart called ...": who the client is, not what to build.
   if (
     /^(?:hi!?\s+)?(?:i'?m|i am|we'?re|we are)\s+(?:opening|launching|starting|running|a|an|the)\b/i.test(
@@ -596,6 +650,20 @@ export function classify(piece: Piece, now: Date): Draft[] {
   }
   if (isDeliverable(t)) return deliverableDrafts(piece, span, t);
 
+  // "Notion meets Linear": a comparison is a look to agree on, not a feature.
+  const meets = /\b[A-Z][\w.]*\s+(?:meets|x)\s+[A-Z][\w.]*/.exec(t);
+  if (meets && !/\bvibes?\b/i.test(t)) {
+    return [
+      make(
+        'style',
+        'constraints',
+        'unclear',
+        `Look and feel: ${clean(t).replace(/^Think\s+/i, '')}`,
+        'A comparison to other products is a mood, not a spec; ask what they like about each.',
+        { vagueTerm: meets[0] },
+      ),
+    ];
+  }
   if (
     FEATURE_NOUN.test(t) ||
     FEATURE_ACTION_RE.test(t) ||

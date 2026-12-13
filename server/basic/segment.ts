@@ -165,7 +165,7 @@ const CONTINUATION_RE =
   /^(?:(?:and|but|though|so|or|then|because|coz|cos|as|if|unless|which|that|too|including|plus|with|for|to|can|could|will|would|should|might|may|is|are|was|were|depending|depends|ideally|honestly|maybe|max|tops|hard limit|or so|give or take|etc)\b|\d)/i;
 
 export const FEATURE_NOUN =
-  /\b(forms?|log ?in|logins?|sign[- ]?ups?|sign in|pages?|payments?|booking|bookings|calendar|search|cart|checkout|gallery|blog|menu|notifications?|reminders?|dashboard|admin|chat|map|quiz|catalog(?:ue)?|leaderboard|profiles?|schedule|slots?|export|alerts?|player|waitlist|pricing|faq|hero|filters?|portfolio|upload|download|invoices?|receipts?|tracking|streaks?|check-ins?|newsletter|subscriptions?|plans?|sharing|sync|reports?|analytics|reviews?|wishlist|coupons?|otp|sso|auth|api|integration|widget|size guide|bios|signup|recommend\w*|ai coach|chatbot|ai thing|concepts?|revisions?|appointments?|sessions?|check-ups?|services|charts?|messag\w*|commands?)\b/i;
+  /\b(forms?|log ?in|logins?|sign[- ]?ups?|sign in|pages?|payments?|booking|bookings|calendar|search|cart|checkout|gallery|blog|menu|notifications?|reminders?|dashboard|admin|chat|map|quiz|catalog(?:ue)?|leaderboard|profiles?|schedule|slots?|export|alerts?|player|waitlist|pricing|faq|hero|filters?|portfolio|upload|download|invoices?|receipts?|tracking|streaks?|check-ins?|newsletter|subscriptions?|plans?|sharing|sync|reports?|analytics|reviews?|wishlist|coupons?|otp|sso|auth|api|integration|widget|size guide|bios|signup|recommend\w*|ai coach|chatbot|ai thing|concepts?|revisions?|appointments?|sessions?|check-ups?|services|charts?|messag\w*|commands?|mrr|churn|metrics|kpis?|shopping)\b/i;
 
 // Splits one sentence into pieces at commas, semicolons and joining words, then folds back
 // fragments that cannot stand alone ("weekly test scores" after "see their attendance").
@@ -272,7 +272,7 @@ const LIST_LABEL_RE: [RegExp, ListKind][] = [
 ];
 
 const FILLER_RE =
-  /^(?:(?:hi|hey|hello|yo|dear|good (?:morning|afternoon|evening))\b|thanks|thank you|cheers|talk soon|regards|best|lmk|let me know|looking forward|hope (?:you|this|all)|quick one|quick recap|loved your|following (?:up|our)|thanks for|please (?:send|share) (?:a|us|me|your) (?:fixed[- ]price )?quote|please find|update after|bring the|call notes|voice note)/i;
+  /^(?:(?:hi|hey|hello|yo|dear|good (?:morning|afternoon|evening))\b|thanks|thank you|cheers|talk soon|regards|best|lmk|let me know|looking forward|hope (?:you|this|all)|quick one|quick recap|loved your|following (?:up|our)|thanks for|please (?:send|share) (?:a|us|me|your) quote|please find|update after|bring the|call notes|voice note)/i;
 
 export function segment(text: string): Segmented {
   const injected: Span[] = [];

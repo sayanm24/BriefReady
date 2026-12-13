@@ -40,6 +40,7 @@ export interface ChecklistEntry {
 export interface EditableQuestion {
   id: string;
   itemId?: string;
+  alsoFor?: string[];
   priority: Priority;
   question: string;
   why: string;
@@ -55,6 +56,11 @@ export interface WorkspaceState {
   brief: Brief;
   checklist: ChecklistEntry[];
   questions: EditableQuestion[];
+}
+
+/** True when the question settles this point, as its main point or one it also covers. */
+export function asksAbout(q: { itemId?: string; alsoFor?: string[] }, itemId: string): boolean {
+  return q.itemId === itemId || (q.alsoFor ?? []).includes(itemId);
 }
 
 /** True when the entry is still a "To be confirmed" placeholder, with or without a linked question. */

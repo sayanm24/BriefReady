@@ -26,7 +26,11 @@ function tidy(text: string): string {
   const t = neutral(text).replace(/[.;,:]+$/, '');
   // Keep acronyms and proper nouns (a capital after the first letter) as written.
   const first = t.split(/\s/)[0] ?? '';
-  return /^[A-Z][^A-Z]*$/.test(first) ? t.charAt(0).toLowerCase() + t.slice(1) : t;
+  const brand =
+    /^(?:Shopify|Apple|Google|Instagram|Stripe|Notion|Figma|Airtable|HubSpot|Slack|Dentally|Aesop|WordPress|Firebase|Wix|Squarespace)$/;
+  return /^[A-Z][^A-Z]*$/.test(first) && !brand.test(first)
+    ? t.charAt(0).toLowerCase() + t.slice(1)
+    : t;
 }
 
 // "need an MVP web app" -> "an MVP web app"; "subscription website" -> "a subscription website".
@@ -38,7 +42,8 @@ function asThing(text: string): string {
       '',
     )
     .replace(/^(?:basically\s+)?(?:revamp|build|make|create)\s+/i, (m) => m.toLowerCase());
-  if (/^(?:a|an|the|their)\s/i.test(t)) t = t.replace(/^(?:the|their)\s/i, 'a ');
+  if (/^revamp of\b/i.test(t)) t = `a ${t}`;
+  else if (/^(?:a|an|the|their)\s/i.test(t)) t = t.replace(/^(?:the|their)\s/i, 'a ');
   else if (!/^(?:revamp|build|make|create)\b/i.test(t))
     t = `${/^[aeiou]|^(?:mvp|seo|faq)\b/i.test(t) ? 'an' : 'a'} ${t}`;
   return t.replace(/^a ([aeiou])/i, 'an $1');

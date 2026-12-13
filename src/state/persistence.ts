@@ -41,6 +41,7 @@ const WorkspaceStateSchema = z.object({
     z.object({
       id: z.string(),
       itemId: z.string().optional(),
+      alsoFor: z.array(z.string()).optional(),
       priority: PrioritySchema,
       question: z.string(),
       why: z.string(),

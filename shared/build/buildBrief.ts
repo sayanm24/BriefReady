@@ -1,4 +1,10 @@
-import type { Brief, BriefEntry, BriefSection, BriefSectionId } from '../briefModel';
+import {
+  asksAbout,
+  type Brief,
+  type BriefEntry,
+  type BriefSection,
+  type BriefSectionId,
+} from '../briefModel';
 import type { CategoryId } from '../categories';
 import type { AnalyzeResult } from '../types';
 import { buildHint } from './buildHints';
@@ -38,7 +44,7 @@ export function buildBrief(result: AnalyzeResult, original?: string): Brief {
     const section = sections.find((s) => s.id === SECTION_OF[item.category]);
     if (!section) continue;
     const tbcId =
-      item.status === 'confirmed' ? undefined : questions.find((q) => q.itemId === item.id)?.id;
+      item.status === 'confirmed' ? undefined : questions.find((q) => asksAbout(q, item.id))?.id;
     const entry: BriefEntry =
       item.status === 'confirmed'
         ? {

@@ -1,6 +1,6 @@
 import { IMPORTANT_CATEGORIES, MAX_QUESTIONS } from '../categories';
 import type { Priority } from '../categories';
-import type { EditableQuestion } from '../briefModel';
+import { asksAbout, type EditableQuestion } from '../briefModel';
 import type { AnalyzeResult } from '../types';
 import { isCovered, openTopics, topicQuestion, topicsAskedBy } from './topics';
 
@@ -27,7 +27,7 @@ export function buildQuestions(result: AnalyzeResult, original?: string): Editab
   const own: EditableQuestion[] = result.questions.map((q) => ({ ...q, source: 'client' }));
   // Every unclear or missing item shown in the brief needs a question for its "To be confirmed" entry to point at.
   for (const item of result.items) {
-    if (item.status === 'confirmed' || own.some((q) => q.itemId === item.id)) continue;
+    if (item.status === 'confirmed' || own.some((q) => asksAbout(q, item.id))) continue;
     own.push({
       id: `q-${item.id}`,
       itemId: item.id,
@@ -46,7 +46,8 @@ export function buildQuestions(result: AnalyzeResult, original?: string): Editab
   // Questions behind a "To be confirmed" entry are kept first; the rest fill any remaining room.
   const unresolved = new Set(result.items.filter((i) => i.status !== 'confirmed').map((i) => i.id));
   const isLinked = (q: EditableQuestion): boolean =>
-    q.itemId !== undefined && unresolved.has(q.itemId);
+    (q.itemId !== undefined && unresolved.has(q.itemId)) ||
+    (q.alsoFor ?? []).some((id) => unresolved.has(id));
   const ranked = byPriority(relevantOwn);
   const kept = new Set(
     [...ranked.filter(isLinked), ...ranked.filter((q) => !isLinked(q))].slice(0, MAX_QUESTIONS),
@@ -68,7 +69,7 @@ export function buildQuestions(result: AnalyzeResult, original?: string): Editab
   for (const topic of gaps) {
     if (sorted.length >= MAX_QUESTIONS) break;
     const q = topicQuestion(topic);
-    if (!have.has(q.id)) sorted.push(q);
+    if (!have.has(q.id) && !sorted.some((s) => s.question === q.question)) sorted.push(q);
   }
   return byPriority(sorted);
 }

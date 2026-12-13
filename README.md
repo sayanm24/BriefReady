@@ -100,7 +100,7 @@ Agreement counts an expected label as matched when a reviewed point quoting the 
 
 ### Judges' test messages
 
-The 25 messages from the hackathon judges' test report are kept in `tests/judge/` with one check per reported bug (273 checks: no ruled-out item confirmed, no budget split at a comma, the right questions for the job, and so on). They run with `npm test`, and `npm run judge` prints a scoreboard (`npm run judge T12` shows one message's full output). Basic mode rules were tuned against these until all checks passed, and the 10 evaluation cases above were used as a separate check that the changes did not just fit the judges' messages: agreement there rose from 75% to 91%.
+The 25 messages from the hackathon judges' test report are kept in `tests/judge/` with one check per reported bug, plus checks for every problem in the judges' retest (383 checks: no ruled-out item confirmed, no budget split at a comma, the right questions for the job, and so on). They run with `npm test`, and `npm run judge` prints a scoreboard (`npm run judge T12` shows one message's full output). Basic mode rules were tuned against these until all checks passed, and the 10 evaluation cases above were used as a separate check that the changes did not just fit the judges' messages: agreement there rose from 75% to 91%.
 
 ## Known limitations
 

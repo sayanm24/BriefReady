@@ -138,10 +138,12 @@ export function trustCheck(original: string, ai: AiResponse): TrustCheckOutput {
   );
 
   const ids = new Set(items.map((i) => i.id));
-  const questions = ai.questions.filter((q) => !q.itemId || ids.has(q.itemId));
+  const questions = ai.questions
+    .filter((q) => !q.itemId || ids.has(q.itemId))
+    .map((q) => (q.alsoFor ? { ...q, alsoFor: q.alsoFor.filter((id) => ids.has(id)) } : q));
   for (const item of items) {
     const needs = item.status !== 'confirmed' && IMPORTANT_CATEGORIES.includes(item.category);
-    if (needs && !questions.some((q) => q.itemId === item.id))
+    if (needs && !questions.some((q) => q.itemId === item.id || q.alsoFor?.includes(item.id)))
       questions.push(genericQuestion(item));
   }
 

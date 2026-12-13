@@ -559,7 +559,13 @@ export function findVagueTerm(text: string): VagueHit | null {
     let t = text;
     for (const x of m.except) t = t.replace(x, ' ');
     if (m.entry.clearedBy?.some((r) => r.test(text))) continue;
-    if (m.re.test(t)) return { term: m.entry.term, reason: m.entry.reason };
+    const hit = m.re.exec(t);
+    // Slang is shown as the client spelled it ("low-key slaps", not "lowkey slaps").
+    if (hit)
+      return {
+        term: m.entry.term === 'lowkey slaps' ? hit[0].trim() : m.entry.term,
+        reason: m.entry.reason,
+      };
   }
   return null;
 }

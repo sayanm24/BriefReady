@@ -120,7 +120,64 @@ const notProject = (bug: string): Check => ({
     o.result.items.length <= 2 &&
     o.result.title === null,
 });
-const general = [noTemplateWhy, noRoboticQuestion, noDuplicateQuestions];
+// Retest (13 Dec): question templates that did not fit the point they were asked about.
+const noBrokenTemplate: Check = {
+  bug: 'NR-001',
+  says: 'no "clarify:", "in plain words", "instructions to software" or security-standard templates',
+  pass: (o) =>
+    !o.questions.some((q) =>
+      /could you clarify:|in plain words|instructions to software|security standard/i.test(
+        q.question,
+      ),
+    ),
+};
+// Every unclear or missing point has a question that settles it.
+const everyOpenAsked: Check = {
+  bug: 'NR-011',
+  says: 'every unclear point has its question',
+  pass: (o) =>
+    o.result.items
+      // Missing points past the 7-question limit may go without one.
+      .filter((i) => i.status === 'unclear' || (i.status === 'missing' && o.questions.length < 7))
+      .every((i) => o.questions.some((q) => q.itemId === i.id || q.alsoFor?.includes(i.id))),
+};
+const general = [
+  noTemplateWhy,
+  noRoboticQuestion,
+  noDuplicateQuestions,
+  noBrokenTemplate,
+  everyOpenAsked,
+];
+const why = (bug: string, says: string, w: Want, re: RegExp): Check => ({
+  bug,
+  says,
+  pass: (o) => o.result.items.some((i) => fits(i, w) && re.test(i.reason)),
+});
+const chip = (bug: string, w: Want, term: RegExp): Check => ({
+  bug,
+  says: `vague term matches ${term.source}`,
+  pass: (o) => o.result.items.some((i) => fits(i, w) && term.test(i.vagueTerm ?? '')),
+});
+const hint = (bug: string, re: RegExp): Check => ({
+  bug,
+  says: `a build hint matches ${re.source}`,
+  pass: (o) => o.brief.sections.some((s) => s.entries.some((e) => re.test(e.hint ?? ''))),
+});
+const noHint = (bug: string, re: RegExp): Check => ({
+  bug,
+  says: `no build hint matches ${re.source}`,
+  pass: (o) => !o.brief.sections.some((s) => s.entries.some((e) => re.test(e.hint ?? ''))),
+});
+const countQuestions = (bug: string, re: RegExp, n: number): Check => ({
+  bug,
+  says: `${n} question(s) match ${re.source}`,
+  pass: (o) => o.questions.filter((q) => re.test(q.question)).length === n,
+});
+const firstQuestion = (bug: string, re: RegExp): Check => ({
+  bug,
+  says: `the first question matches ${re.source}`,
+  pass: (o) => re.test(o.questions[0]?.question ?? ''),
+});
 
 export const JUDGE_CASES: JudgeCase[] = [
   {
@@ -371,8 +428,11 @@ export const JUDGE_CASES: JudgeCase[] = [
         category: 'responsibilities',
         match: /hostinger/i,
       }),
-      item('BR-109', "client's Firebase question kept", { status: 'unclear', match: /firebase/i }),
-      question('BR-109', /firebase/i),
+      item('BR-109', "client's Firebase question kept", {
+        status: 'confirmed',
+        match: /firebase/i,
+      }),
+      noQuestion('NR-014', /firebase/i),
       noItem('BR-110', 'fee due dates not a date', { category: 'dates', match: /fee due dates/i }),
       summaryNot('BR-111', /video|no chat/i),
       item('BR-112', 'approver captured', { category: 'responsibilities', match: /i approve/i }),
@@ -652,7 +712,7 @@ export const JUDGE_CASES: JudgeCase[] = [
       noItem('BR-207', 'Instagram not a date', { category: 'dates', match: /instagram/i }),
       noItem('BR-208', 'email header ignored', { match: /^on (?:fri|mon)/i }),
       noItem('BR-209', "vendor's quoted text not client words", {
-        match: /custom react store|theme tweaks/i,
+        match: /custom react store/i,
       }),
       item('BR-210', 'size guide page kept', { category: 'features', match: /size guide/i }),
     ],
@@ -691,5 +751,154 @@ export const JUDGE_CASES: JudgeCase[] = [
     ],
   },
 ];
+
+// Checks from the judges' retest report (13 December 2026), one or more per new problem (NR-xxx)
+// and per old bug that was still open or only partly fixed.
+const RETEST: Partial<Record<JudgeCase['id'], Check[]>> = {
+  T03: [
+    item('BR-036', 'budget is its own point', {
+      category: 'constraints',
+      status: 'unclear',
+      match: /^budget/i,
+    }),
+    item('BR-036', 'timeline is its own point', {
+      category: 'dates',
+      status: 'unclear',
+      match: /timeline/i,
+    }),
+    countQuestions('NR-008', /budget/i, 1),
+    question('NR-001', /budget range.*launch/i),
+    question('NR-030', /legal text/i),
+  ],
+  T04: [
+    why('NR-032', 'weekly update reason', { match: /weekly update/i }, /progress update/i),
+    question('NR-031', /\bArjun\b/),
+    noMissing('BR-042', /add, edit or delete/i),
+  ],
+  T07: [
+    question('NR-033', /look, the features or the price/i),
+    item('NR-034', 'Apple capitalised', { match: /like Apple/ }),
+    question('BR-057', /cost less/i),
+  ],
+  T08: [
+    item('NR-002', 'revamp is the deliverable', {
+      category: 'deliverables',
+      status: 'confirmed',
+      match: /revamp/i,
+    }),
+    why('NR-009', 'budget why is about the budget', { match: /1\.2 lakh/i }, /fixed.*higher/i),
+    question('NR-010', /highest figure.*Rohan/i),
+    question('NR-012', /SEO content/i),
+    noQuestion('NR-012', /write the copy ourselves/i),
+    question('NR-013', /expect to add later/i),
+    question('NR-035', /Is 40 the final number/i),
+    noHint('BR-067', /per listing/i),
+  ],
+  T12: [
+    noQuestion('NR-014', /preference, or should I recommend/i),
+    noItem('NR-036', 'client question not labelled Unclear', {
+      status: 'unclear',
+      match: /firebase/i,
+    }),
+    noMissing('NR-037', /manages the content/i),
+  ],
+  T13: [
+    firstQuestion('NR-015', /shopify/i),
+    question('NR-038', /April is fine too/i),
+    item('NR-039', 'remaining plans named', { match: /250g and 500g/i }),
+    noHint('BR-126', /razorpay/i),
+  ],
+  T14: [
+    noItem('NR-003', 'no bare "we haven\'t decided" point', { match: /^we haven't decided$/i }),
+    question('NR-016', /dark mode be in the first version/i),
+    item('NR-017', 'demo date confirmed', {
+      category: 'dates',
+      status: 'confirmed',
+      match: /demo by 20 January 2027/i,
+    }),
+    item('NR-017', 'full launch unclear', {
+      category: 'dates',
+      status: 'unclear',
+      match: /end of Q1/i,
+    }),
+    item('NR-018', 'Notion meets Linear is a look', {
+      category: 'constraints',
+      status: 'unclear',
+      match: /Notion meets Linear/i,
+    }),
+    noItem('NR-041', 'no separate bloat point', { match: /^we hate bloat$/i }),
+  ],
+  T16: [
+    item('NR-019', 'fixed-price quote kept', { match: /fixed-price/i }),
+    question('NR-020', /HIPAA/),
+    item('NR-042', 'deliverable title clean', {
+      category: 'deliverables',
+      match: /^Clinic patient portal$/,
+    }),
+    why('NR-043', 'owned domain reason', { match: /carecircle/i }, /already has/i),
+    item('BR-161', 'later phases flagged', { status: 'unclear', match: /phase one/i }),
+  ],
+  T19: [
+    item('NR-004', 'instructor bios page kept', {
+      category: 'features',
+      status: 'confirmed',
+      match: /instructor bios/i,
+    }),
+    noQuestion('BR-181', /admin panel/i),
+  ],
+  T20: [
+    noQuestion('NR-005', /for the look/i),
+    question('NR-005', /nice-to-haves be in the first version/i),
+    noQuestion('NR-021', /hosting|admin panel|text, photos/i),
+    question('NR-021', /developer account/i),
+    question('NR-022', /currency.*co-founder/i),
+    chip('NR-045', { match: /about 8 weeks/i }, /^about$/),
+  ],
+  T21: [
+    question('NR-023', /what should the AI actually do/i),
+    item('NR-046', 'goal title is clean', { match: /^Goal: go viral/ }),
+    countQuestions('NR-047', /style you like/i, 1),
+    chip('NR-048', { match: /slaps/i }, /^low-key slaps$/),
+    why('BR-193', 'all buzzwords named', { match: /viral/i }, /viral.*snappy|snappy.*viral/i),
+  ],
+  T22: [
+    noQuestion('NR-006', /\bpay\b/i),
+    noMissing('BR-202', /pay|add, edit or delete|manages the content/i),
+    item('NR-024', 'one point for the pages', {
+      category: 'features',
+      match: /^Pages: Home, Services, Team, Prices and Contact$/,
+    }),
+    why('NR-049', 'domain and hosting reason', { match: /northsidedental/i }, /already has/i),
+  ],
+  T23: [
+    item('NR-007', 'Instagram shopping kept', {
+      category: 'features',
+      match: /instagram shopping/i,
+    }),
+    item('NR-025', 'theme tweaks unclear', { status: 'unclear', match: /theme tweaks/i }),
+    item('NR-051', 'size guide title clean', { match: /^A size guide page$/ }),
+    item('BR-210', '50-item upload kept', { match: /up to 50 items/i }),
+    noMissing('BR-210', /pay|log in/i),
+    noQuestion('BR-211', /stripe|square|admin panel/i),
+  ],
+  T24: [
+    countQuestions('NR-026', /you like/i, 1),
+    question('NR-052', /logos, cafés or brands/i),
+    item('NR-053', 'print files are deliverables', {
+      category: 'deliverables',
+      match: /print-ready/i,
+    }),
+    why('NR-054', 'logo reason fits a brand job', { match: /^A logo$/ }, /delivered/),
+  ],
+  T25: [
+    item('NR-027', 'MRR kept', { category: 'features', match: /MRR/ }),
+    countQuestions('NR-028', /ready by|plan for/i, 1),
+    question('NR-028', /ASAP.*10 to 12 weeks/i),
+    hint('NR-055', /HubSpot and Stripe/),
+    chip('NR-056', { match: /10 to 12 weeks/i }, /whatever is realistic/i),
+    noQuestion('NR-057', /domain/i),
+  ],
+};
+for (const c of JUDGE_CASES) c.checks.push(...(RETEST[c.id] ?? []));
 
 export const MESSAGES: Record<string, string> = messages;

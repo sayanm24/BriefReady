@@ -67,11 +67,37 @@ export const TOPICS: readonly Topic[] = [
     why: 'The size of the job sets the price and the timeline.',
   },
   {
+    id: 'hipaa',
+    category: 'constraints',
+    priority: 'medium',
+    relevant: /\bhipaa\b/i,
+    present: /\bBAA\b|business associate/i,
+    asks: /\bBAA\b|patient data is stored/i,
+    missing: 'HIPAA details (BAA, where patient data is stored) not stated',
+    question:
+      'For HIPAA, should hosting be with a provider that signs a BAA, and are there rules on where patient data is stored or how access is logged?',
+    why: 'HIPAA decides the hosting, data storage and audit work.',
+  },
+  {
+    id: 'legal',
+    category: 'constraints',
+    priority: 'medium',
+    relevant:
+      /\bcredit cards?\b|\bloans?\b|\binterest rates?\b|\binsurance\b|\bmutual funds?\b|\binvestments?\b/i,
+    present:
+      /\blegal (?:text|copy|wording)|\bdisclaimers?\b|\bdisclosures?\b|\bterms and conditions\b|\bt&c/i,
+    asks: /legal text|disclaimer|interest rates?/i,
+    missing: 'Required legal text (fees, rates, terms) not stated',
+    question:
+      'Is there legal text that must appear on the page (fees, interest rates, terms), and who will provide it?',
+    why: 'Financial products usually need approved legal wording on the page.',
+  },
+  {
     id: 'payments',
     category: 'features',
     priority: 'high',
     relevant:
-      /\b(sell|selling|buy|buying|orders?|ordering|shop|online store|e-?commerce|checkout|cart|donat\w*|donors?|fees?|subscriptions?|bookings?|tickets?|kirana|products?(?!\s+(?:owner|manager|hunt|team|designer))|delivery|swiggy|zomato|amazon|flipkart)\b/i,
+      /\b(sell|selling|buy|buying|orders?|ordering|shop|online store|e-?commerce|checkout|cart|donat\w*|donors?|fees?|subscriptions?|tickets?|kirana|products?(?!\s+(?:owner|manager|hunt|team|designer))|delivery|swiggy|zomato|amazon|flipkart)\b/i,
     present:
       /\bpay(?:ments?|s)?\b|\bupi\b|razorpay|paytm|phonepe|stripe|paypal|gateway|cash on delivery|\bcod\b|net ?banking|\bcheckout\b/i,
     asks: /\bpay|\bupi\b|gateway|cash on delivery/i,
@@ -124,7 +150,7 @@ export const TOPICS: readonly Topic[] = [
     relevant:
       /\b(portal|platform|system|tool|software|dashboard|lms|crm|erp|marketplace)\b|\b(staff|team|employees?|teachers?|doctors?|agents?|vendors?|sellers?)\b/i,
     present:
-      /\broles?\b|permissions?|access levels?|\bonly (?:the )?(?:\w+ )?(?:admins?|owners?|partners?|managers?|staff|teachers?|doctors?) (?:can|will|may)\b|\b(?:can|cannot|can't) (?:add|edit|delete|see|view|approve)\b/i,
+      /\broles?\b|permissions?|access levels?|\b(?:staff|admins?|teachers?|managers?|doctors?|front-desk staff) can\b|\badmin panel where\b|\bonly (?:the )?(?:\w+ )?(?:admins?|owners?|partners?|managers?|staff|teachers?|doctors?) (?:can|will|may)\b|\b(?:can|cannot|can't) (?:add|edit|delete|see|view|approve)\b/i,
     asks: /who should be able|roles?\b|permission/i,
     missing: 'Who can add, edit or delete records not stated',
     question: 'Who should be able to add, edit or delete records: everyone, or only certain roles?',
@@ -142,7 +168,7 @@ export const TOPICS: readonly Topic[] = [
     missing: 'Who manages the content day to day not stated',
     question:
       'Who will add and update products, prices or other content day to day, and do you need an admin panel for it?',
-    why: 'An admin panel is a feature of its own and is often forgotten.',
+    why: 'Someone has to keep the content up to date after launch; this decides whether an admin panel is needed.',
   },
   {
     id: 'hosting',
@@ -227,10 +253,10 @@ export const TOPICS: readonly Topic[] = [
     category: 'open_decisions',
     priority: 'low',
     relevant:
-      /\b(website|web site|site|apps?|(?:online|kirana|grocery|general|medical|my|our|a|an|e-?commerce) stores?|shop|brand\w*|logo|design|landing page|portfolio|look and feel)\b/i,
+      /\b(website|web site|site|apps?|(?:online|kirana|grocery|general|medical|my|our|a|an|e-?commerce) stores?|shop|brand\w*|logo|landing page|portfolio|look and feel)\b/i,
     present:
       /similar to|reference|inspir\w*|https?:\/\/|www\.|\b\w+\.(?:com|in|org|co)\b|\blike (?:the )?[A-Z][a-z]+|\blike (?:swiggy|zomato|amazon|flipkart|blinkit|zepto|uber|ola|airbnb|instagram|apple|nykaa|myntra)\b|\b[A-Z][a-z]+ (?:meets|x) [A-Z][a-z]+|\bvibes?\b|for example|e\.g\./,
-    asks: /examples?\b|reference|look at/i,
+    asks: /examples?\b|reference|look at|style you like|you like would help/i,
     missing: 'Reference examples not stated',
     question: 'Are there any apps or websites you like that I can look at for reference?',
     why: 'Examples make style preferences concrete.',
@@ -247,10 +273,18 @@ export interface Profile {
   internal: boolean;
   shop: boolean;
   webOnly: boolean;
+  // A site of fixed pages: no accounts, records or admin panel.
+  brochure: boolean;
+  // A phone app with no website.
+  app: boolean;
+  // The client hosts it themselves (their own server, IT team or existing host).
+  selfHosted: boolean;
+  // The client wants it cheaper or low cost but named no figure.
+  cheap: boolean;
 }
 
 const EXCLUDED_PHRASE_RE =
-  /\b(?:no|not|nothing|without)\s+(?:a\s+|an\s+|any\s+)?[\w-]+(?:\s+[\w-]+)?|\b(?:don'?t|do not|doesn'?t)\s+(?:\w+\s+)?(?:need|want)\s+(?:a\s+|an\s+)?[\w-]+(?:\s+[\w-]+)?|\b[\w-]+\s+(?:view|version)\s+is not needed|\bnot doing (?:a\s+)?[\w-]+(?:\s+[\w-]+)?/gi;
+  /\b(?:no|not|nothing|without)\s+(?:a\s+|an\s+|any\s+)?[\w-]+(?:\s+[\w-]+)?|\b(?:don'?t|do not|doesn'?t)\s+(?:\w+\s+)?(?:need|want)\s+(?:a\s+|an\s+)?[\w-]+(?:\s+[\w-]+)?|\b[\w-]+\s+(?:view|version)\s+is not needed|\bnot doing (?:a\s+)?[\w-]+(?:\s+[\w-]+)?|\b(?:android|ios|web)\s+later\b[^.\n]*/gi;
 
 export function profile(text: string): Profile {
   const kept = text.replace(EXCLUDED_PHRASE_RE, ' ');
@@ -275,36 +309,77 @@ export function profile(text: string): Profile {
     /\b(?:no|not|don'?t|do not)\b[^.]{0,30}\b(?:mobile|native|android|ios)\b|\bmobile (?:view|version)\b[^.]{0,15}\bnot\b|\bnot doing a mobile/i.test(
       text,
     );
+  const webWords = /\b(website|site|landing page|dashboard|portal|web app)\b/i;
   const webOnly =
     mobileOut ||
-    (!/\b(?:apps?|android|ios|iphone|mobile app)\b/i.test(kept) &&
-      /\b(website|site|landing page|dashboard|portal|web app)\b/i.test(kept));
-  return { india, branding, landing, internal, shop, webOnly };
+    (!/\b(?:apps?|android|ios|iphone|mobile app)\b/i.test(kept) && webWords.test(kept));
+  const brochure =
+    /\b(website|web site|site|pages?)\b/i.test(kept) &&
+    !/\b(portal|platform|system|web app|apps?|dashboard|store|shop|log ?ins?|(?:user|customer|member|patient|client) accounts?|(?<!newsletter )sign[- ]?ups?|members?|subscriptions?|marketplace|booking system)\b/i.test(
+      kept,
+    ) &&
+    !shop &&
+    !internal;
+  const app =
+    /\b(?:ios|android|iphone|mobile app|apps?)\b/i.test(kept) && !webWords.test(kept) && !branding;
+  const selfHosted =
+    /\b(?:we|our)\b[^.\n]{0,30}\bhost(?:s|ing|ed)?\b|\bhost(?:ed)? (?:on|with) (?!your)|\b(?:our )?it team\b[^.\n]{0,30}\bhosting\b/i.test(
+      text,
+    );
+  const cheap =
+    /\bcheap(?:er)?\b|\baffordable\b|\blow[- ]cost\b|\bbudget[- ]friendly\b/i.test(text) &&
+    !new RegExp(MONEY_RE.source, 'i').test(text);
+  return { india, branding, landing, internal, shop, webOnly, brochure, app, selfHosted, cheap };
 }
 
 // Which standard topics apply to which kind of job.
 const APPLIES: Partial<Record<string, (p: Profile) => boolean>> = {
   scope: (p) => !p.branding,
-  payments: (p) => !p.internal && !p.branding,
-  login: (p) => !p.branding && !p.landing,
+  payments: (p) => !p.internal && !p.branding && !p.brochure,
+  login: (p) => !p.branding && !p.landing && !p.brochure,
   platforms: (p) => !p.branding && !p.webOnly,
-  roles: (p) => !p.branding && !p.landing && !p.internal,
-  admin: (p) => !p.branding && !p.landing && !p.internal,
-  hosting: (p) => !p.branding,
+  roles: (p) => !p.branding && !p.landing && !p.internal && !p.brochure,
+  admin: (p) => !p.branding && !p.landing && !p.internal && !p.brochure && !p.app,
+  content: (p) => !p.app,
+  hosting: (p) => !p.branding && !p.app,
   integrations: (p) => !p.branding && !p.landing,
   languages: (p) => p.india,
   migration: (p) => !p.branding && !p.landing,
-  maintenance: (p) => !p.branding,
+  maintenance: (p) => !p.branding && !p.selfHosted,
 };
 
+// Who signed the message ("Thanks, Arjun (Operations Manager)"), to ask whether they approve.
+export function signer(text: string): { name: string; role?: string } | null {
+  const m =
+    /(?:[Tt]hanks|[Tt]hank you|[Rr]egards|[Bb]est|[Cc]heers|[Ss]incerely)[,!]?\s*\n?\s*(?:Dr\.?\s+)?([A-Z][a-z]+)(?:\s+[A-Z][a-z]+)?\s*(?:\(([^)\n]+)\)|\n\s*([A-Z][\w ]{3,40}?)\s*(?:\n|$)|,\s*([A-Z][\w ]{3,40}?)(?:,|\n|$))?/.exec(
+      text,
+    );
+  if (!m?.[1]) return null;
+  const role = (m[2] ?? m[3] ?? m[4])?.trim();
+  return {
+    name: m[1],
+    ...(role && /manager|director|founder|owner|head|lead|ceo|cto|coo/i.test(role) ? { role } : {}),
+  };
+}
+
+// People the client mentions who might use the system, for the roles question.
+const ACTORS_RE =
+  /\b(parents?|teachers?|students?|patients?|doctors?|staff|customers?|members?|agents?|vendors?|sellers?|admins?|managers?)\b/gi;
+
 // Question wording that depends on the job.
-function fitted(topic: Topic, p: Profile): Topic {
-  if (topic.id === 'payments' && !p.india)
-    return {
-      ...topic,
-      question:
-        'How should customers pay (card, Apple Pay or Google Pay, invoice), and do you already use a payment provider such as Stripe or Square?',
-    };
+function fitted(topic: Topic, p: Profile, text: string): Topic {
+  if (topic.id === 'payments') {
+    const base = p.india
+      ? topic.question
+      : 'How should customers pay (card, Apple Pay or Google Pay, invoice), and do you already use a payment provider such as Stripe or Square?';
+    if (/\bshopify\b/i.test(text))
+      return {
+        ...topic,
+        priority: 'medium',
+        question: `If it is not built on Shopify, how should customers pay, and do you already use a provider such as ${p.india ? 'Razorpay' : 'Stripe or Square'}?`,
+      };
+    return { ...topic, question: base };
+  }
   if (topic.id === 'admin' && !p.shop)
     return {
       ...topic,
@@ -315,6 +390,47 @@ function fitted(topic: Topic, p: Profile): Topic {
       ...topic,
       question: 'Which sections should the page have (for example hero, features, pricing, FAQ)?',
     };
+  if (topic.id === 'hosting' && p.internal)
+    return {
+      ...topic,
+      missing: 'Where it is hosted not stated',
+      question: 'Where should it be hosted: on your own cloud account, or should I set that up?',
+      why: 'Internal tools usually run on the company’s own cloud account.',
+    };
+  if (topic.id === 'budget' && p.cheap)
+    return {
+      ...topic,
+      question: 'You said it should cost less. What budget do you have in mind, as one figure?',
+      why: 'The client wants it cheaper but gave no figure; the budget decides what can be built.',
+    };
+  if (topic.id === 'login' && /\badmin panel\b/i.test(text)) {
+    const who =
+      /\b(patients?|customers?|parents?|students?|members?|users?)\b/i.exec(text)?.[1] ?? 'users';
+    return {
+      ...topic,
+      missing: `Whether ${who.toLowerCase()} need their own accounts not stated`,
+      question: `Apart from staff logging in to the admin panel, do ${who.toLowerCase()} need their own accounts, or can they use it as guests?`,
+    };
+  }
+  if (topic.id === 'roles') {
+    const actors = [
+      ...new Set((text.match(ACTORS_RE) ?? []).map((a) => a.toLowerCase().replace(/s$/, '') + 's')),
+    ];
+    if (actors.length >= 2)
+      return {
+        ...topic,
+        question: `What should each group be able to do (for example ${actors.slice(0, 3).join(', ')}): who can add, edit or delete records?`,
+      };
+  }
+  if (topic.id === 'approval') {
+    const who = signer(text);
+    if (who)
+      return {
+        ...topic,
+        missing: `Whether ${who.name} gives final approval not stated`,
+        question: `Will you (${who.name}${who.role ? `, ${who.role}` : ''}) give the final approval, or someone else?`,
+      };
+  }
   return topic;
 }
 
@@ -324,11 +440,20 @@ export function isRelevant(topic: Topic, text: string): boolean {
   return !topic.relevant || topic.relevant.test(text);
 }
 
+// A store built on a hosted platform the client chose: its checkout, accounts, admin and hosting come with it.
+const PLATFORM_COVERS = new Set(['payments', 'login', 'admin', 'hosting', 'roles']);
+const PLATFORM_RE = /\b(?:shopify|squarespace|wix|bigcommerce)\b/i;
+
 // Covered when the client wrote about it, or enough confirmed points show it is settled.
 export function isCovered(topic: Topic, text: string, items: readonly TopicItem[] = []): boolean {
   if (topic.present.test(text)) return true;
   const confirmed = items.filter((i) => i.status === 'confirmed');
   if (confirmed.some((i) => topic.present.test(i.text))) return true;
+  if (
+    PLATFORM_COVERS.has(topic.id) &&
+    confirmed.some((i) => i.category === 'deliverables' && PLATFORM_RE.test(i.text))
+  )
+    return true;
   const enough = topic.confirmedEnough;
   return (
     enough !== undefined &&
@@ -352,17 +477,44 @@ export function openTopics(
     askedTexts.some((s) => t.asks.test(s)) ||
     items.some((i) => i.status !== 'confirmed' && t.asks.test(i.text));
   const p = profile(text);
-  const extra = p.branding ? BRANDING_TOPICS : [];
-  return [...TOPICS, ...extra]
-    .filter(
-      (t) =>
-        isRelevant(t, relevanceText) &&
-        isRelevant(t, text) &&
-        !isCovered(t, text, items) &&
-        !asked(t),
-    )
-    .map((t) => fitted(t, p));
+  const extra = [...(p.branding ? BRANDING_TOPICS : []), ...(p.app ? APP_TOPICS : [])];
+  const open = [...TOPICS, ...extra].filter(
+    (t) =>
+      isRelevant(t, relevanceText) &&
+      isRelevant(t, text) &&
+      !isCovered(t, text, items) &&
+      !asked(t),
+  );
+  // One roles question covers who edits what; a second "who manages content" would repeat it.
+  const hasRoles = open.some((t) => t.id === 'roles');
+  return open.filter((t) => !(hasRoles && t.id === 'admin')).map((t) => fitted(t, p, text));
 }
+
+// Only for phone apps.
+const APP_TOPICS: readonly Topic[] = [
+  {
+    id: 'appstore',
+    category: 'responsibilities',
+    priority: 'medium',
+    present: /developer account|app store account|play console|testflight|apple developer/i,
+    asks: /developer account/i,
+    missing: 'Whose App Store account the app is published under not stated',
+    question:
+      'Do you already have an Apple developer account to publish the app under, or should I help set one up?',
+    why: 'Publishing needs a developer account in the client’s name, and review takes time.',
+  },
+  {
+    id: 'analytics',
+    category: 'features',
+    priority: 'low',
+    present: /analytics|mixpanel|amplitude|posthog|firebase|track(?:ing)? (?:usage|users)/i,
+    asks: /analytics|which numbers/i,
+    missing: 'Usage tracking not stated',
+    question:
+      'Which numbers do you want to track in the app (for example daily active users or streak length)?',
+    why: 'Analytics needs setup and a privacy note in the app listing.',
+  },
+];
 
 // Only for logo and brand jobs.
 const BRANDING_TOPICS: readonly Topic[] = [
