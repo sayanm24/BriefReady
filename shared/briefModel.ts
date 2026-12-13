@@ -16,7 +16,7 @@ export interface BriefEntry {
 }
 
 export type BriefSectionId =
-  'deliverables' | 'features' | 'constraints' | 'timeline' | 'responsibilities';
+  'deliverables' | 'features' | 'constraints' | 'timeline' | 'responsibilities' | 'decisions';
 
 export interface BriefSection {
   id: BriefSectionId;

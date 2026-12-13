@@ -82,21 +82,25 @@ It uses the AI path if `OPENROUTER_API_KEY` is set. Otherwise it runs in Basic m
 
 The table below is copied from `eval/results.md`. These numbers are from **Basic mode**, because no AI key was available during development.
 
-| Case                                  | Mode  | Quotes checked | Blocked | Confirmed with real quote | Agreement   | Extra points |
-| ------------------------------------- | ----- | -------------- | ------- | ------------------------- | ----------- | ------------ |
-| Vague mithai & bakery website         | basic | 7              | 0       | 100%                      | 57% (4/7)   | 1            |
-| Detailed clinic booking app           | basic | 18             | 0       | 100%                      | 89% (16/18) | 0            |
-| Jaipur diya online store              | basic | 7              | 0       | 100%                      | 100% (6/6)  | 0            |
-| Contradictory sangeet event site      | basic | 13             | 0       | 100%                      | 64% (7/11)  | 2            |
-| Instruction injection                 | basic | 4              | 0       | 100%                      | 67% (2/3)   | 0            |
-| Udaipur wedding photographer          | basic | 5              | 0       | 100%                      | 75% (3/4)   | 1            |
-| Friendly message with no requirements | basic | 3              | 0       | 100%                      | n/a (0/0)   | 3            |
-| Vague chai startup logo               | basic | 2              | 0       | 100%                      | 25% (1/4)   | 0            |
-| Udaipur wedding website               | basic | 6              | 0       | 100%                      | 60% (3/5)   | 1            |
-| Yoga app with conflicting dates       | basic | 7              | 0       | 100%                      | 100% (6/6)  | 0            |
-| **All 10 cases**                      |       | 72             | 0       | 100%                      | 75%         | 8            |
+| Case                                  | Mode  | Quotes checked | Blocked | Confirmed with real quote | Agreement    | Extra points |
+| ------------------------------------- | ----- | -------------- | ------- | ------------------------- | ------------ | ------------ |
+| Vague mithai & bakery website         | basic | 7              | 0       | n/a                       | 71% (5/7)    | 0            |
+| Detailed clinic booking app           | basic | 18             | 0       | 100%                      | 100% (18/18) | 0            |
+| Jaipur diya online store              | basic | 7              | 0       | 100%                      | 100% (6/6)   | 0            |
+| Contradictory sangeet event site      | basic | 11             | 0       | 100%                      | 73% (8/11)   | 1            |
+| Instruction injection                 | basic | 5              | 0       | 100%                      | 67% (2/3)    | 1            |
+| Udaipur wedding photographer          | basic | 6              | 0       | 100%                      | 100% (4/4)   | 1            |
+| Friendly message with no requirements | basic | 0              | 0       | n/a                       | n/a (0/0)    | 0            |
+| Vague chai startup logo               | basic | 5              | 0       | 100%                      | 100% (4/4)   | 0            |
+| Udaipur wedding website               | basic | 7              | 0       | 100%                      | 100% (5/5)   | 1            |
+| Yoga app with conflicting dates       | basic | 7              | 0       | 100%                      | 100% (6/6)   | 0            |
+| **All 10 cases**                      |       | 73             | 0       | 100%                      | 91%          | 4            |
 
 Agreement counts an expected label as matched when a reviewed point quoting the same words has the same status. Extra points are quoted points that match no expected label.
+
+### Judges' test messages
+
+The 25 messages from the hackathon judges' test report are kept in `tests/judge/` with one check per reported bug (273 checks: no ruled-out item confirmed, no budget split at a comma, the right questions for the job, and so on). They run with `npm test`, and `npm run judge` prints a scoreboard (`npm run judge T12` shows one message's full output). Basic mode rules were tuned against these until all checks passed, and the 10 evaluation cases above were used as a separate check that the changes did not just fit the judges' messages: agreement there rose from 75% to 91%.
 
 ## Known limitations
 

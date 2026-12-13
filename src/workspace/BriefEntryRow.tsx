@@ -22,7 +22,9 @@ export function BriefEntryRow({
   onGoToQuestion,
   hasQuestion,
 }: BriefEntryRowProps) {
-  const short = entry.text.length > 40 ? `${entry.text.slice(0, 40)}…` : entry.text;
+  // A "To be confirmed" row is named by its open point, so buttons read "Delete: Budget not stated".
+  const name = isTbcEntry(entry) && entry.topic ? entry.topic : entry.text;
+  const short = name.length > 40 ? `${name.slice(0, 40)}…` : name;
   return (
     <li className="ws-row">
       {isTbcEntry(entry) ? (
@@ -38,11 +40,13 @@ export function BriefEntryRow({
               To be confirmed
             </button>
           ) : (
-            <span className="tag tag-tbc">To be confirmed</span>
+            <span className="tag tag-tbc" title="Its question was deleted; edit this to settle it">
+              To be confirmed (no question)
+            </span>
           )}
           <EditableText
             value={entry.text}
-            label="this to-be-confirmed entry"
+            label={`to-be-confirmed entry: ${short}`}
             onSave={onEdit}
             multiline
             hideText

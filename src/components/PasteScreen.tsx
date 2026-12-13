@@ -427,9 +427,10 @@ export function PasteScreen({ initialText = '', onReady }: PasteScreenProps) {
           ref={textareaRef}
           className={needPaste ? 'textarea client-words is-required' : 'textarea client-words'}
           value={text}
-          maxLength={MAX_INPUT_CHARS}
           onChange={(e) => {
             setText(e.target.value);
+            // Never cut a long paste silently: show the length error straight away instead.
+            if (e.target.value.length > MAX_INPUT_CHARS) setTouched(true);
             if (needPaste && e.target.value.trim() !== '') setNeedPaste(false);
           }}
           onBlur={() => text.length > 0 && setTouched(true)}

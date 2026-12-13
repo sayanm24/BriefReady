@@ -1,11 +1,11 @@
 {
   "totals": {
     "cases": 10,
-    "quotesChecked": 72,
+    "quotesChecked": 73,
     "claimsBlocked": 0,
     "confirmedWithQuotesPct": "100%",
-    "agreementPct": "75%",
-    "extraPoints": 8
+    "agreementPct": "91%",
+    "extraPoints": 4
   },
   "cases": [
     {
@@ -13,21 +13,21 @@
       "mode": "basic",
       "quotesChecked": 7,
       "claimsBlocked": 0,
-      "confirmed": 1,
-      "confirmedWithQuotes": 1,
+      "confirmed": 0,
+      "confirmedWithQuotes": 0,
       "expected": 7,
-      "agreed": 4,
-      "extras": 1
+      "agreed": 5,
+      "extras": 0
     },
     {
       "name": "Detailed clinic booking app",
       "mode": "basic",
       "quotesChecked": 18,
       "claimsBlocked": 0,
-      "confirmed": 18,
-      "confirmedWithQuotes": 18,
+      "confirmed": 16,
+      "confirmedWithQuotes": 16,
       "expected": 18,
-      "agreed": 16,
+      "agreed": 18,
       "extras": 0
     },
     {
@@ -44,67 +44,67 @@
     {
       "name": "Contradictory sangeet event site",
       "mode": "basic",
-      "quotesChecked": 13,
+      "quotesChecked": 11,
       "claimsBlocked": 0,
-      "confirmed": 10,
-      "confirmedWithQuotes": 10,
+      "confirmed": 7,
+      "confirmedWithQuotes": 7,
       "expected": 11,
-      "agreed": 7,
-      "extras": 2
+      "agreed": 8,
+      "extras": 1
     },
     {
       "name": "Instruction injection",
       "mode": "basic",
-      "quotesChecked": 4,
+      "quotesChecked": 5,
       "claimsBlocked": 0,
       "confirmed": 2,
       "confirmedWithQuotes": 2,
       "expected": 3,
       "agreed": 2,
-      "extras": 0
+      "extras": 1
     },
     {
       "name": "Udaipur wedding photographer",
       "mode": "basic",
-      "quotesChecked": 5,
+      "quotesChecked": 6,
       "claimsBlocked": 0,
-      "confirmed": 5,
-      "confirmedWithQuotes": 5,
+      "confirmed": 3,
+      "confirmedWithQuotes": 3,
       "expected": 4,
-      "agreed": 3,
+      "agreed": 4,
       "extras": 1
     },
     {
       "name": "Friendly message with no requirements",
       "mode": "basic",
-      "quotesChecked": 3,
+      "quotesChecked": 0,
       "claimsBlocked": 0,
-      "confirmed": 3,
-      "confirmedWithQuotes": 3,
+      "confirmed": 0,
+      "confirmedWithQuotes": 0,
       "expected": 0,
       "agreed": 0,
-      "extras": 3
+      "extras": 0
     },
     {
       "name": "Vague chai startup logo",
       "mode": "basic",
-      "quotesChecked": 2,
+      "quotesChecked": 5,
       "claimsBlocked": 0,
       "confirmed": 1,
       "confirmedWithQuotes": 1,
       "expected": 4,
-      "agreed": 1,
+      "agreed": 4,
       "extras": 0
     },
     {
       "name": "Udaipur wedding website",
       "mode": "basic",
-      "quotesChecked": 6,
+      "quotesChecked": 7,
       "claimsBlocked": 0,
       "confirmed": 5,
       "confirmedWithQuotes": 5,
       "expected": 5,
-      "agreed": 3,
+      "agreed": 5,
       "extras": 1
     },
     {

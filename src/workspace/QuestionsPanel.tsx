@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { EditableQuestion } from '../../shared/briefModel';
 import type { Priority } from '../../shared/categories';
 import type { WorkspaceAction } from '../state/workspaceReducer';
@@ -21,6 +21,14 @@ interface QuestionsPanelProps {
 
 export function QuestionsPanel({ questions, dispatch, focusId, focusNonce }: QuestionsPanelProps) {
   const refs = useRef(new Map<string, HTMLLIElement>());
+  // The jump highlight fades after a few seconds instead of staying on.
+  const [flash, setFlash] = useState<string | null>(null);
+  useEffect(() => {
+    if (!focusId || focusNonce === 0) return;
+    setFlash(focusId);
+    const t = window.setTimeout(() => setFlash(null), 2500);
+    return () => window.clearTimeout(t);
+  }, [focusId, focusNonce]);
 
   useEffect(() => {
     if (!focusId || focusNonce === 0) return;
@@ -40,7 +48,7 @@ export function QuestionsPanel({ questions, dispatch, focusId, focusNonce }: Que
         <ol className="ws-rows">
           {questions.map((q, i) => {
             const short = q.question.length > 40 ? `${q.question.slice(0, 40)}…` : q.question;
-            const focused = q.id === focusId;
+            const focused = q.id === flash;
             return (
               <li
                 key={q.id}
@@ -55,9 +63,24 @@ export function QuestionsPanel({ questions, dispatch, focusId, focusNonce }: Que
                 <div className="ws-question-body">
                   <div className="ws-question-tags">
                     <span className="ws-question-num">{i + 1}.</span>
-                    <span className={`tag ws-priority ws-priority-${q.priority}`}>
-                      {PRIORITY_WORDS[q.priority]}
-                    </span>
+                    <select
+                      className={`tag ws-priority ws-priority-${q.priority}`}
+                      aria-label={`Priority of question ${i + 1}`}
+                      value={q.priority}
+                      onChange={(e) =>
+                        dispatch({
+                          type: 'setPriority',
+                          id: q.id,
+                          priority: e.target.value as Priority,
+                        })
+                      }
+                    >
+                      {(Object.keys(PRIORITY_WORDS) as Priority[]).map((p) => (
+                        <option key={p} value={p}>
+                          {PRIORITY_WORDS[p]}
+                        </option>
+                      ))}
+                    </select>
                     {q.source === 'edited' && <EditedTag />}
                   </div>
                   <EditableText
@@ -71,7 +94,7 @@ export function QuestionsPanel({ questions, dispatch, focusId, focusNonce }: Que
                   <div className="ws-question-why">
                     <span className="ws-field-label">Why ask</span>
                     <EditableText
-                      value={q.why || 'No reason given.'}
+                      value={q.why || 'Added by you (no reason yet; edit to add one).'}
                       label={`reason for question: ${short}`}
                       multiline
                       onSave={(text) =>
@@ -101,12 +124,14 @@ export function QuestionsPanel({ questions, dispatch, focusId, focusNonce }: Que
         label="Add a question"
         placeholder="Add your own question"
         withPriority
-        onAdd={(text, priority) =>
+        withReason
+        onAdd={(text, priority, reason) =>
           dispatch({
             type: 'addQuestion',
             id: newId(),
             question: text,
             priority: priority ?? 'medium',
+            ...(reason ? { why: reason } : {}),
           })
         }
       />

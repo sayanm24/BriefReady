@@ -47,7 +47,7 @@ export const ReviewItemCard = forwardRef<HTMLLIElement, ReviewItemCardProps>(
               {hint}
             </span>
           )}
-          {item.status !== 'confirmed' && item.reason && (
+          {item.reason && !(item.status === 'confirmed' && item.vagueTerm) && (
             <span className="ws-point-reason">
               <strong>Why: </strong>
               {item.reason}

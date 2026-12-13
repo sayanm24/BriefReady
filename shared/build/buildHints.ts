@@ -107,7 +107,10 @@ function messagingHint(s: string): string | null {
 function authHint(s: string): string | null {
   if (!/\blog\s?-?in\b|\blogs in\b|\bsign\s?-?in\b|\bsign up\b|\botp\b|\bpassword\b/i.test(s))
     return null;
+  if (/\be-?mail\b[^.]{0,15}\botp\b|\botp\b[^.]{0,15}\be-?mail/i.test(s))
+    return 'Login with a one-time code sent by email';
   if (/\botp\b/i.test(s)) return 'Login with mobile number and OTP, using an SMS OTP provider';
+  if (/\bsso\b/i.test(s)) return 'Single sign-on through the named provider, no passwords stored';
   if (/\bgoogle\b/i.test(s)) return 'Google sign-in for user accounts';
   if (/\bpassword\b/i.test(s)) return 'Email and password login with a password reset flow';
   return null;
@@ -211,6 +214,10 @@ const RULES: Rule[] = [
       ? 'Live classes through a streaming tool like Zoom or YouTube Live'
       : null,
   (s) =>
+    /\bexport\w*\b/i.test(s) && /\b(csv|excel|pdf|report)\b/i.test(s)
+      ? 'Export button that downloads the data as a CSV file'
+      : null,
+  (s) =>
     /\bimport(ed|ing)?\b|\bexcel\b|\bcsv\b/i.test(s)
       ? 'Data import tool to load records from an Excel or CSV file'
       : null,
@@ -228,8 +235,10 @@ const RULES: Rule[] = [
   authHint,
   messagingHint,
   (s) =>
-    /\b(upi|checkout|payment gateway|online payment|card payment|pay online)\b/i.test(s)
-      ? 'Payment gateway (e.g. Razorpay) with an order record for each payment'
+    /\b(upi|checkout|payment gateway|online payment|card payment|pay online|by card|deposit)\b/i.test(
+      s,
+    )
+      ? `Payment gateway (e.g. ${/\b(upi|razorpay|rs\.?|inr|₹|lakh)\b/i.test(s) ? 'Razorpay' : /\bsquare\b/i.test(s) ? 'Square' : 'Stripe'}) with an order record for each payment`
       : null,
   (s) =>
     /\border(s|ing)? (online|from)\b/i.test(s)
@@ -246,15 +255,23 @@ const RULES: Rule[] = [
       ? 'Daily availability per person, used to filter who can be booked'
       : null,
   (s) =>
+    /\bwidget\b/i.test(s) && /\b(book\w*|appointments?)\b/i.test(s)
+      ? 'Embed the existing booking widget on the site; no custom booking system'
+      : null,
+  (s) =>
     /\b(book(ing|ings)?|appointments?|slots?|reschedul\w*)\b/i.test(s)
       ? 'Booking calendar with time slots and availability rules'
       : null,
   (s) =>
     /\brsvp\b/i.test(s) ? "RSVP form saving each guest's reply, with a list for the host" : null,
+  (s) =>
+    /\b(live|real[- ]time)\b/i.test(s) && /\bmap\b/i.test(s)
+      ? 'Live map with positions refreshed from the tracking data'
+      : null,
   (s) => (/\bmap\b/i.test(s) ? 'Embedded map (e.g. Google Maps) of the location' : null),
   (s) =>
     /\b(filters?|filtering|search)\b/i.test(s)
-      ? 'Search and filters on the listing data, one field per filter'
+      ? 'Search and filters on the records, one field per filter'
       : null,
   (s) =>
     /\bfloor plans?\b/i.test(s)
@@ -284,7 +301,9 @@ const NOT_BUILDABLE =
 
 export function buildHint(item: HintInput): string | null {
   if (item.status === 'missing') return null;
-  if (item.category === 'dates') return null;
+  if (item.category && item.category !== 'features' && item.category !== 'deliverables')
+    return null;
+  if (/^Not included/i.test(item.text)) return null;
   if (NOT_BUILDABLE.test(item.text)) return null;
   if (/\bbudget\b/i.test(item.text) && !/\bfilters?\b/i.test(item.text)) return null;
   const source = [item.text, ...(item.quotes ?? []).map((q) => q.text)].join(' . ');

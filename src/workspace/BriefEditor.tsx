@@ -20,7 +20,7 @@ export function BriefEditor({ brief, questionIds, dispatch, onGoToQuestion }: Br
         <EditableText
           className="ws-brief-title-text"
           value={brief.title.text}
-          label="title"
+          label="Title"
           onSave={(text) => dispatch({ type: 'editTitle', text })}
         >
           {brief.title.source === 'edited' && <EditedTag />}
@@ -30,7 +30,7 @@ export function BriefEditor({ brief, questionIds, dispatch, onGoToQuestion }: Br
         <span className="ws-field-label">Summary</span>
         <EditableText
           value={brief.summary.text}
-          label="summary"
+          label="Summary"
           multiline
           onSave={(text) => dispatch({ type: 'editSummary', text })}
         >

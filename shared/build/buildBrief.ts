@@ -11,16 +11,17 @@ const SECTIONS: { id: BriefSectionId; label: string }[] = [
   { id: 'constraints', label: 'Constraints' },
   { id: 'timeline', label: 'Timeline' },
   { id: 'responsibilities', label: 'Responsibilities' },
+  { id: 'decisions', label: 'Open decisions' },
 ];
 
-// Open decisions have no section of their own; they sit with constraints.
+// Open decisions get their own section so the Review and Brief tabs file them the same way.
 const SECTION_OF: Record<CategoryId, BriefSectionId> = {
   deliverables: 'deliverables',
   features: 'features',
   constraints: 'constraints',
   dates: 'timeline',
   responsibilities: 'responsibilities',
-  open_decisions: 'constraints',
+  open_decisions: 'decisions',
 };
 
 function withHint(item: AnalyzeResult['items'][number]): { hint?: string } {

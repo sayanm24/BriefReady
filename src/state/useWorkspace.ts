@@ -19,14 +19,14 @@ function initialState(args: { original: string; result: AnalyzeResult }): Reduce
     saved.original === args.original &&
     sameResult(saved.result, args.result)
   ) {
-    return { current: saved.edits, previous: null };
+    return { current: saved.edits, history: [] };
   }
   const fresh: WorkspaceState = {
     brief: buildBrief(args.result, args.original),
     checklist: buildChecklist(args.result),
     questions: buildQuestions(args.result, args.original),
   };
-  return { current: fresh, previous: null };
+  return { current: fresh, history: [] };
 }
 
 export function newId(): string {
@@ -46,7 +46,7 @@ export function useWorkspace(original: string, result: AnalyzeResult) {
   const send = useCallback((action: WorkspaceAction) => dispatch(action), []);
 
   return useMemo(
-    () => ({ state: state.current, canUndo: state.previous !== null, dispatch: send }),
+    () => ({ state: state.current, canUndo: state.history.length > 0, dispatch: send }),
     [state, send],
   );
 }

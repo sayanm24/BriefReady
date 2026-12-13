@@ -50,12 +50,21 @@ export function EditableText({
   const close = () => {
     returnFocus.current = true;
     setEditing(false);
+    setError('');
   };
 
+  const [error, setError] = useState('');
   const save = (e?: FormEvent) => {
     e?.preventDefault();
     const text = draft.trim();
-    if (text && text !== value) onSave(text);
+    if (!text) {
+      // Saving an empty field would silently keep the old text, so say so instead.
+      setError('This can’t be empty. Type something or press Cancel.');
+      fieldRef.current?.focus();
+      return;
+    }
+    setError('');
+    if (text !== value) onSave(text);
     close();
   };
 
@@ -94,6 +103,11 @@ export function EditableText({
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={onKeyDown}
           />
+        )}
+        {error && (
+          <p className="ws-edit-error" role="alert">
+            {error}
+          </p>
         )}
         <div className="ws-edit-actions">
           <button type="submit" className="btn btn-primary">
@@ -138,6 +152,13 @@ interface RowControlsProps {
 
 /** Move up / move down / delete buttons for a list row. */
 export function RowControls({ label, index, count, onMove, onDelete }: RowControlsProps) {
+  // Delete asks once: the first click arms the button, a second click within 4 seconds deletes.
+  const [armed, setArmed] = useState(false);
+  useEffect(() => {
+    if (!armed) return;
+    const t = window.setTimeout(() => setArmed(false), 4000);
+    return () => window.clearTimeout(t);
+  }, [armed]);
   return (
     <div className="ws-row-controls">
       <button
@@ -162,12 +183,19 @@ export function RowControls({ label, index, count, onMove, onDelete }: RowContro
       </button>
       <button
         type="button"
-        className="btn-icon"
-        aria-label={`Delete: ${label}`}
-        title="Delete"
-        onClick={onDelete}
+        className={`btn-icon${armed ? ' is-armed' : ''}`}
+        aria-label={armed ? `Confirm delete: ${label}` : `Delete: ${label}`}
+        title={armed ? 'Click again to delete' : 'Delete'}
+        onClick={() => {
+          if (armed) {
+            setArmed(false);
+            onDelete();
+          } else setArmed(true);
+        }}
+        onBlur={() => setArmed(false)}
       >
         <TrashIcon />
+        {armed && <span className="ws-confirm-delete">Delete?</span>}
       </button>
     </div>
   );
@@ -176,9 +204,11 @@ export function RowControls({ label, index, count, onMove, onDelete }: RowContro
 interface AddFormProps {
   label: string;
   placeholder: string;
-  onAdd: (text: string, priority?: Priority) => void;
+  onAdd: (text: string, priority?: Priority, reason?: string) => void;
   /** Show a High / Medium / Low picker (default Medium). */
   withPriority?: boolean;
+  /** Show an optional "Why ask?" field (questions). */
+  withReason?: boolean;
 }
 
 const PRIORITY_CHOICES: { value: Priority; label: string }[] = [
@@ -188,16 +218,18 @@ const PRIORITY_CHOICES: { value: Priority; label: string }[] = [
 ];
 
 /** Single-line input + Add button for appending a user-written entry. */
-export function AddForm({ label, placeholder, onAdd, withPriority }: AddFormProps) {
+export function AddForm({ label, placeholder, onAdd, withPriority, withReason }: AddFormProps) {
   const [text, setText] = useState('');
+  const [reason, setReason] = useState('');
   const [priority, setPriority] = useState<Priority>('medium');
   const id = useId();
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const value = text.trim();
     if (!value) return;
-    onAdd(value, withPriority ? priority : undefined);
+    onAdd(value, withPriority ? priority : undefined, withReason ? reason.trim() : undefined);
     setText('');
+    setReason('');
     setPriority('medium');
   };
   return (
@@ -212,6 +244,20 @@ export function AddForm({ label, placeholder, onAdd, withPriority }: AddFormProp
         placeholder={placeholder}
         onChange={(e) => setText(e.target.value)}
       />
+      {withReason && (
+        <>
+          <label htmlFor={`${id}-why`} className="visually-hidden">
+            Why ask this question (optional)
+          </label>
+          <input
+            id={`${id}-why`}
+            className="ws-input"
+            value={reason}
+            placeholder="Why ask? (optional)"
+            onChange={(e) => setReason(e.target.value)}
+          />
+        </>
+      )}
       {withPriority && (
         <fieldset className="ws-priority-picker">
           <legend className="ws-field-label">Priority</legend>

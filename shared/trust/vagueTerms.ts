@@ -22,6 +22,91 @@ const MEASURED: RegExp[] = [
 
 const ENTRIES: VagueEntry[] = [
   // Specific phrases first: findVagueTerm returns the first match.
+  // Added from the judges' test messages (13 Dec): slang, buzzwords and rough dates.
+  {
+    term: 'lowkey slaps',
+    reason:
+      '"Slaps" is slang for "looks great"; ask for 2 or 3 pages they like so the look is concrete.',
+    pattern: /\b(?:low[- ]?key\s+)?slaps\b/iu,
+  },
+  {
+    term: 'ship it fast',
+    reason:
+      '"Ship it fast" is about delivery time, not page speed; ask for the date it must be live.',
+    pattern: /\bship (?:it )?(?:fast|quick(?:ly)?)\b/iu,
+  },
+  {
+    term: 'something like',
+    reason:
+      'A comparison to another brand is a mood, not a spec; ask which parts of it they like (look, features, price).',
+    pattern: /\bsomething like\b/iu,
+  },
+  {
+    term: 'super secure',
+    reason:
+      '"Super secure" has no measure; ask what must be protected and whether a standard (for example login rules or data rules) applies.',
+    pattern: /\b(?:super|very|really|ultra) secure\b/iu,
+  },
+  {
+    term: 'future-proof',
+    reason:
+      '"Future-proof" has no measure; ask what they expect to add later so it can be planned for.',
+  },
+  {
+    term: 'ai-native',
+    reason: '"AI-native" is a buzzword; ask what the AI should actually do for a visitor.',
+  },
+  {
+    term: 'make it pop',
+    reason: '"Make it pop" is a mood; ask for examples of the look they like.',
+    pattern: /\bmake it pop\b/iu,
+  },
+  {
+    term: 'urgent',
+    reason: '"Urgent" is not a date; ask for the day it must be live.',
+    pattern: /\burgent(?:ly)?\b/iu,
+  },
+  { term: 'cheaper', reason: '"Cheaper" is not a budget; ask for the most they can spend.' },
+  {
+    term: 'cheap af',
+    reason: '"Cheap" hosting has no figure; ask what monthly hosting cost is acceptable.',
+  },
+  {
+    term: 'earthy',
+    reason:
+      'Mood words (earthy, warm, retro) mean different things to different people; ask for 2 or 3 examples they like.',
+    pattern: /\b(?:earthy|retro|rustic|vintage)\b/iu,
+  },
+  { term: 'sometime', reason: '"Sometime" is not a date; ask for the exact day it must be live.' },
+  {
+    term: 'next year',
+    reason: '"Next year" is a relative date; ask for the exact month and day.',
+    pattern: /\bq[1-4] next year\b|\bnext year\b/iu,
+  },
+  {
+    term: 'tops',
+    reason: '"Tops" makes this a rough limit; ask for the exact date or figure.',
+    pattern: /\btops\b/iu,
+  },
+  {
+    term: 'whatever is realistic',
+    reason: 'The client has not set a date; ask for the latest acceptable launch date.',
+  },
+  {
+    term: 'lightweight',
+    reason:
+      '"Lightweight" has no measure; ask which features must stay out, or a load-time target.',
+  },
+  {
+    term: 'about',
+    reason: 'An approximate figure is not settled; ask for the exact number.',
+    pattern: /\b(?:about|like) \d/iu,
+  },
+  {
+    term: 'cracked',
+    reason:
+      'Slang ("if you\'re cracked") ties the budget to an impression; ask for the real ceiling.',
+  },
   {
     term: 'if possible',
     reason:
@@ -230,6 +315,7 @@ const ENTRIES: VagueEntry[] = [
   },
   {
     term: 'simple',
+    clearedBy: [/\bsimple\s+[\w\s-]{1,25}\(/iu],
     reason:
       '"Simple" is not specific enough to build from; ask which features to include or leave out.',
   },

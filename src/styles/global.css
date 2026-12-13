@@ -203,17 +203,21 @@ svg {
   text-decoration: none;
 }
 
-.btn:hover:not(:disabled):not([aria-disabled='true']),
-.btn-icon:hover:not(:disabled) {
-  background: var(--btn-orange-bg);
-  border-color: rgba(245, 190, 140, 0.95);
-  box-shadow: var(--btn-orange-shadow);
-  color: var(--color-ink);
-  transform: translateY(-2px);
-}
-.btn:hover:not(:disabled):not([aria-disabled='true'])::before,
-.btn-icon:hover:not(:disabled)::before {
-  opacity: 1;
+/* Hover only where a real pointer can hover: on touch screens :hover sticks after a tap,
+   which left clicked buttons looking pressed (orange). */
+@media (hover: hover) {
+  .btn:hover:not(:disabled):not([aria-disabled='true']),
+  .btn-icon:hover:not(:disabled) {
+    background: var(--btn-orange-bg);
+    border-color: rgba(245, 190, 140, 0.95);
+    box-shadow: var(--btn-orange-shadow);
+    color: var(--color-ink);
+    transform: translateY(-2px);
+  }
+  .btn:hover:not(:disabled):not([aria-disabled='true'])::before,
+  .btn-icon:hover:not(:disabled)::before {
+    opacity: 1;
+  }
 }
 .btn:active:not(:disabled):not([aria-disabled='true']),
 .btn-icon:active:not(:disabled),
@@ -659,4 +663,11 @@ mark.quote-highlight.is-active {
 /* Android/Chrome: no blue flash box on tap (keyboard focus rings are unchanged). */
 html {
   -webkit-tap-highlight-color: transparent;
+}
+
+/* The floating step bar sits over the bottom of the page on phones; leave room for it. */
+@media (max-width: 719.98px) {
+  body {
+    padding-bottom: 96px;
+  }
 }

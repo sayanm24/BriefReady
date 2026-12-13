@@ -115,9 +115,9 @@ describe('basicAnalyze deadlines', () => {
 
   it('cuts "in 3 days" out as its own date and keeps the deliverable', () => {
     const { result, missing, dates } = run('I want a website for e commerce in 3 days');
-    expect(dates.map((d) => d.text)).toEqual(['in 3 days']);
+    expect(dates.map((d) => d.text.toLowerCase())).toEqual(['in 3 days']);
     expect(dates[0]?.status).toBe('confirmed');
-    expect(result.items.find((i) => i.category === 'deliverables')?.text).toBe(
+    expect(result.items.find((i) => i.category === 'deliverables')?.text.toLowerCase()).toBe(
       'a website for e commerce',
     );
     expect(missing).not.toContain('Deadline not stated');

@@ -56,14 +56,16 @@ describe('buildBrief', () => {
 
   it('writes a readable summary sentence from confirmed points', () => {
     expect(brief.summary.text).toBe(
-      'The client wants a website for their bakery with an online order form, ready before the spring opening.',
+      'The client wants a website for their bakery. Key features: an online order form. Timing: ready before the spring opening.',
     );
   });
 
   it('uses confirmed items only and marks the rest to be confirmed', () => {
     const constraints = brief.sections.find((s) => s.id === 'constraints');
-    expect(constraints?.entries.map((e) => e.text)).toEqual(['To be confirmed', 'To be confirmed']);
-    expect(constraints?.entries[0]?.tbc).toBe('q2');
+    const decisions = brief.sections.find((s) => s.id === 'decisions');
+    const open = [...(constraints?.entries ?? []), ...(decisions?.entries ?? [])];
+    expect(open.map((e) => e.text)).toEqual(['To be confirmed', 'To be confirmed']);
+    expect(open.some((e) => e.tbc === 'q2')).toBe(true);
     expect(brief.sections.find((s) => s.id === 'features')?.entries[0]?.text).toBe(
       'An online order form',
     );
@@ -77,7 +79,7 @@ describe('buildBrief', () => {
   });
 
   it('builds a checklist and readiness', () => {
-    expect(buildChecklist(RESULT).map((c) => c.text)).toContain('Confirm: Hosting not stated');
+    expect(buildChecklist(RESULT).map((c) => c.text)).toContain('Confirm: hosting');
     expect(computeReadiness(RESULT)).toEqual({ confirmed: 3, total: 5 });
   });
 });

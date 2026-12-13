@@ -23,7 +23,8 @@ export type WorkspaceAction =
   | { type: 'moveCheck'; id: string; dir: MoveDirection }
   | { type: 'toggleCheck'; id: string }
   | { type: 'editQuestion'; id: string; question: string; why: string }
-  | { type: 'addQuestion'; id: string; question: string; priority: Priority }
+  | { type: 'addQuestion'; id: string; question: string; priority: Priority; why?: string }
+  | { type: 'setPriority'; id: string; priority: Priority }
   | { type: 'deleteQuestion'; id: string }
   | { type: 'moveQuestion'; id: string; dir: MoveDirection }
   | { type: 'undo' }
@@ -31,9 +32,12 @@ export type WorkspaceAction =
 
 export interface ReducerState {
   current: WorkspaceState;
-  // Single-step undo: snapshot taken before the last change.
-  previous: WorkspaceState | null;
+  // Undo history: snapshots taken before each change, newest last (capped).
+  history: WorkspaceState[];
 }
+
+const MAX_UNDO = 50;
+const RANK: Record<Priority, number> = { high: 0, medium: 1, low: 2 };
 
 function move<T extends { id: string }>(list: T[], id: string, dir: MoveDirection): T[] {
   const index = list.findIndex((x) => x.id === id);
@@ -90,13 +94,21 @@ function apply(state: WorkspaceState, action: WorkspaceAction): WorkspaceState {
           { id: action.id, text: action.text, source: 'edited' },
         ]),
       };
-    case 'deleteEntry':
+    case 'deleteEntry': {
+      // A deleted brief point also leaves the checklist (they come from the same client point).
+      const gone = brief.sections
+        .find((s) => s.id === action.section)
+        ?.entries.find((e) => e.id === action.id);
       return {
         ...state,
         brief: mapSection(brief, action.section, (entries) =>
           entries.filter((e) => e.id !== action.id),
         ),
+        checklist: gone?.itemId
+          ? checklist.filter((c) => c.id !== `check-${gone.itemId}` || c.source === 'edited')
+          : checklist,
       };
+    }
     case 'moveEntry':
       return {
         ...state,
@@ -143,11 +155,23 @@ function apply(state: WorkspaceState, action: WorkspaceAction): WorkspaceState {
         id: action.id,
         priority: action.priority,
         question: action.question,
-        why: '',
+        why: action.why ?? '',
         source: 'edited',
       };
-      return { ...state, questions: [...questions, q] };
+      // Keep "most important first": insert after the last question of the same or higher priority.
+      let at = questions.length;
+      while (at > 0 && RANK[questions[at - 1]?.priority ?? 'low'] > RANK[q.priority]) at -= 1;
+      return { ...state, questions: [...questions.slice(0, at), q, ...questions.slice(at)] };
     }
+    case 'setPriority':
+      return {
+        ...state,
+        questions: questions.map((q) =>
+          q.id === action.id && q.priority !== action.priority
+            ? { ...q, priority: action.priority, source: 'edited' }
+            : q,
+        ),
+      };
     case 'deleteQuestion':
       return { ...state, questions: questions.filter((q) => q.id !== action.id) };
     case 'moveQuestion':
@@ -160,12 +184,13 @@ function apply(state: WorkspaceState, action: WorkspaceAction): WorkspaceState {
 
 export function workspaceReducer(state: ReducerState, action: WorkspaceAction): ReducerState {
   if (action.type === 'undo') {
-    return state.previous ? { current: state.previous, previous: null } : state;
+    const last = state.history[state.history.length - 1];
+    return last ? { current: last, history: state.history.slice(0, -1) } : state;
   }
   if (action.type === 'reset') {
-    return { current: action.state, previous: null };
+    return { current: action.state, history: [] };
   }
   const next = apply(state.current, action);
   if (next === state.current) return state;
-  return { current: next, previous: state.current };
+  return { current: next, history: [...state.history, state.current].slice(-MAX_UNDO) };
 }

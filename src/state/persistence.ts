@@ -21,7 +21,14 @@ const WorkspaceStateSchema = z.object({
     summary: BriefEntrySchema,
     sections: z.array(
       z.object({
-        id: z.enum(['deliverables', 'features', 'constraints', 'timeline', 'responsibilities']),
+        id: z.enum([
+          'deliverables',
+          'features',
+          'constraints',
+          'timeline',
+          'responsibilities',
+          'decisions',
+        ]),
         label: z.string(),
         entries: z.array(BriefEntrySchema),
       }),

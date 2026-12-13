@@ -38,9 +38,14 @@ export function App() {
         .getElementById('paste-main-heading')
         ?.scrollIntoView({ block: 'start', behavior: 'instant' });
     toMain();
-    // Run again next frame in case the browser restores the old scroll position after Back.
+    // Run again next frame, and once more after popstate settles, in case the browser restores the
+    // old scroll position (which would replay the intro) after Back or Start over.
     const raf = requestAnimationFrame(toMain);
-    return () => cancelAnimationFrame(raf);
+    const late = window.setTimeout(toMain, 150);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(late);
+    };
   }, [state.view]);
 
   const pushed = useRef(false);

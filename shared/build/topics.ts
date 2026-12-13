@@ -37,7 +37,7 @@ export const TOPICS: readonly Topic[] = [
     category: 'open_decisions',
     priority: 'high',
     present: new RegExp(`\\bbudget|${MONEY_RE.source}`, 'i'),
-    asks: /\bbudget\b|how much (?:can|do|would|will) you (?:spend|pay)/i,
+    asks: /\bbudget\b|how much (?:can|do|would|will) you (?:spend|pay)|most you can spend/i,
     missing: 'Budget not stated',
     question: 'What budget do you have in mind for this project?',
     why: 'The budget decides what can be built.',
@@ -47,7 +47,7 @@ export const TOPICS: readonly Topic[] = [
     category: 'dates',
     priority: 'high',
     present: new RegExp(`${DATE_RE.source}|${DEADLINE_RE.source}`, 'i'),
-    asks: /\bdeadline\b|ready by|(?:which|what) date|\blaunch date|go[- ]live|\bwhen\b[^?]*\b(?:live|ready|launch|done|finished)\b/i,
+    asks: /\bdeadline\b|ready by|(?:which|what)(?: exact)? date|\blaunch date|go[- ]live|\bwhen\b[^?]*\b(?:live|ready|launch|done|finished)\b|\burgent|\basap\b/i,
     missing: 'Deadline not stated',
     question: 'Is there a date this needs to be ready by?',
     why: 'A deadline shapes the plan and the price.',
@@ -71,7 +71,7 @@ export const TOPICS: readonly Topic[] = [
     category: 'features',
     priority: 'high',
     relevant:
-      /\b(sell|selling|buy|buying|orders?|ordering|shop|online store|e-?commerce|checkout|cart|donat\w*|donors?|fees?|subscriptions?|bookings?|tickets?|kirana|products?|delivery|swiggy|zomato|amazon|flipkart)\b/i,
+      /\b(sell|selling|buy|buying|orders?|ordering|shop|online store|e-?commerce|checkout|cart|donat\w*|donors?|fees?|subscriptions?|bookings?|tickets?|kirana|products?(?!\s+(?:owner|manager|hunt|team|designer))|delivery|swiggy|zomato|amazon|flipkart)\b/i,
     present:
       /\bpay(?:ments?|s)?\b|\bupi\b|razorpay|paytm|phonepe|stripe|paypal|gateway|cash on delivery|\bcod\b|net ?banking|\bcheckout\b/i,
     asks: /\bpay|\bupi\b|gateway|cash on delivery/i,
@@ -86,7 +86,7 @@ export const TOPICS: readonly Topic[] = [
     priority: 'medium',
     relevant: SOFTWARE,
     present:
-      /\blog ?in|\blogins?\b|sign[- ]?(?:up|in)\b|\bregist(?:er|ration)\b|\baccounts?\b|password|\botp\b|authenticat\w*|\bmembers?\b/i,
+      /\blog ?in|\blogins?\b|sign[- ]?(?:up|in)\b|\bregist(?:er|ration)\b|\baccounts?\b|password|\botp\b|authenticat\w*|\bauth\b|\bsso\b|\bmembers?\b|\bpatient portal\b|\bparent portal\b|\bclient portal\b/i,
     asks: /log ?in|sign[- ]?(?:up|in)|password|\botp\b/i,
     missing: 'Whether users need to log in not stated',
     question: 'Will users need to log in? If yes, with what (email + password, OTP, Google)?',
@@ -98,7 +98,7 @@ export const TOPICS: readonly Topic[] = [
     priority: 'medium',
     relevant: /\b(apps?|application|mobile)\b/i,
     present:
-      /android|\bios\b|iphone|play store|app store|web[- ]based|web app|browser|website|desktop|mobile site|\bpwa\b/i,
+      /android|\bios\b|iphone|play store|app store|web[- ]based|web app|browser|website|\bsite\b|desktop|mobile site|\bpwa\b|landing page|dashboard|portal|mobile (?:view|version)|(?:no|not|don'?t|do not)\b[^.]{0,25}\b(?:mobile|native) app/i,
     asks: /android|iphone|\bios\b|platform/i,
     missing: 'Platforms (web, Android, iOS) not stated',
     question: 'Should this be a website, an Android app, an iPhone app, or a mix of these?',
@@ -108,8 +108,10 @@ export const TOPICS: readonly Topic[] = [
     id: 'content',
     category: 'responsibilities',
     priority: 'medium',
+    relevant:
+      /\b(website|web site|site|apps?|portal|store|shop|landing page|page|brand\w*|logo|catalogue|menu|blog)\b/i,
     present:
-      /content|photos?|\bcopy\b|\btext\b|images?|logo|pictures?|videos?|wording|catalogue|\bdata\b|we(?:'ll| will) (?:send|provide|supply|write)/i,
+      /content|photos?|\bcopy\b|\btext\b|images?|logo|pictures?|videos?|wording|catalogue|\bdata\b|figma|brand kit|we(?:'ll| will) (?:send|provide|supply|write)/i,
     asks: /content|photos|who will (?:write|provide)/i,
     missing: 'Who provides the content is not stated',
     question: 'Who will provide the text, photos and other content?',
@@ -148,7 +150,7 @@ export const TOPICS: readonly Topic[] = [
     priority: 'low',
     relevant: BUILT,
     present:
-      /host(?:ing|ed)?\b|domain|server|\bdeploy|\baws\b|azure|\bgcp\b|cloud|godaddy|hostinger|vercel|netlify/i,
+      /\bhost(?:ing|ed|s)?\b|domain|server|\bdeploy|\baws\b|azure|\bgcp\b|cloud|godaddy|hostinger|vercel|netlify|siteground|shopify|squarespace|wix|firebase|\b[\w-]+\.(?:com|in|co\.uk|health|io|org|net)\b/i,
     asks: /hosting|domain/i,
     missing: 'Hosting not stated',
     question: 'Do you already have hosting and a domain, or should those be set up too?',
@@ -159,7 +161,7 @@ export const TOPICS: readonly Topic[] = [
     category: 'responsibilities',
     priority: 'medium',
     present:
-      /sign[- ]?off|approv\w*|decision|decides?|project owner|final say|point of contact|in charge|(?:i|we)(?:'ll| will) (?:review|test)/i,
+      /signs?[- ]?off|approv\w*|decides?|project owner|product owner|final say|signs the contract|point of contact|in charge|(?:i|we)(?:'ll| will) (?:review|test)/i,
     asks: /approv|sign[- ]?off|final say|decision/i,
     missing: 'Who gives final approval not stated',
     question: 'Who gives the final approval on your side?',
@@ -172,7 +174,7 @@ export const TOPICS: readonly Topic[] = [
     relevant:
       /\b(apps?|portal|platform|system|tool|booking|store|shop|orders?|lms|crm|appointments?|reminders?)\b/i,
     present:
-      /\bsms\b|whatsapp|e-?mails?\b|notif\w*|alerts?|reminders?|\bpush\b|integrat\w*|\bapi\b|google (?:calendar|sheets|maps)|tally|zoho/i,
+      /\bsms\b|whatsapp|e-?mails?\b|notif\w*|alerts?|reminders?|\bpush\b|integrat\w*|\bapi\b|google|tally|zoho|razorpay|stripe|square|shopify|slack|airtable|hubspot|instagram|widget|dentally|calendar/i,
     asks: /notif|\bsms\b|whatsapp|integrat|connect (?:it )?to/i,
     missing: 'Notifications and integrations not stated',
     question:
@@ -198,7 +200,7 @@ export const TOPICS: readonly Topic[] = [
     category: 'open_decisions',
     priority: 'low',
     relevant:
-      /\bexisting\b|already (?:have|use|sell|run)|currently|records?|excel|register|ledger|old (?:site|website|system)/i,
+      /\bexisting (?:data|records?|customers?|database|site|website|system)|\brecords?\b|excel|register|ledger|old (?:site|website|system)|\brevamp|\bredesign/i,
     present:
       /excel|spreadsheet|\bcsv\b|google sheets?|\bimport\w*|migrat\w*|transfer|move (?:over|our)|existing (?:data|records|database)|client data/i,
     asks: /existing data|import|migrat|excel|moved? (?:in|over)/i,
@@ -213,7 +215,7 @@ export const TOPICS: readonly Topic[] = [
     priority: 'low',
     relevant: BUILT,
     present:
-      /mainten\w*|\bsupport\b|after (?:the )?(?:launch|go[- ]live|handover)|look after|\bamc\b|warranty|bug fix\w*|ongoing (?:help|changes)/i,
+      /mainten\w*|\bsupport\b|after (?:the )?(?:launch|go[- ]live|handover)|look after|\bamc\b|warranty|bug fix\w*|ongoing (?:help|changes)|first (?:month|year)/i,
     asks: /look after|mainten|fixes|backups/i,
     missing: 'Who looks after it after launch not stated',
     question:
@@ -227,7 +229,7 @@ export const TOPICS: readonly Topic[] = [
     relevant:
       /\b(website|web site|site|apps?|(?:online|kirana|grocery|general|medical|my|our|a|an|e-?commerce) stores?|shop|brand\w*|logo|design|landing page|portfolio|look and feel)\b/i,
     present:
-      /similar to|reference|inspir\w*|https?:\/\/|www\.|\b\w+\.(?:com|in|org|co)\b|\blike (?:swiggy|zomato|amazon|flipkart|blinkit|zepto|uber|ola|airbnb|instagram|apple|nykaa|myntra)\b|for example|e\.g\./i,
+      /similar to|reference|inspir\w*|https?:\/\/|www\.|\b\w+\.(?:com|in|org|co)\b|\blike (?:the )?[A-Z][a-z]+|\blike (?:swiggy|zomato|amazon|flipkart|blinkit|zepto|uber|ola|airbnb|instagram|apple|nykaa|myntra)\b|\b[A-Z][a-z]+ (?:meets|x) [A-Z][a-z]+|\bvibes?\b|for example|e\.g\./,
     asks: /examples?\b|reference|look at/i,
     missing: 'Reference examples not stated',
     question: 'Are there any apps or websites you like that I can look at for reference?',
@@ -235,7 +237,90 @@ export const TOPICS: readonly Topic[] = [
   },
 ];
 
+// What kind of job this is, read from the message, so the standard questions fit it:
+// no UPI or Hindi for a US clinic, no pages or hosting for a logo job, no app question when the
+// client ruled the app out.
+export interface Profile {
+  india: boolean;
+  branding: boolean;
+  landing: boolean;
+  internal: boolean;
+  shop: boolean;
+  webOnly: boolean;
+}
+
+const EXCLUDED_PHRASE_RE =
+  /\b(?:no|not|nothing|without)\s+(?:a\s+|an\s+|any\s+)?[\w-]+(?:\s+[\w-]+)?|\b(?:don'?t|do not|doesn'?t)\s+(?:\w+\s+)?(?:need|want)\s+(?:a\s+|an\s+)?[\w-]+(?:\s+[\w-]+)?|\b[\w-]+\s+(?:view|version)\s+is not needed|\bnot doing (?:a\s+)?[\w-]+(?:\s+[\w-]+)?/gi;
+
+export function profile(text: string): Profile {
+  const kept = text.replace(EXCLUDED_PHRASE_RE, ' ');
+  const india =
+    /₹|\brs\.?\s?\d|\binr\b|lakhs?|\blacs?\b|crores?|\b\d+(?:\.\d+)?\s?l\b|\bupi\b|razorpay|paytm|\bindia|mumbai|delhi|bangalore|bengaluru|kolkata|chennai|hyderabad|pune|indore|bandra|jaipur|lucknow|ahmedabad|\.in\b|\bbhai\b|\bji\b/i.test(
+      text,
+    );
+  const branding =
+    /\b(logo|brand guide|brand identity|branding|business cards?|loyalty cards?|menu board|print-ready)\b/i.test(
+      kept,
+    ) && !/\b(website|web app|app|portal|store|dashboard|landing page|site)\b/i.test(kept);
+  const landing = /\blanding page|one[- ]pager|\bwaitlist\b/i.test(kept);
+  const internal =
+    /\binternal\b|\bops (?:team|folks)\b|nothing customer-facing|for our (?:team|staff|ops)/i.test(
+      text,
+    );
+  const shop =
+    /\b(sell|selling|online store|e-?commerce|cart|checkout|catalog(?:ue)?|products?(?!\s+(?:owner|manager|hunt|team|designer))|shopify store|merch store)\b/i.test(
+      kept,
+    );
+  const mobileOut =
+    /\b(?:no|not|don'?t|do not)\b[^.]{0,30}\b(?:mobile|native|android|ios)\b|\bmobile (?:view|version)\b[^.]{0,15}\bnot\b|\bnot doing a mobile/i.test(
+      text,
+    );
+  const webOnly =
+    mobileOut ||
+    (!/\b(?:apps?|android|ios|iphone|mobile app)\b/i.test(kept) &&
+      /\b(website|site|landing page|dashboard|portal|web app)\b/i.test(kept));
+  return { india, branding, landing, internal, shop, webOnly };
+}
+
+// Which standard topics apply to which kind of job.
+const APPLIES: Partial<Record<string, (p: Profile) => boolean>> = {
+  scope: (p) => !p.branding,
+  payments: (p) => !p.internal && !p.branding,
+  login: (p) => !p.branding && !p.landing,
+  platforms: (p) => !p.branding && !p.webOnly,
+  roles: (p) => !p.branding && !p.landing && !p.internal,
+  admin: (p) => !p.branding && !p.landing && !p.internal,
+  hosting: (p) => !p.branding,
+  integrations: (p) => !p.branding && !p.landing,
+  languages: (p) => p.india,
+  migration: (p) => !p.branding && !p.landing,
+  maintenance: (p) => !p.branding,
+};
+
+// Question wording that depends on the job.
+function fitted(topic: Topic, p: Profile): Topic {
+  if (topic.id === 'payments' && !p.india)
+    return {
+      ...topic,
+      question:
+        'How should customers pay (card, Apple Pay or Google Pay, invoice), and do you already use a payment provider such as Stripe or Square?',
+    };
+  if (topic.id === 'admin' && !p.shop)
+    return {
+      ...topic,
+      question: 'Who will update the content day to day, and do you need an admin panel for it?',
+    };
+  if (topic.id === 'scope' && p.landing)
+    return {
+      ...topic,
+      question: 'Which sections should the page have (for example hero, features, pricing, FAQ)?',
+    };
+  return topic;
+}
+
 export function isRelevant(topic: Topic, text: string): boolean {
+  const applies = APPLIES[topic.id];
+  if (applies && !applies(profile(text))) return false;
   return !topic.relevant || topic.relevant.test(text);
 }
 
@@ -266,10 +351,42 @@ export function openTopics(
   const asked = (t: Topic) =>
     askedTexts.some((s) => t.asks.test(s)) ||
     items.some((i) => i.status !== 'confirmed' && t.asks.test(i.text));
-  return TOPICS.filter(
-    (t) => isRelevant(t, relevanceText) && !isCovered(t, text, items) && !asked(t),
-  );
+  const p = profile(text);
+  const extra = p.branding ? BRANDING_TOPICS : [];
+  return [...TOPICS, ...extra]
+    .filter(
+      (t) =>
+        isRelevant(t, relevanceText) &&
+        isRelevant(t, text) &&
+        !isCovered(t, text, items) &&
+        !asked(t),
+    )
+    .map((t) => fitted(t, p));
 }
+
+// Only for logo and brand jobs.
+const BRANDING_TOPICS: readonly Topic[] = [
+  {
+    id: 'revisions',
+    category: 'deliverables',
+    priority: 'medium',
+    present: /revision|rounds?\b|concepts?\b/i,
+    asks: /revision|concepts?\b/i,
+    missing: 'Number of concepts and revision rounds not stated',
+    question: 'How many first concepts would you like, and how many rounds of revisions?',
+    why: 'Concepts and revision rounds set most of the time on a brand job.',
+  },
+  {
+    id: 'formats',
+    category: 'deliverables',
+    priority: 'low',
+    present: /\b(?:files?|formats?|svg|png|pdf|ai file|print-ready|vector)\b/i,
+    asks: /files?|formats?/i,
+    missing: 'File formats not stated',
+    question: 'Which files do you need at the end (for example SVG, PNG, print-ready PDF)?',
+    why: 'Printers and websites need different file types.',
+  },
+];
 
 export function topicQuestion(topic: Topic): EditableQuestion {
   return {

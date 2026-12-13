@@ -76,6 +76,10 @@ export function Workspace({
   };
 
   const questionIds = useMemo(() => new Set(state.questions.map((q) => q.id)), [state.questions]);
+  const liveItemIds = useMemo(
+    () => new Set(state.brief.sections.flatMap((sec) => sec.entries.map((e) => e.itemId ?? ''))),
+    [state.brief],
+  );
 
   const goToQuestion = (questionId: string) => {
     setTab('questions');
@@ -96,13 +100,16 @@ export function Workspace({
     tabRefs.current.get(t.id)?.focus();
   };
 
+  // A point deleted from the brief stops being highlighted in the client's message.
+  const highlighted = result.items.filter((i) => liveItemIds.has(i.id));
+
   return (
     <div className="ws">
       <TrustBar trust={result.trust} readiness={readiness} onStartOver={onStartOver} />
       <div className="ws-layout">
         <RequestPanel
           original={original}
-          items={result.items}
+          items={highlighted}
           selectedId={selectedId}
           pulseNonce={markNonce}
           onSelectItem={selectFromMark}
