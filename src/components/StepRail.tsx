@@ -77,14 +77,14 @@ export function StepRail({ current, isEnabled, onSelect, onHome }: StepRailProps
   );
   const navRef = useRef<HTMLElement>(null);
   const [widths, setWidths] = useState<Partial<Record<RailId, number>>>({});
-  // Only the current step shows its label (Expanding Label); the others are icon-only.
+  // The current step. On desktop its label only shows once the rail is opened (see rail.css).
   const shown: RailId = current;
   // Direction of the last move, so the glide pill stretches toward the new step first.
   const [track, setTrack] = useState({ index, dir: 'down' as 'down' | 'up' });
   if (track.index !== index) setTrack({ index, dir: index > track.index ? 'down' : 'up' });
   const hidden = useIntroCovering();
 
-  // Each pill's natural width, so the rail can widen to fit the hovered one.
+  // Measure each pill's full width (icon + label), passed to CSS as --rail-pill-w.
   useLayoutEffect(() => {
     const measure = () => {
       const next: Partial<Record<RailId, number>> = {};
