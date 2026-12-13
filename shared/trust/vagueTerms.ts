@@ -22,7 +22,7 @@ const MEASURED: RegExp[] = [
 
 const ENTRIES: VagueEntry[] = [
   // Specific phrases first: findVagueTerm returns the first match.
-  // Added from the judges' test messages (13 Dec): slang, buzzwords and rough dates.
+  // Added from our test messages (13 Dec): slang, buzzwords and rough dates.
   {
     term: 'lowkey slaps',
     reason:

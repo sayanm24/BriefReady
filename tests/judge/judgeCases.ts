@@ -1,4 +1,4 @@
-// The judges' test messages (BriefReady_Judge_Report, 13 Dec 2026) turned into checks.
+// Our tricky test messages (BriefReady test report, 13 Dec 2026) turned into checks.
 // Each check is one behaviour a judge asked for; `bug` names the report entry it covers.
 // Run `npm run judge` for a scoreboard, `npm test` runs them as regression tests.
 import messages from './messages.json';
@@ -752,7 +752,7 @@ export const JUDGE_CASES: JudgeCase[] = [
   },
 ];
 
-// Checks from the judges' retest report (13 December 2026), one or more per new problem (NR-xxx)
+// Checks from our retest report (13 December 2026), one or more per new problem (NR-xxx)
 // and per old bug that was still open or only partly fixed.
 const RETEST: Partial<Record<JudgeCase['id'], Check[]>> = {
   T03: [

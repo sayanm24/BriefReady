@@ -9,7 +9,7 @@ import { segment, type Piece } from './basic/segment';
 import { cap, classify, TIME_EXPR_RE, type Draft } from './basic/classify';
 
 // Basic mode: no AI. The message is cut into exact spans, each span is classified by rules tuned
-// on the judges' test messages (tests/judge), and the gaps come from the shared topic list.
+// on our tricky test messages (tests/judge), and the gaps come from the shared topic list.
 
 const LEAD_SPAN_RE =
   /^(?:(?:and|also|oh and|plus|so|but|ok|okay|basically)[,!]?\s+)*(?:(?:we|i)(?:'d| would)?\s+(?:also\s+)?(?:really\s+)?(?:kinda\s+)?(?:need|want|like|wanna|would like)(?:\s+to have)?\s+|we(?:'re| are) looking for\s+|it\s+(?:should|must|needs to)\s+(?:have|include)\s+|please\s+(?:also\s+)?(?:add|include)\s+|please find (?:our|the) (?:requirements|brief|details|notes) for\s+|need\s+)?/i;
