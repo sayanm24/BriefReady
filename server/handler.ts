@@ -4,7 +4,7 @@ import { trustCheck } from '../shared/trust/trustCheck';
 import { validateInput } from '../shared/validateInput';
 import { basicAnalyze } from './basicAnalyze';
 import { getCached, hashText, normaliseForCache, setCached } from './cache';
-import { analyzeWithAi, hasApiKey } from './openrouter';
+import { aiCoolingDown, analyzeWithAi, hasApiKey } from './openrouter';
 import { RATE_LIMIT_MESSAGE, allowRequest } from './rateLimit';
 
 export interface HandlerResponse {
@@ -36,16 +36,17 @@ export async function handleAnalyze(body: unknown, ip: string): Promise<HandlerR
   const hit = getCached(key);
   if (hit) return ok(original, hit, 'ai', true);
 
-  if (hasApiKey()) {
+  const draft = basicAnalyze(original);
+  if (hasApiKey() && !aiCoolingDown()) {
     try {
-      const ai = await analyzeWithAi(original);
+      const ai = await analyzeWithAi(original, draft);
       setCached(key, ai);
       return ok(original, ai, 'ai', false);
     } catch {
-      // Any AI failure falls through to the rule-based review so the user still gets a result.
+      // Any AI failure falls through to the rule-based draft so the user still gets a result.
     }
   }
-  return ok(original, basicAnalyze(original), 'basic', false);
+  return ok(original, draft, 'basic', false);
 }
 
 function ok(

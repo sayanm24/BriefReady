@@ -451,18 +451,30 @@
   font-size: var(--text-sm);
   color: var(--color-muted);
 }
-/* Priority tags: high = red, medium = orange, low = blue (all AA on their tint). */
+/* Priority tags: solid dark fills with white text (high = dark red, medium = dark orange,
+   low = dark blue; all well above AA). */
+.tag.ws-priority-high,
+.tag.ws-priority-medium,
+.tag.ws-priority-low {
+  color: #fff;
+  border-color: transparent;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    0 2px 6px rgb(0 0 0 / 0.18);
+}
 .tag.ws-priority-high {
-  background: var(--color-error-light);
-  color: var(--color-error);
+  background: #8f1414;
 }
 .tag.ws-priority-medium {
-  background: var(--color-orange-light);
-  color: var(--color-orange-text);
+  background: #9a4300;
 }
 .tag.ws-priority-low {
-  background: var(--color-blue-light);
-  color: var(--color-blue);
+  background: #1d3a8f;
+}
+/* The open dropdown list keeps normal, readable colours. */
+select.ws-priority option {
+  background: #fff;
+  color: #1a1a1a;
 }
 
 /* Priority picker: three neumorphic segmented pills; the checked one is inset and coloured. */
@@ -698,10 +710,13 @@
   color: #b42318;
   font-size: var(--text-sm);
 }
+/* Fits its own text (not the longest option): field-sizing where supported, even padding both sides. */
 select.ws-priority {
   appearance: none;
   border: none;
   cursor: pointer;
   font: inherit;
-  padding-right: var(--space-3);
+  field-sizing: content;
+  padding: 2px var(--space-2);
+  text-align: center;
 }

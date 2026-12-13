@@ -121,12 +121,64 @@ export function StepRail({ current, isEnabled, onSelect, onHome }: StepRailProps
     else nav.removeAttribute('inert');
   }, [hidden]);
 
+  // Auto-expand (desktop only): hover (mouse) or keyboard focus opens the rail over the page.
+  const [expanded, setExpanded] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  const canExpand = () => window.matchMedia('(min-width: 720px)').matches;
+  const schedule = (open: boolean, delay: number) => {
+    window.clearTimeout(timer.current);
+    if (open && !canExpand()) return;
+    timer.current = window.setTimeout(() => setExpanded(open), delay);
+  };
+  const closeNow = () => {
+    window.clearTimeout(timer.current);
+    setExpanded(false);
+  };
+
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  useEffect(() => {
+    if (!expanded) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeNow();
+    };
+    const onDown = (e: PointerEvent) => {
+      if (!navRef.current?.contains(e.target as Node)) closeNow();
+    };
+    const onResize = () => {
+      if (!canExpand()) closeNow();
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onDown);
+    window.addEventListener('resize', onResize);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [expanded]);
+
+  const open = expanded && !hidden;
+
   return (
     <nav
       ref={navRef}
-      className={`rail${hidden ? ' is-hidden' : ''} is-open glide-${track.dir}`}
+      className={`rail${hidden ? ' is-hidden' : ''} is-open${open ? ' is-expanded' : ''} glide-${track.dir}`}
       aria-label="Steps"
+      aria-expanded={open}
       aria-hidden={hidden ? true : undefined}
+      onPointerEnter={(e) => {
+        if (e.pointerType === 'mouse') schedule(true, 120);
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType === 'mouse') schedule(false, 250);
+      }}
+      onFocus={(e) => {
+        if (e.target.matches(':focus-visible')) schedule(true, 0);
+      }}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) closeNow();
+      }}
       style={
         {
           '--rail-index': index,
@@ -137,13 +189,14 @@ export function StepRail({ current, isEnabled, onSelect, onHome }: StepRailProps
       <span className="rail-ledger" aria-hidden="true" />
       <span className="rail-glide" aria-hidden="true" />
       <ol className="rail-list">
-        {STEPS.map(({ id, label, Icon }) => {
+        {STEPS.map(({ id, label, Icon }, i) => {
           const active = id !== 'home' && id === current;
           const enabled = id === 'home' || isEnabled(id);
           return (
-            <li key={id} className="rail-item">
+            <li key={id} className="rail-item" style={{ '--i': i } as CSSProperties}>
               <button
                 type="button"
+                aria-label={label}
                 className={`rail-btn${active ? ' is-active' : ''}${shown === id ? ' is-open' : ''}`}
                 data-step={id}
                 aria-current={active ? 'step' : undefined}

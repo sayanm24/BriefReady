@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearCache } from '../server/cache';
 import { handleAnalyze } from '../server/handler';
+import { resetAiCooldown } from '../server/openrouter';
 import { resetRateLimit } from '../server/rateLimit';
 import type { AnalyzeResult } from '../shared/types';
 
@@ -35,6 +36,7 @@ describe('handleAnalyze', () => {
   beforeEach(() => {
     resetRateLimit();
     clearCache();
+    resetAiCooldown();
   });
   afterEach(() => {
     vi.unstubAllEnvs();
@@ -84,6 +86,36 @@ describe('handleAnalyze', () => {
     const r = (await handleAnalyze({ text: TEXT }, 'ip')).json as AnalyzeResult;
     expect(r.mode).toBe('basic');
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('sends the rule-based draft to the AI for a recheck', async () => {
+    vi.stubEnv('OPENROUTER_API_KEY', 'test-key');
+    const fetchMock = vi.fn(
+      async (_url: unknown, _init?: RequestInit) =>
+        new Response(JSON.stringify({ choices: [{ message: { content: aiReply() } }] })),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    await handleAnalyze({ text: TEXT }, 'ip');
+    const body = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body));
+    const user = body.messages[1].content as string;
+    expect(user).toContain('RECHECK');
+    expect(user).toContain('<<<DRAFT');
+    expect(user).toContain(TEXT);
+  });
+
+  it('on an API 429 makes one call, falls back, then skips the AI while cooling down', async () => {
+    vi.stubEnv('OPENROUTER_API_KEY', 'test-key');
+    const fetchMock = vi.fn(
+      async () => new Response('slow down', { status: 429, headers: { 'Retry-After': '30' } }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const first = (await handleAnalyze({ text: TEXT }, 'ip')).json as AnalyzeResult;
+    expect(first.mode).toBe('basic');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const second = (await handleAnalyze({ text: TEXT + ' Also a blog.' }, 'ip'))
+      .json as AnalyzeResult;
+    expect(second.mode).toBe('basic');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it('returns 429 after 10 requests a minute', async () => {

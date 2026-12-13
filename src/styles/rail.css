@@ -1,5 +1,9 @@
 /* Floating step rail: icon circles; the active step expands into an orange pill. */
 .rail {
+  /* Nav labels are never selectable: stops the light selection box behind "Home" etc. */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
   --rail-dur: 350ms;
   --rail-spring: cubic-bezier(0.34, 1.3, 0.64, 1);
   --rail-row: 52px;
@@ -11,7 +15,8 @@
   top: 50%;
   transform: translateY(-50%);
   box-sizing: border-box;
-  padding: var(--rail-pad);
+  --rail-pad-y: var(--rail-pad);
+  padding: var(--rail-pad-y) var(--rail-pad);
   border-radius: 999px;
   background: var(--color-blue, #1f4fd8);
   color: #ffffff;
@@ -33,14 +38,13 @@
 }
 @media (min-width: 720px) {
   .rail {
-    width: 56px;
-  }
-  .rail.is-open {
-    /* Larger panel: 14px padding all round and softer corners, so the rounded
-       ends never cut into the first or last pill. */
-    --rail-pad: 14px;
-    border-radius: 28px;
-    width: calc(var(--rail-pill-w, 0px) + 28px);
+    /* Collapsed: icon tiles only. 12 + 40 + 12 = 64px; rows add 6px top/bottom so the gaps match. */
+    --rail-btn: 40px;
+    --rail-pad: 12px;
+    --rail-pad-y: 6px;
+    --tile-radius: 12px;
+    width: 64px;
+    border-radius: 24px;
   }
 }
 
@@ -130,16 +134,78 @@
 .rail-btn:not(.is-active):focus-visible .rail-pill {
   background-color: rgba(255, 255, 255, 0.16);
 }
+/* Desktop tiles: the button is the square tile (border + fill); the pill only clips icon/label. */
 @media (min-width: 720px) {
-  .rail-btn.is-open .rail-pill {
-    clip-path: inset(0 0 0 0 round calc(var(--rail-btn) / 2));
+  .rail-btn {
+    border-radius: var(--tile-radius);
+    background: rgba(255, 255, 255, 0.06);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+    transition:
+      width 500ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color var(--duration-base) var(--ease-standard);
   }
-  .rail-btn.is-open:not(.is-active) .rail-pill {
-    background-color: rgba(255, 255, 255, 0.16);
+  .rail-btn:not(.is-active):hover,
+  .rail-btn:not(.is-active):focus-visible {
+    background: rgba(255, 255, 255, 0.12);
   }
-  .rail-btn.is-open .rail-label {
+  /* Active tile: the orange glide sits behind it, so the button itself is clear. */
+  .rail-btn.is-active {
+    background: transparent;
+    box-shadow: none;
+  }
+  .rail-pill {
+    border-radius: var(--tile-radius);
+    clip-path: inset(0 calc(100% - var(--rail-btn)) 0 0 round var(--tile-radius));
+  }
+  .rail-btn:not(.is-active):hover .rail-pill,
+  .rail-btn:not(.is-active):focus-visible .rail-pill {
+    background-color: transparent;
+  }
+  /* Collapsed: icons only, no label (not even on the active tile). */
+  .rail:not(.is-expanded) .rail-label {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+}
+
+/* Auto-expanded panel (desktop): overlays the page, rail is fixed so layout never moves. */
+@media (min-width: 720px) {
+  .rail.is-expanded {
+    width: 220px;
+    transition:
+      width 500ms cubic-bezier(0.22, 1, 0.36, 1),
+      padding var(--rail-dur) var(--ease-standard),
+      border-radius var(--rail-dur) var(--ease-standard),
+      opacity var(--rail-dur) var(--ease-standard),
+      transform var(--rail-dur) var(--rail-spring);
+  }
+  .rail.is-expanded .rail-btn {
+    width: 100%;
+  }
+  .rail.is-expanded .rail-pill {
+    right: 0;
+    clip-path: inset(0 0 0 0 round var(--tile-radius));
+    transition:
+      clip-path 500ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color var(--duration-base) var(--ease-standard),
+      box-shadow var(--duration-base) var(--ease-standard);
+  }
+  .rail.is-expanded .rail-label {
     opacity: 1;
     transform: none;
+    transition:
+      opacity 300ms var(--ease-standard) calc(80ms + 22ms * var(--i, 0)),
+      transform 300ms var(--ease-standard) calc(80ms + 22ms * var(--i, 0));
+  }
+  /* Close: non-active labels fade with no delay (active one keeps its label). */
+  .rail:not(.is-expanded) .rail-label {
+    transition-delay: 0ms;
+  }
+  .rail-btn.is-active .rail-label {
+    transition-delay: 0ms;
+  }
+  .rail.is-expanded .rail-glide {
+    --glide-lead: 420ms cubic-bezier(0.34, 1.3, 0.64, 1);
   }
 }
 
@@ -160,11 +226,11 @@
   left: var(--rail-pad);
   right: var(--rail-pad);
   --glide-inset: calc((var(--rail-row) - var(--rail-btn)) / 2);
-  top: calc(var(--rail-pad) + var(--rail-index, 0) * var(--rail-row) + var(--glide-inset));
+  top: calc(var(--rail-pad-y) + var(--rail-index, 0) * var(--rail-row) + var(--glide-inset));
   bottom: calc(
-    100% - var(--rail-pad) - (var(--rail-index, 0) + 1) * var(--rail-row) + var(--glide-inset)
+    100% - var(--rail-pad-y) - (var(--rail-index, 0) + 1) * var(--rail-row) + var(--glide-inset)
   );
-  border-radius: calc(var(--rail-btn) / 2);
+  border-radius: var(--tile-radius, calc(var(--rail-btn) / 2));
   background: #b85407;
   box-shadow:
     inset 2px 2px 3px rgba(255, 255, 255, 0.25),
@@ -211,7 +277,7 @@
 /* Ledger: thin orange marker on the rail's edge that slides to the active row. */
 .rail-ledger {
   position: absolute;
-  top: var(--rail-pad);
+  top: var(--rail-pad-y);
   left: 2px;
   width: 4px;
   height: var(--rail-row);
@@ -292,7 +358,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .rail,
+  .rail.is-expanded,
+  .rail.is-expanded .rail-pill,
+  .rail.is-expanded .rail-label,
   .rail-pill,
+  .rail-btn,
   .rail.glide-down .rail-glide,
   .rail.glide-up .rail-glide,
   .rail-label,

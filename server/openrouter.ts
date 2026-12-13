@@ -5,6 +5,30 @@ import { SYSTEM_PROMPT, buildUserMessage } from './prompt';
 const ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
 const DEFAULT_MODEL = 'openai/gpt-4o-mini';
 const TIMEOUT_MS = 25_000;
+const DEFAULT_COOLDOWN_S = 60;
+const MAX_COOLDOWN_S = 600;
+
+let cooldownUntil = 0;
+
+export class RateLimitedError extends Error {
+  constructor() {
+    super('OpenRouter rate limit reached');
+    this.name = 'RateLimitedError';
+  }
+}
+
+export function aiCoolingDown(): boolean {
+  return Date.now() < cooldownUntil;
+}
+
+export function resetAiCooldown(): void {
+  cooldownUntil = 0;
+}
+
+function retryAfterSeconds(header: string | null): number {
+  const n = Number(header);
+  return Number.isFinite(n) && n > 0 ? Math.min(n, MAX_COOLDOWN_S) : DEFAULT_COOLDOWN_S;
+}
 
 export function hasApiKey(): boolean {
   return Boolean(process.env.OPENROUTER_API_KEY);
@@ -15,7 +39,7 @@ function stripFences(raw: string): string {
   return m?.[1] ?? raw.trim();
 }
 
-async function callOnce(text: string): Promise<AiResponse> {
+async function callOnce(text: string, draft?: AiResponse): Promise<AiResponse> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
@@ -32,10 +56,14 @@ async function callOnce(text: string): Promise<AiResponse> {
         response_format: { type: 'json_object' },
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
-          { role: 'user', content: buildUserMessage(text) },
+          { role: 'user', content: buildUserMessage(text, draft) },
         ],
       }),
     });
+    if (res.status === 429) {
+      cooldownUntil = Date.now() + retryAfterSeconds(res.headers.get('Retry-After')) * 1000;
+      throw new RateLimitedError();
+    }
     if (!res.ok) throw new Error(`OpenRouter responded with ${res.status}`);
     const body = (await res.json()) as { choices?: { message?: { content?: string } }[] };
     const content = body.choices?.[0]?.message?.content;
@@ -47,10 +75,11 @@ async function callOnce(text: string): Promise<AiResponse> {
 }
 
 // One retry covers transient failures and the occasional malformed JSON reply.
-export async function analyzeWithAi(text: string): Promise<AiResponse> {
+export async function analyzeWithAi(text: string, draft?: AiResponse): Promise<AiResponse> {
   try {
-    return await callOnce(text);
-  } catch {
-    return callOnce(text);
+    return await callOnce(text, draft);
+  } catch (err) {
+    if (err instanceof RateLimitedError) throw err;
+    return callOnce(text, draft);
   }
 }
