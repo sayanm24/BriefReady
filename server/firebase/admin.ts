@@ -18,7 +18,7 @@ function app(): App {
   const account = serviceAccount();
   if (account) return initializeApp({ credential: cert(account) });
   // No service account: use the local emulators.
-  process.env.FIRESTORE_EMULATOR_HOST ??= '127.0.0.1:8080';
+  process.env.FIRESTORE_EMULATOR_HOST ??= '127.0.0.1:8085';
   process.env.FIREBASE_AUTH_EMULATOR_HOST ??= '127.0.0.1:9099';
   return initializeApp({ projectId: process.env.FIREBASE_PROJECT_ID ?? EMULATOR_PROJECT_ID });
 }

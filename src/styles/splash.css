@@ -1,11 +1,13 @@
+/* Timeline (2.6s): body pops 0–0.5s, page slides up 0.2–0.55s, lines write 0.5–1.4s,
+   tick draws 1.4–2.0s, whole mark bounces 2.0–2.4s, wordmark fades up from 0.6s. */
 .splash {
   position: fixed;
   inset: 0;
   z-index: 9999;
   display: grid;
   place-items: center;
-  /* Same navy as the video's edges, so letterboxing is invisible. */
-  background: #0b1324;
+  /* Same cream as index.html sets on <html> before JS loads. */
+  background: #f7f2e7;
   cursor: pointer;
   opacity: 1;
   transition: opacity 450ms ease;
@@ -16,16 +18,76 @@
   pointer-events: none;
 }
 
-.splash__video {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+.splash__stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
 }
 
-@media (min-aspect-ratio: 16/9) {
-  .splash__video {
-    object-fit: cover;
-  }
+.splash__mark {
+  display: block;
+  overflow: visible;
+  animation: splash-bounce 400ms cubic-bezier(0.34, 1.56, 0.64, 1) 2000ms both;
+}
+
+.splash__body,
+.splash__page {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.splash__body {
+  animation: splash-pop 500ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.splash__page {
+  animation: splash-slide-up 350ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both;
+}
+
+.splash__line,
+.splash__tick {
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+}
+
+.splash__line {
+  animation: splash-draw 300ms cubic-bezier(0.45, 0, 0.55, 1) both;
+}
+
+.splash__line--1 {
+  animation-delay: 500ms;
+}
+
+.splash__line--2 {
+  animation-delay: 800ms;
+}
+
+.splash__line--3 {
+  animation-delay: 1100ms;
+  animation-duration: 250ms;
+}
+
+.splash__tick {
+  animation: splash-draw 600ms cubic-bezier(0.65, 0, 0.35, 1) 1400ms both;
+}
+
+.splash__wordmark {
+  margin: 0;
+  font:
+    700 2rem/1 'Bricolage Grotesque',
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.02em;
+  animation: splash-fade-up 500ms cubic-bezier(0.22, 1, 0.36, 1) 600ms both;
+}
+
+.splash__brief {
+  color: #0f172a;
+}
+
+.splash__ready {
+  color: #2563eb;
 }
 
 .splash__skip {
@@ -37,11 +99,92 @@
     system-ui,
     sans-serif;
   letter-spacing: 0.08em;
-  color: rgba(255, 255, 255, 0.7);
+  color: rgba(15, 23, 42, 0.55);
+}
+
+@keyframes splash-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes splash-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Opacity hides the round cap dot that would otherwise show before drawing starts. */
+@keyframes splash-draw {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+  1% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes splash-bounce {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.08);
+  }
+  75% {
+    transform: scale(0.97);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes splash-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .splash {
     transition: none;
+  }
+
+  .splash__mark,
+  .splash__body,
+  .splash__page,
+  .splash__line,
+  .splash__tick,
+  .splash__wordmark {
+    animation: none;
+  }
+
+  .splash__line,
+  .splash__tick {
+    stroke-dashoffset: 0;
   }
 }

@@ -1,15 +1,28 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useState } from 'react';
 import '../styles/splash.css';
 import { SPLASH_EVENT } from './splashEvents';
 
 const FADE_MS = 450;
+const ANIM_MS = 2600;
+const REDUCED_MS = 600;
 const FAILSAFE_MS = 6000;
 
-/** Intro video shown over the app on every load. Its navy background is baked into the video. */
+function prefersReducedMotion() {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
+
+/** Logo loading animation shown over the app on every load, on a cream background. */
 export function Splash() {
   const [phase, setPhase] = useState<'show' | 'fade' | 'gone'>('show');
   const [runId, setRunId] = useState(0);
-  const videoRef = useRef<HTMLVideoElement>(null);
+  // Gradient ids must be unique per page, or they would clash with the header logo.
+  const id = useId();
+  const body = `${id}-splash-body`;
+  const tick = `${id}-splash-tick`;
 
   const finish = useCallback(() => setPhase((p) => (p === 'show' ? 'fade' : p)), []);
 
@@ -25,21 +38,18 @@ export function Splash() {
   useEffect(() => {
     if (phase === 'gone') return;
     if (phase === 'fade') {
-      const t = window.setTimeout(() => setPhase('gone'), FADE_MS);
+      const t = window.setTimeout(() => setPhase('gone'), prefersReducedMotion() ? 0 : FADE_MS);
       return () => window.clearTimeout(t);
     }
     document.documentElement.style.overflow = 'hidden';
+    const done = window.setTimeout(finish, prefersReducedMotion() ? REDUCED_MS : ANIM_MS);
     const failsafe = window.setTimeout(finish, FAILSAFE_MS);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') finish();
     };
     window.addEventListener('keydown', onKey);
-    const v = videoRef.current;
-    if (v) {
-      v.currentTime = 0;
-      v.play().catch(finish); // autoplay blocked → skip
-    }
     return () => {
+      window.clearTimeout(done);
       window.clearTimeout(failsafe);
       window.removeEventListener('keydown', onKey);
     };
@@ -60,19 +70,60 @@ export function Splash() {
       role="presentation"
       onClick={finish}
     >
-      <video
-        key={runId}
-        ref={videoRef}
-        className="splash__video"
-        src="/splash.webm"
-        muted
-        playsInline
-        autoPlay
-        preload="auto"
-        onEnded={finish}
-        onError={finish}
-        aria-hidden="true"
-      />
+      {/* key restarts the CSS animations when the splash is replayed mid-run */}
+      <div key={runId} className="splash__stage" aria-hidden="true">
+        <svg
+          className="splash__mark"
+          width="160"
+          height="160"
+          viewBox="0 0 48 48"
+          focusable="false"
+        >
+          <defs>
+            <linearGradient id={body} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="#3b7bf6" />
+              <stop offset="1" stopColor="#1f4fd8" />
+            </linearGradient>
+            <linearGradient id={tick} x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0" stopColor="#1f4fd8" />
+              <stop offset="1" stopColor="#22c3e6" />
+            </linearGradient>
+          </defs>
+          <path
+            className="splash__body"
+            d="M9 6h17a9.5 9.5 0 0 1 6 16.8A10.5 10.5 0 0 1 27.5 42H9z"
+            fill={`url(#${body})`}
+          />
+          <rect
+            className="splash__page"
+            x="14"
+            y="10"
+            width="17"
+            height="21"
+            rx="2.5"
+            fill="#ffffff"
+          />
+          <g stroke="#9db6f6" strokeWidth="2" strokeLinecap="round" fill="none">
+            <path className="splash__line splash__line--1" d="M18 15h9" pathLength={1} />
+            <path className="splash__line splash__line--2" d="M18 19h9" pathLength={1} />
+            <path className="splash__line splash__line--3" d="M18 23h5" pathLength={1} />
+          </g>
+          <path
+            className="splash__tick"
+            d="M17 29.5l6 6 15-17"
+            pathLength={1}
+            fill="none"
+            stroke={`url(#${tick})`}
+            strokeWidth="5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+        <p className="splash__wordmark">
+          <span className="splash__brief">Brief</span>
+          <span className="splash__ready">Ready</span>
+        </p>
+      </div>
       <span className="splash__skip">Click to skip</span>
     </div>
   );

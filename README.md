@@ -241,7 +241,7 @@ cp .env.example .env        # optional: add OPENROUTER_API_KEY
 npm run dev                 # Firebase emulators, API on port 8787, Vite on port 5173
 ```
 
-Open http://localhost:5173. With no Firebase settings, the app uses the local emulators (Auth on 9099, Firestore on 8080, emulator UI on 4000), so no Firebase project or keys are needed. Google sign-in on the emulator shows a test account picker.
+Open http://localhost:5173. With no Firebase settings, the app uses the local emulators (Auth on 9099, Firestore on 8085, emulator UI on 4000), so no Firebase project or keys are needed. Google sign-in on the emulator shows a test account picker.
 
 Without an OpenRouter key everything still works on the analyser alone. `npm run dev:paste` starts only the API and web app, for paste mode without the emulators.
 
