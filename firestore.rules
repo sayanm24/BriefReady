@@ -1,0 +1,56 @@
+rules_version = '2';
+
+// Reads happen in the browser with live listeners. Every write goes through the API
+// (firebase-admin), which checks the ID token and the business rules first, so the browser
+// can never write: not a status, not a label, not an approval.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isFreelancer() {
+      return signedIn()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'freelancer';
+    }
+
+    // Demo records belong to the visitor who seeded them, and to nobody else.
+    function ownsDemo(data) {
+      return signedIn() && data.demoOwner == request.auth.uid;
+    }
+
+    function canReadBrief(data) {
+      return signedIn() && (request.auth.uid in data.members || ownsDemo(data));
+    }
+
+    match /users/{userId} {
+      allow read: if signedIn() && request.auth.uid == userId;
+      allow write: if false;
+    }
+
+    match /jobs/{jobId} {
+      allow read: if ownsDemo(resource.data)
+        || (signedIn() && resource.data.demoOwner == null && (
+          resource.data.clientId == request.auth.uid
+          || resource.data.freelancerId == request.auth.uid
+          || (resource.data.status == 'open' && isFreelancer())
+        ));
+      allow write: if false;
+    }
+
+    match /briefs/{briefId} {
+      allow read: if canReadBrief(resource.data);
+      allow write: if false;
+
+      match /questions/{questionId} {
+        allow read: if canReadBrief(get(/databases/$(database)/documents/briefs/$(briefId)).data);
+        allow write: if false;
+      }
+
+      match /versions/{versionId} {
+        allow read: if canReadBrief(get(/databases/$(database)/documents/briefs/$(briefId)).data);
+        allow write: if false;
+      }
+    }
+  }
+}

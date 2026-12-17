@@ -3,6 +3,7 @@
   "outputDirectory": "dist",
   "framework": "vite",
   "functions": {
-    "api/analyze.ts": { "maxDuration": 60 }
+    "api/analyze.ts": { "maxDuration": 60 },
+    "api/[group]/[action].ts": { "maxDuration": 30 }
   }
 }

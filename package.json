@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "scripts": {
-    "dev": "concurrently -n api,web -c blue,yellow \"tsx watch server/dev.ts\" \"vite\"",
+    "dev": "concurrently -n db,api,web -c green,blue,yellow \"firebase emulators:start --only auth,firestore --project demo-briefready\" \"tsx watch server/dev.ts\" \"vite\"",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "lint": "eslint .",
@@ -13,18 +13,23 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "evaluate": "tsx scripts/evaluate.ts",
-    "judge": "tsx scripts/judgeScore.ts"
+    "judge": "tsx scripts/judgeScore.ts",
+    "test:emulator": "firebase emulators:exec --only auth,firestore --project demo-briefready \"vitest run --config vitest.emulator.config.mts\"",
+    "dev:paste": "concurrently -n api,web -c blue,yellow \"tsx watch server/dev.ts\" \"vite\""
   },
   "engines": {
     "node": ">=20"
   },
   "dependencies": {
+    "firebase": "^13.5.1",
+    "firebase-admin": "^14.6.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "zod": "^3.25.76"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
+    "@firebase/rules-unit-testing": "^6.0.0",
     "@types/express": "^4.17.25",
     "@types/node": "^22.20.8",
     "@types/react": "^18.3.32",
@@ -37,6 +42,7 @@
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.26",
     "express": "^4.22.3",
+    "firebase-tools": "^15.40.0",
     "globals": "^17.15.0",
     "prettier": "^3.10.2",
     "tsx": "^4.23.15",

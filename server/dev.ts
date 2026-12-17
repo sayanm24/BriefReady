@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
+import { handleApi } from './api/router';
 import { handleAnalyze } from './handler';
 
 const app = express();
@@ -10,6 +11,15 @@ app.post('/api/analyze', async (req, res) => {
   const first = (Array.isArray(forwarded) ? forwarded[0] : forwarded)?.split(',')[0]?.trim();
   const ip = first || req.socket.remoteAddress || 'unknown';
   const { status, json } = await handleAnalyze(req.body, ip);
+  res.status(status).json(json);
+});
+
+app.post('/api/:group/:action', async (req, res) => {
+  const { status, json } = await handleApi(
+    `${req.params.group}/${req.params.action}`,
+    req.body,
+    req.headers.authorization,
+  );
   res.status(status).json(json);
 });
 

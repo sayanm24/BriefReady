@@ -22,8 +22,10 @@
     "shared",
     "scripts",
     "tests",
+    "tests-emulator",
     "src/examples",
     "vite.config.mts",
-    "vitest.config.mts"
+    "vitest.config.mts",
+    "vitest.emulator.config.mts"
   ]
 }
