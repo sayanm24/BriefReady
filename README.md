@@ -8,13 +8,25 @@ BriefReady helps with that. Paste the client's message (an email, a WhatsApp cha
 
 One rule shaped the whole build: a point is only marked Confirmed if the client's own words back it up. That check is plain code, not the AI, so the AI can't sneak in a requirement the client never asked for.
 
+In Round 3 it became a two-sided app. A client posts a job, a freelancer takes it and sends a brief with questions, the client answers (vague answers get a follow-up), and both approve the same version before it locks.
+
 Live app: _add the Vercel URL here after deploying_
 
 ![BriefReady intro](docs/screenshots/01-intro.png)
 
 ## Try it
 
-1. Open the live app. Watch the short intro or hit **Skip intro**.
+### The demo in 3 clicks
+
+1. On the home page, click **Try the demo**. You get your own demo client and three sample jobs, with no sign-up. Nobody else sees your clicks.
+2. Open a job and click **Take this job**. Check the review, then click **Send to client**.
+3. Click **Switch to client view** in the orange demo bar, open the brief from the **Inbox** and answer the questions.
+
+Then keep going: give one vague answer ("soon") and see the follow-up, answer the rest, approve on both sides, compare two versions and download the final brief. **Reset demo** starts again with fresh samples.
+
+### Paste a request (no sign-in)
+
+1. Scroll past the intro or hit **Skip intro**.
 2. Pick one of the 10 examples, or paste your own message and click **Review request**.
 3. Look through the result, fix anything you disagree with, then copy the questions or the whole brief.
 
@@ -100,11 +112,28 @@ Browser --POST /api/analyze--> Server handler
 - quoted email replies, signatures and greetings
 - text that tries to give the AI instructions
 
-**The AI recheck.** The AI gets the client's message together with the analyser's draft. Its job is to fix the draft: correct wrong labels, add anything the rules missed and drop anything the message doesn't support. It never starts from scratch, and it can only quote the client's exact words. It makes one call at temperature 0.2 with a 25-second timeout, and a failed call gets one retry.
+**The AI recheck.** The AI gets the client's message together with the analyser's draft. Its job is to fix the draft: correct wrong labels and add anything the rules missed. It never starts from scratch, and it can only quote the client's exact words. It may not delete a rule-based point whose quote passes the trust check: if it drops one (as it once dropped "pay with UPI or cards"), the server puts it back. It makes one call at temperature 0.2 with a 25-second timeout, and a failed call gets one retry. The screen shows the analyser's draft straight away and swaps in the recheck when it lands, with a small "Rechecked by AI" note.
 
 **When the API limit is hit.** If OpenRouter replies with `429 Too Many Requests`, we don't retry. The server stops calling the AI for as long as OpenRouter asks (its `Retry-After` header), or 60 seconds if it doesn't say, and never longer than 10 minutes. Until then, every request gets the analyser's draft straight away. Timeouts, broken JSON and other errors fall back the same way, so nobody sees an error just because the AI isn't available.
 
 **Cache.** Good AI results are saved under a hash of the message, so pasting the same text twice is instant. Results from the analyser alone aren't cached, so the AI gets another try once the pause is over.
+
+## The full flow (Round 3)
+
+| Step               | Who        | What happens                                                                                                                                                                                                                                                                                                                                      |
+| ------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Post a job         | Client     | Title and message in their own words.                                                                                                                                                                                                                                                                                                             |
+| Find and take      | Freelancer | Search by title and message, filter by status. **Take this job** runs in a transaction, so a second freelancer gets "Another freelancer has already taken this job."                                                                                                                                                                              |
+| Review and send    | Freelancer | The same review screen as paste mode. The rule-based draft shows at once; the AI recheck replaces it when it arrives. **Send to client** saves version 1.                                                                                                                                                                                         |
+| Answer             | Client     | One question at a time, with progress like "3 of 6 clear". A clear answer becomes a Confirmed point tagged **Client's answer**, quoting their exact words. A vague answer ("soon", "flexible", "whatever you think", or no date or number where one is needed) stays Unclear and gets a follow-up question. **Not decided yet** is a valid reply. |
+| Not decided        | Freelancer | **Continue with this as To be confirmed** keeps the point open and lets the brief move on.                                                                                                                                                                                                                                                        |
+| Ready for approval | Code       | When every question is settled, code builds the final brief from Confirmed points plus clear answers, and saves a new version.                                                                                                                                                                                                                    |
+| Approve            | Both       | Both must approve the same version, and then it locks. Any change after an approval clears it.                                                                                                                                                                                                                                                    |
+| Request changes    | Either     | Creates a new version. The freelancer edits points or adds a question, then sends it back.                                                                                                                                                                                                                                                        |
+| Compare            | Both       | Pick any two versions to see what was added, removed or changed.                                                                                                                                                                                                                                                                                  |
+| Final brief        | Both       | Locked, with "Approved by both on <date>", and downloads as Markdown or PDF.                                                                                                                                                                                                                                                                      |
+
+The trust check runs on answers too: the quote must be in the answer text, and every number, date and amount must appear in the quote.
 
 ## Trust check rules
 
@@ -146,8 +175,9 @@ Browser --POST /api/analyze--> Server handler
 
 - **OpenRouter** chat completions API. The default model is `openai/gpt-4o-mini`. Set `OPENROUTER_MODEL` to use any other OpenRouter model (Claude, Gemini, Llama and so on) without touching the code.
 - React 18, Vite 5, TypeScript and Zod.
-- Express for local development, and `@vercel/node` for the Vercel API function.
-- Vitest for tests.
+- Firebase: Auth (Google, email and password, anonymous for the demo) and Firestore. The browser only reads (with live listeners); every write goes through our API, which uses `firebase-admin`.
+- Express for local development, and `@vercel/node` for the Vercel API functions.
+- Vitest for tests, and `@firebase/rules-unit-testing` with the Firebase emulators for the security rules.
 - ESLint, Prettier, concurrently, tsx and dotenv.
 - Google Fonts: Bricolage Grotesque, Instrument Sans and Source Serif 4.
 - Vercel for hosting and GitHub Actions for CI.
@@ -186,7 +216,9 @@ We tuned the rules against these 25 messages and used the 10 evaluation cases ab
 
 ### Tests
 
-There are 484 tests across 15 files, including the 383 checks above. They cover the trust check, the analyser, the brief and question builders, the vague-word list, the cache, the rate limit and the API handler. The handler tests fake the AI's replies and check three things: the AI receives the draft, a 429 pauses the AI without a second call, and server errors fall back to the analyser.
+`npm test` runs 599 tests across 20 files, including the 383 checks above. They cover the trust check, the analyser, the brief and question builders, the vague-word list, the cache, the rate limit and the API handler, plus the Round 3 logic: the vague-answer check (55 answer cases), the final brief build, version compare, approval reset, the AI merge rule and question dedupe. The handler tests fake the AI's replies.
+
+`npm run test:emulator` runs 27 more tests against the Firebase emulators: 18 for the security rules (including attack cases) and 9 for the API flow. See [docs/TESTING.md](docs/TESTING.md).
 
 ## Known limitations
 
@@ -194,41 +226,51 @@ There are 484 tests across 15 files, including the 383 checks above. They cover 
 - The analyser runs on rules tuned against 35 messages, so new ways of phrasing things can still slip through. When one does, we add it to `tests/judge/` before fixing it.
 - Mixed Hindi and English (Hinglish) is only partly understood by the rules.
 - The cache, the rate limit and the AI pause are kept in memory, so each Vercel instance has its own copy. Another instance might try the API once before it pauses too, but the user still gets the analyser's result.
-- There are no accounts or sharing yet. Those are planned for Round 3.
+- The PDF download uses the browser's print window ("Save as PDF").
+- Demo data expires through Firestore TTL, which only runs on a real Firebase project, not in the emulator.
+
+More in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Running it locally
 
-You need Node 20 or newer.
+You need Node 20 or newer, and Java 21 for the Firebase emulators.
 
 ```
 npm install
 cp .env.example .env        # optional: add OPENROUTER_API_KEY
-npm run dev                 # Vite on port 5173, API on port 8787 via proxy
+npm run dev                 # Firebase emulators, API on port 8787, Vite on port 5173
 ```
 
-Without a key everything still works on the analyser alone, and the examples are the same.
+Open http://localhost:5173. With no Firebase settings, the app uses the local emulators (Auth on 9099, Firestore on 8080, emulator UI on 4000), so no Firebase project or keys are needed. Google sign-in on the emulator shows a test account picker.
 
-| Command                | What it does                                           |
-| ---------------------- | ------------------------------------------------------ |
-| `npm test`             | Runs all tests, including the tricky-message checks    |
-| `npm run judge`        | Scoreboard for the tricky messages (`T12` for one)     |
-| `npm run evaluate`     | Runs the 10 evaluation cases, writes `eval/results.md` |
-| `npm run lint`         | ESLint                                                 |
-| `npm run typecheck`    | TypeScript                                             |
-| `npm run format:check` | Prettier                                               |
-| `npm run build`        | Production build into `dist/`                          |
+Without an OpenRouter key everything still works on the analyser alone. `npm run dev:paste` starts only the API and web app, for paste mode without the emulators.
+
+| Command                 | What it does                                           |
+| ----------------------- | ------------------------------------------------------ |
+| `npm test`              | Runs all tests, including the tricky-message checks    |
+| `npm run test:emulator` | Security rules and API flow tests on the emulators     |
+| `npm run judge`         | Scoreboard for the tricky messages (`T12` for one)     |
+| `npm run evaluate`      | Runs the 10 evaluation cases, writes `eval/results.md` |
+| `npm run lint`          | ESLint                                                 |
+| `npm run typecheck`     | TypeScript                                             |
+| `npm run format:check`  | Prettier                                               |
+| `npm run build`         | Production build into `dist/`                          |
 
 ### Environment variables
 
-| Name                 | Needed? | Default              | What it's for                                          |
-| -------------------- | ------- | -------------------- | ------------------------------------------------------ |
-| `OPENROUTER_API_KEY` | No      | empty                | Turns on the AI recheck. Get one at openrouter.ai/keys |
-| `OPENROUTER_MODEL`   | No      | `openai/gpt-4o-mini` | Any model ID from openrouter.ai/models                 |
+| Name                       | Needed? | Default              | What it's for                                           |
+| -------------------------- | ------- | -------------------- | ------------------------------------------------------- |
+| `OPENROUTER_API_KEY`       | No      | empty                | Turns on the AI recheck. Get one at openrouter.ai/keys  |
+| `OPENROUTER_MODEL`         | No      | `openai/gpt-4o-mini` | Any model ID from openrouter.ai/models                  |
+| `VITE_FIREBASE_*`          | No      | empty (emulators)    | Browser config for a real Firebase project              |
+| `FIREBASE_SERVICE_ACCOUNT` | No      | empty (emulators)    | Service account JSON, base64. Server only, never in git |
 
 ## Deploying
 
 1. Import the repository in Vercel.
 2. Add `OPENROUTER_API_KEY`, and `OPENROUTER_MODEL` if you want a different model.
+
+For accounts and the job board, also create a Firebase project, turn on Google, email and anonymous sign-in, deploy `firestore.rules` and `firestore.indexes.json` (which also sets the TTL on `expireAt`), and add the `VITE_FIREBASE_*` values and `FIREBASE_SERVICE_ACCOUNT` in Vercel.
 
 `vercel.json` sets the build command to `npm run build`, the output folder to `dist`, and gives `api/analyze.ts` up to 60 seconds.
 
@@ -237,16 +279,27 @@ Without a key everything still works on the analyser alone, and the examples are
 ```
 shared/          schemas, types, trust check, brief/checklist/question builders,
                  vague-word list, build hints, gap topics, clarify questions, formatters
+shared/flow/     Round 3 logic: vague-answer check, answer points, final brief,
+                 approvals, version compare, Markdown export
 server/          analyze handler, rule-based analyser (basicAnalyze.ts), OpenRouter
                  client with the rate-limit pause, prompt, cache, rate limit, dev server
 server/basic/    analyser parts: segment.ts and classify.ts
-api/             Vercel function (analyze.ts)
+server/api/      checked writes: token check, router, jobs, briefs, demo seed
+api/             Vercel functions (analyze.ts, [group]/[action].ts)
 src/             React app: intro, paste screen, workspace, step rail, examples
+src/portal/      signed-in screens: jobs, briefs, answers, approvals, demo bar
+firestore.rules  security rules (browsers read only)
+tests-emulator/  rules and API tests that need the Firebase emulators
 scripts/         evaluate.ts
 eval/            evaluation requests and results
 tests/           Vitest tests; tests/judge/ has the 25 tricky test messages
-docs/            screenshots for this README
+docs/            architecture, testing, privacy and security, roadmap, screenshots
 ```
+
+## Changes to the plan
+
+- **Supabase to Firebase.** Free Supabase projects pause when idle, which is risky while judges are testing. Firestore also gives live updates, so the client and freelancer panels update without a reload.
+- **Clients post jobs.** We first planned shared links for sending a brief. Now clients post jobs that freelancers find and take, and both sides sign in, so nothing depends on a link someone could forward.
 
 ## A note on AI tools
 
