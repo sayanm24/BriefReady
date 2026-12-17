@@ -9,7 +9,9 @@ export const EMULATOR_PROJECT_ID = 'demo-briefready';
 function serviceAccount(): Record<string, string> | null {
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
   if (!raw) return null;
-  return JSON.parse(Buffer.from(raw, 'base64').toString('utf8')) as Record<string, string>;
+  // Accept base64 or the raw JSON pasted straight into the host's env settings.
+  const text = raw.trim().startsWith('{') ? raw : Buffer.from(raw, 'base64').toString('utf8');
+  return JSON.parse(text) as Record<string, string>;
 }
 
 function app(): App {

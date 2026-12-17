@@ -18,7 +18,7 @@
     "dev:paste": "concurrently -n api,web -c blue,yellow \"tsx watch server/dev.ts\" \"vite\""
   },
   "engines": {
-    "node": ">=20"
+    "node": "22.x"
   },
   "dependencies": {
     "firebase": "^13.5.1",
