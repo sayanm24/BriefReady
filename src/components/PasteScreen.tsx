@@ -15,6 +15,7 @@ import { validateInput } from '../../shared/validateInput';
 import { analyzeText } from '../api/analyzeClient';
 import { loadLastSession } from '../state/persistence';
 import { ExamplePicker } from './ExamplePicker';
+import { HomeAccess } from './HomeAccess';
 import { HowItWorks } from './HowItWorks';
 import { AlertIcon, ArrowRightIcon } from './icons';
 import { ScrollIntro } from './scrollIntro/ScrollIntro';
@@ -25,7 +26,8 @@ const MAIN_HEADING_ID = 'paste-main-heading';
 
 interface PasteScreenProps {
   initialText?: string;
-  onReady: (original: string, result: AnalyzeResult) => void;
+  /** `recheck` resolves with the AI recheck when one runs after the rule-based draft. */
+  onReady: (original: string, result: AnalyzeResult, recheck?: Promise<AnalyzeResult>) => void;
 }
 
 const fmt = (n: number) => n.toLocaleString('en-US');
@@ -367,7 +369,9 @@ export function PasteScreen({ initialText = '', onReady }: PasteScreenProps) {
     }
     busy.current = true;
     setScanResult(null);
-    const analysis = analyzeText(v.text).then((result) => {
+    let recheck: Promise<AnalyzeResult> | undefined;
+    const analysis = analyzeText(v.text, { draftOnly: true }).then((result) => {
+      if (result.recheckAvailable) recheck = analyzeText(v.text);
       // Highlights start as soon as the result is known.
       if (mounted.current) setScanResult(result);
       return result;
@@ -378,7 +382,7 @@ export function PasteScreen({ initialText = '', onReady }: PasteScreenProps) {
       if (!mounted.current) return;
       const [result] = await Promise.all([analysis, wait(SCAN_MIN_MS)]);
       if (!mounted.current) return;
-      onReady(v.text, result);
+      onReady(v.text, result, recheck);
     } catch (err) {
       if (!mounted.current) return;
       busy.current = false;
@@ -417,6 +421,7 @@ export function PasteScreen({ initialText = '', onReady }: PasteScreenProps) {
         Paste what the client sent you. We&rsquo;ll show what is confirmed, what is unclear and what
         is missing, then give you a draft brief and the questions to ask.
       </p>
+      <HomeAccess />
 
       <form onSubmit={handleSubmit} noValidate>
         <label className="field-label" htmlFor={ids.input}>

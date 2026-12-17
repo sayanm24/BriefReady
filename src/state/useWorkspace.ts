@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useReducer } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
 import type { AnalyzeResult } from '../../shared/types';
 import type { WorkspaceState } from '../../shared/briefModel';
 import { buildBrief } from '../../shared/build/buildBrief';
@@ -35,13 +35,24 @@ export function newId(): string {
   return `id-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 }
 
-export function useWorkspace(original: string, result: AnalyzeResult) {
+export function useWorkspace(original: string, result: AnalyzeResult, persist = true) {
   const [state, dispatch] = useReducer(workspaceReducer, { original, result }, initialState);
 
   // Persist the edits together with the session so a reload resumes where the user left off.
   useEffect(() => {
-    saveSession({ original, result, edits: state.current });
-  }, [original, result, state]);
+    if (persist) saveSession({ original, result, edits: state.current });
+  }, [original, result, state, persist]);
+
+  // A newer result for the same text (the AI recheck) rebuilds the brief, unless the user already edited it.
+  const firstResult = useRef(result);
+  useEffect(() => {
+    if (result === firstResult.current) return;
+    firstResult.current = result;
+    if (state.history.length === 0)
+      dispatch({ type: 'reset', state: initialState({ original, result }).current });
+    // Only a new result should trigger this, not every edit.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [result]);
 
   const send = useCallback((action: WorkspaceAction) => dispatch(action), []);
 

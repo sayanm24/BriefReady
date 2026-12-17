@@ -7,6 +7,8 @@ export const PrioritySchema = z.enum(PRIORITY_IDS);
 
 export const AnalyzeRequestSchema = z.object({
   text: z.string().trim().min(1).max(MAX_INPUT_CHARS),
+  // Ask for the rule-based draft only, so the screen can show it before the AI recheck lands.
+  draftOnly: z.boolean().optional(),
 });
 
 // Raw model output: untrusted, validated before the trust check runs.
@@ -68,6 +70,8 @@ export const AnalyzeResultSchema = z.object({
   trust: TrustSummarySchema,
   mode: z.enum(['ai', 'basic', 'example']),
   cached: z.boolean(),
+  // On a draft-only reply: true when the AI recheck can run, so the client should ask for it.
+  recheckAvailable: z.boolean().optional(),
 });
 
 export const ApiErrorSchema = z.object({ error: z.string() });

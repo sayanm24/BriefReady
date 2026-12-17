@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import type { AnalyzeResult } from '../../shared/types';
 import { isTbcEntry, type EntrySource, type WorkspaceState } from '../../shared/briefModel';
 import { computeReadiness } from '../../shared/build/readiness';
@@ -26,6 +26,10 @@ interface WorkspaceProps {
   /** Controlled tab; omit to let the workspace manage it. */
   tab?: TabId;
   onTabChange?: (tab: TabId) => void;
+  /** Keep edits in this browser between visits (the paste flow does; job briefs do not). */
+  persist?: boolean;
+  /** Extra actions shown above the workspace, given the current edits and the points still kept. */
+  actions?: (state: WorkspaceState, keptItemIds: Set<string>) => ReactNode;
 }
 
 export function Workspace({
@@ -34,8 +38,10 @@ export function Workspace({
   onStartOver,
   tab: tabProp,
   onTabChange,
+  persist = true,
+  actions,
 }: WorkspaceProps) {
-  const { state, canUndo, dispatch } = useWorkspace(original, result);
+  const { state, canUndo, dispatch } = useWorkspace(original, result, persist);
   const readiness = useMemo(() => computeReadiness(result), [result]);
   const [innerTab, setInnerTab] = useState<TabId>('review');
   const tab = tabProp ?? innerTab;
@@ -105,7 +111,13 @@ export function Workspace({
 
   return (
     <div className="ws">
-      <TrustBar trust={result.trust} readiness={readiness} onStartOver={onStartOver} />
+      {actions?.(state, liveItemIds)}
+      <TrustBar
+        trust={result.trust}
+        rechecked={result.mode === 'ai'}
+        readiness={readiness}
+        onStartOver={onStartOver}
+      />
       <div className="ws-layout">
         <RequestPanel
           original={original}

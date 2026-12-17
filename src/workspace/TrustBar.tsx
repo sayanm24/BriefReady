@@ -15,11 +15,12 @@ function trustLine(trust: TrustSummary): string {
 
 interface TrustBarProps {
   trust: TrustSummary;
+  rechecked?: boolean;
   readiness: Readiness;
   onStartOver: () => void;
 }
 
-export function TrustBar({ trust, readiness, onStartOver }: TrustBarProps) {
+export function TrustBar({ trust, rechecked = false, readiness, onStartOver }: TrustBarProps) {
   const { confirmed, total } = readiness;
   const pct = total > 0 ? Math.round((confirmed / total) * 100) : 0;
   const label = `${confirmed} of ${plural(total, 'point', 'points')} confirmed`;
@@ -27,6 +28,9 @@ export function TrustBar({ trust, readiness, onStartOver }: TrustBarProps) {
     <div className="ws-topbar">
       <div className="ws-topbar-main">
         <p className="ws-trust-line">{trustLine(trust)}</p>
+        <p className="ws-recheck-note" role="status" aria-live="polite">
+          {rechecked ? 'Rechecked by AI' : ''}
+        </p>
       </div>
       <div className="ws-readiness">
         <span id="ws-readiness-label" className="ws-readiness-label">

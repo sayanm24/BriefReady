@@ -17,7 +17,10 @@ function fallbackMessage(status: number): string {
   return `Something went wrong (error ${status}). Please try again.`;
 }
 
-export async function analyzeText(text: string): Promise<AnalyzeResult> {
+export async function analyzeText(
+  text: string,
+  options: { draftOnly?: boolean } = {},
+): Promise<AnalyzeResult> {
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), TIMEOUT_MS);
   let response: Response;
@@ -25,7 +28,7 @@ export async function analyzeText(text: string): Promise<AnalyzeResult> {
     response = await fetch('/api/analyze', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text }),
+      body: JSON.stringify(options.draftOnly ? { text, draftOnly: true } : { text }),
       signal: controller.signal,
     });
   } catch (err) {

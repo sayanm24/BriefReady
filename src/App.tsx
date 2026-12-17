@@ -79,7 +79,15 @@ export function App() {
   }, []);
 
   const handleReady = useCallback(
-    (original: string, result: AnalyzeResult) => enterWorkspace(original, result, 'review'),
+    (original: string, result: AnalyzeResult, recheck?: Promise<AnalyzeResult>) => {
+      enterWorkspace(original, result, 'review');
+      // The AI recheck replaces the draft in place; if it fails, the draft simply stays.
+      recheck
+        ?.then((rechecked) =>
+          setState((s) => (s.original === original && s.result ? { ...s, result: rechecked } : s)),
+        )
+        .catch(() => {});
+    },
     [enterWorkspace],
   );
 

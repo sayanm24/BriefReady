@@ -31,6 +31,15 @@
   font-size: var(--text-sm);
   color: var(--color-muted);
 }
+.ws-recheck-note {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-blue);
+}
+.ws-recheck-note:empty {
+  display: none;
+}
 .ws-readiness {
   flex: 1 1 200px;
   display: flex;

@@ -73,7 +73,9 @@ describe('handleAnalyze', () => {
     expect(first.mode).toBe('ai');
     expect(first.cached).toBe(false);
     expect(first.trust.claimsBlocked).toBe(1);
-    expect(first.items.map((i) => i.id)).toEqual(['i1']);
+    // i2 (invented) is blocked; the clear budget point the AI dropped comes back from the draft.
+    expect(first.items.map((i) => i.id)).toEqual(['i1', 'd-i2']);
+    expect(first.items[1]?.quotes[0]?.text).toBe('Budget is $2,000');
     const second = (await handleAnalyze({ text: TEXT.toUpperCase() }, 'ip')).json as AnalyzeResult;
     expect(second.cached).toBe(true);
     expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -116,6 +118,18 @@ describe('handleAnalyze', () => {
       .json as AnalyzeResult;
     expect(second.mode).toBe('basic');
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('returns the rule-based draft at once for draftOnly, without the AI', async () => {
+    vi.stubEnv('OPENROUTER_API_KEY', 'test-key');
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const res = await handleAnalyze({ text: TEXT, draftOnly: true }, 'ip');
+    const body = res.json as AnalyzeResult;
+    expect(res.status).toBe(200);
+    expect(body.mode).toBe('basic');
+    expect(body.recheckAvailable).toBe(true);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('returns 429 after 10 requests a minute', async () => {

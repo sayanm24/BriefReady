@@ -2,6 +2,7 @@ import { IMPORTANT_CATEGORIES, MAX_QUESTIONS } from '../categories';
 import type { Priority } from '../categories';
 import { asksAbout, type EditableQuestion } from '../briefModel';
 import type { AnalyzeResult } from '../types';
+import { dedupeQuestions, fallbackQuestion } from './tidyQuestions';
 import { isCovered, openTopics, topicQuestion, topicsAskedBy } from './topics';
 
 const ORDER: Record<Priority, number> = { high: 0, medium: 1, low: 2 };
@@ -32,7 +33,7 @@ export function buildQuestions(result: AnalyzeResult, original?: string): Editab
       id: `q-${item.id}`,
       itemId: item.id,
       priority: IMPORTANT_CATEGORIES.includes(item.category) ? 'high' : 'medium',
-      question: `Could you clarify: ${item.text.replace(/[.?!]+$/, '')}?`,
+      question: fallbackQuestion(item, result.items),
       why: item.reason,
       source: 'client',
     });
@@ -41,7 +42,7 @@ export function buildQuestions(result: AnalyzeResult, original?: string): Editab
   const asksStated = (q: EditableQuestion): boolean =>
     q.itemId === undefined &&
     topicsAskedBy(q.question).some((t) => isCovered(t, text, result.items));
-  const relevantOwn = own.filter((q) => !asksStated(q));
+  const relevantOwn = dedupeQuestions(own).filter((q) => !asksStated(q));
 
   // Questions behind a "To be confirmed" entry are kept first; the rest fill any remaining room.
   const unresolved = new Set(result.items.filter((i) => i.status !== 'confirmed').map((i) => i.id));

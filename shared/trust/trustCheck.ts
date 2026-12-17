@@ -8,6 +8,7 @@ import type {
   ReviewItem,
   TrustCheckOutput,
 } from '../types';
+import { dedupeQuestions, fallbackQuestion } from '../build/tidyQuestions';
 import { unsupportedFacts } from './factTokens';
 import { findQuote } from './findQuote';
 import { findVagueTerm } from './vagueTerms';
@@ -102,12 +103,12 @@ function checkItem(
   out.items.push(kept);
 }
 
-function genericQuestion(item: ReviewItem): Question {
+function fallbackFor(item: ReviewItem, items: ReviewItem[]): Question {
   return {
     id: `q-${item.id}`,
     itemId: item.id,
     priority: 'high',
-    question: `Could you clarify: ${item.text.replace(/[.?!]+$/, '')}?`,
+    question: fallbackQuestion(item, items),
     why: item.reason,
   };
 }
@@ -144,8 +145,13 @@ export function trustCheck(original: string, ai: AiResponse): TrustCheckOutput {
   for (const item of items) {
     const needs = item.status !== 'confirmed' && IMPORTANT_CATEGORIES.includes(item.category);
     if (needs && !questions.some((q) => q.itemId === item.id || q.alsoFor?.includes(item.id)))
-      questions.push(genericQuestion(item));
+      questions.push(fallbackFor(item, items));
   }
 
-  return { title, items, questions, trust: { quotesChecked, claimsBlocked: state.blocked } };
+  return {
+    title,
+    items,
+    questions: dedupeQuestions(questions),
+    trust: { quotesChecked, claimsBlocked: state.blocked },
+  };
 }

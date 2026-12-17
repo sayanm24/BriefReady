@@ -4,6 +4,7 @@ import { trustCheck } from '../shared/trust/trustCheck';
 import { validateInput } from '../shared/validateInput';
 import { basicAnalyze } from './basicAnalyze';
 import { getCached, hashText, normaliseForCache, setCached } from './cache';
+import { mergeWithDraft } from './mergeDraft';
 import { aiCoolingDown, analyzeWithAi, hasApiKey } from './openrouter';
 import { RATE_LIMIT_MESSAGE, allowRequest } from './rateLimit';
 
@@ -28,10 +29,16 @@ export async function handleAnalyze(body: unknown, ip: string): Promise<HandlerR
   }
   const checked = validateInput(parsed.data.text);
   if (!checked.ok) return fail(400, checked.error);
+  const original = checked.text;
+
+  // The draft is cheap rule-based code, so it does not count against the AI rate limit.
+  if (parsed.data.draftOnly) {
+    const res = ok(original, basicAnalyze(original), 'basic', false);
+    return { ...res, json: { ...res.json, recheckAvailable: hasApiKey() && !aiCoolingDown() } };
+  }
 
   if (!allowRequest(ip)) return fail(429, RATE_LIMIT_MESSAGE);
 
-  const original = checked.text;
   const key = await hashText(normaliseForCache(original));
   const hit = getCached(key);
   if (hit) return ok(original, hit, 'ai', true);
@@ -39,7 +46,7 @@ export async function handleAnalyze(body: unknown, ip: string): Promise<HandlerR
   const draft = basicAnalyze(original);
   if (hasApiKey() && !aiCoolingDown()) {
     try {
-      const ai = await analyzeWithAi(original, draft);
+      const ai = mergeWithDraft(original, draft, await analyzeWithAi(original, draft));
       setCached(key, ai);
       return ok(original, ai, 'ai', false);
     } catch {
