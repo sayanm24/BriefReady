@@ -79,7 +79,7 @@ describe('take a job', () => {
     const client = await ctxFor('client-1', user('client'));
     const { jobId } = await createJob(client, {
       title: 'Logo',
-      message: 'Need a logo for my tea stall.',
+      message: 'Need a logo for my tea stall in Kolkata.',
     });
     await takeJob(await ctxFor('free-1', user('freelancer')), { jobId });
     await expect(takeJob(await ctxFor('free-2', user('freelancer')), { jobId })).rejects.toThrow(
@@ -91,7 +91,7 @@ describe('take a job', () => {
     const client = await ctxFor('client-1', user('client'));
     const { jobId } = await createJob(client, {
       title: 'Logo',
-      message: 'Need a logo for my tea stall.',
+      message: 'Need a logo for my tea stall in Kolkata.',
     });
     const results = await Promise.allSettled([
       takeJob(await ctxFor('free-1', user('freelancer')), { jobId }),
@@ -104,7 +104,7 @@ describe('take a job', () => {
     const client = await ctxFor('client-1', user('client'));
     const { jobId } = await createJob(client, {
       title: 'Logo',
-      message: 'Need a logo for my tea stall.',
+      message: 'Need a logo for my tea stall in Kolkata.',
     });
     await expect(takeJob(client, { jobId })).rejects.toBeInstanceOf(ApiError);
   });
