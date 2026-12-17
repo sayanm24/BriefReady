@@ -8,7 +8,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
   }
   try {
     // Loaded here so a startup failure is reported as JSON instead of crashing the function.
-    const { handleApi } = await import('../../server/api/router');
+    const { handleApi } = await import('../../server/api/router.js');
     const { group, action } = req.query;
     const { status, json } = await handleApi(
       `${String(group)}/${String(action)}`,
