@@ -48,7 +48,9 @@ export function FinalBriefPage({ briefId }: { briefId: string }) {
   return (
     <section className="final-page">
       <p className="portal-back no-print">
-        <a href={`#/briefs/${briefId}`}>← Back to the brief</a>
+        <a href={`#/briefs/${briefId}`}>
+          <span aria-hidden="true">←</span> Back to the brief
+        </a>
       </p>
       <div className="final-banner" role="status">
         <span aria-hidden="true">🔒</span> Approved by both on {approvedOn}. Locked at version{' '}

@@ -253,7 +253,9 @@ export function BriefPage({ briefId }: { briefId: string }) {
   return (
     <section className="brief-page">
       <p className="portal-back">
-        <a href="#/briefs">← {view === 'freelancer' ? 'My briefs' : 'Inbox'}</a>
+        <a href="#/briefs">
+          <span aria-hidden="true">←</span> {view === 'freelancer' ? 'My briefs' : 'Inbox'}
+        </a>
       </p>
       <PageHead title={brief.title} lede={party}>
         <BriefStatusChip status={brief.status} />

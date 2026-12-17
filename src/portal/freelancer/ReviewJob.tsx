@@ -85,7 +85,9 @@ export function ReviewJob({ briefId }: { briefId: string }) {
   return (
     <section className="portal-review">
       <p className="portal-back">
-        <a href="#/briefs">← My briefs</a>
+        <a href="#/briefs">
+          <span aria-hidden="true">←</span> My briefs
+        </a>
       </p>
       <PageHead
         title={`Review: ${brief.data.title}`}

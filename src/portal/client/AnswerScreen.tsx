@@ -93,7 +93,9 @@ export function AnswerScreen({ briefId }: { briefId: string }) {
   return (
     <section className="answer-screen">
       <p className="portal-back">
-        <a href={`#/briefs/${briefId}`}>← Back to the brief</a>
+        <a href={`#/briefs/${briefId}`}>
+          <span aria-hidden="true">←</span> Back to the brief
+        </a>
       </p>
       <PageHead title="Answer the questions" lede={brief.title} />
       <div className="answer-progress">
@@ -226,7 +228,7 @@ export function AnswerScreen({ briefId }: { briefId: string }) {
               onClick={() => go(index - 1)}
               disabled={index === 0}
             >
-              ← Previous
+              <span aria-hidden="true">←</span> Previous
             </button>
             <button
               type="button"
@@ -234,7 +236,7 @@ export function AnswerScreen({ briefId }: { briefId: string }) {
               onClick={() => go(index + 1)}
               disabled={index >= questions.length - 1}
             >
-              Next →
+              Next <span aria-hidden="true">→</span>
             </button>
           </div>
         </article>

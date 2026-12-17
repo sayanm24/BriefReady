@@ -32,7 +32,9 @@ export function JobDetail({ jobId }: { jobId: string }) {
   return (
     <section aria-labelledby="job-title">
       <p className="portal-back">
-        <a href="#/jobs">← All jobs</a>
+        <a href="#/jobs">
+          <span aria-hidden="true">←</span> All jobs
+        </a>
       </p>
       <PageHead title={j.title} lede={`${j.clientName} · posted ${formatDate(j.createdAt)}`}>
         <JobStatusChip status={j.status} mine={mine} />
