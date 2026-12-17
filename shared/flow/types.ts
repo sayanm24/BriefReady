@@ -1,0 +1,162 @@
+// Shapes of the Round 3 records (Firestore documents and API payloads). Times are epoch milliseconds.
+import type { CategoryId, ItemStatus, Priority } from '../categories';
+import type { QuoteMatch } from '../types';
+
+export type Role = 'freelancer' | 'client';
+export type JobStatus = 'open' | 'taken' | 'closed';
+export type BriefStatus =
+  'draft' | 'sent' | 'answering' | 'ready' | 'changes_requested' | 'approved';
+export type QuestionStatus = 'open' | 'clear' | 'vague' | 'not_decided';
+export type VersionReason = 'sent' | 'answers' | 'changes_requested' | 'approved';
+
+export interface UserDoc {
+  role: Role | null;
+  name: string;
+  email: string | null;
+  isDemo: boolean;
+  createdAt: number;
+}
+
+export interface JobDoc {
+  clientId: string;
+  clientName: string;
+  title: string;
+  message: string;
+  status: JobStatus;
+  freelancerId: string | null;
+  briefId: string | null;
+  createdAt: number;
+  demoOwner: string | null;
+}
+
+/**
+ * A point in a brief. `source: 'request'` points quote the original request; `source: 'answer'`
+ * points quote the client's answer and settle the point named in `resolves` (if any).
+ */
+export interface Point {
+  id: string;
+  category: CategoryId;
+  status: ItemStatus;
+  text: string;
+  quotes: QuoteMatch[];
+  reason: string;
+  vagueTerm?: string;
+  source: 'request' | 'answer';
+  questionId?: string;
+  // For an answer point: the question it answers.
+  topic?: string;
+  resolves?: string;
+}
+
+export interface Approval {
+  version: number;
+  at: number;
+}
+
+export interface Approvals {
+  freelancer: Approval | null;
+  client: Approval | null;
+}
+
+export interface ChangeRequest {
+  by: Role;
+  note: string;
+  at: number;
+}
+
+export interface BriefDoc {
+  jobId: string | null;
+  title: string;
+  freelancerId: string;
+  freelancerName: string;
+  clientId: string;
+  clientName: string;
+  members: string[];
+  sourceText: string;
+  points: Point[];
+  status: BriefStatus;
+  currentVersion: number;
+  approvals: Approvals;
+  changeRequest: ChangeRequest | null;
+  createdAt: number;
+  updatedAt: number;
+  lockedAt: number | null;
+  demoOwner: string | null;
+}
+
+export interface Answer {
+  text: string;
+  at: number;
+  notDecided: boolean;
+  vagueTerms: string[];
+  followUp: string | null;
+}
+
+export interface QuestionDoc {
+  text: string;
+  why: string;
+  priority: Priority;
+  pointId: string | null;
+  // Other points the same question settles (for example two conflicting dates).
+  alsoFor: string[];
+  order: number;
+  status: QuestionStatus;
+  answers: Answer[];
+  // The freelancer chose "Continue with this as To be confirmed" for a "Not decided yet" reply.
+  acceptedAsTbc: boolean;
+}
+
+export type FinalEntrySource = 'request' | 'answer' | 'tbc';
+
+export interface FinalEntry {
+  // Stable across versions: the request point the entry is about, so compare can match them.
+  key: string;
+  text: string;
+  source: FinalEntrySource;
+  quote?: string;
+  // What the entry is about: the open point for "To be confirmed", the question for an answer.
+  topic?: string;
+}
+
+export interface FinalSection {
+  id: CategoryId;
+  label: string;
+  entries: FinalEntry[];
+}
+
+export interface FinalBrief {
+  title: string;
+  sections: FinalSection[];
+}
+
+export interface VersionQuestion {
+  text: string;
+  status: QuestionStatus;
+  answer: string | null;
+}
+
+export interface VersionDoc {
+  n: number;
+  points: Point[];
+  final: FinalBrief;
+  questions: VersionQuestion[];
+  reason: VersionReason;
+  note: string | null;
+  createdBy: Role;
+  createdAt: number;
+}
+
+export const BRIEF_STATUS_LABELS: Record<BriefStatus, string> = {
+  draft: 'Draft',
+  sent: 'Sent',
+  answering: 'Answering',
+  ready: 'Ready for approval',
+  changes_requested: 'Changes requested',
+  approved: 'Approved',
+};
+
+export const JOB_STATUS_LABELS: Record<JobStatus, string> = {
+  open: 'Open',
+  taken: 'Taken',
+  closed: 'Closed',
+};
