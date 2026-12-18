@@ -69,14 +69,6 @@ export function JobDetail({ jobId }: { jobId: string }) {
             Open your brief
           </a>
         )}
-        {j.status === 'open' && !tookIt && takersOf(j).length > 0 && (
-          <Notice>
-            {takersOf(j).length === 1
-              ? 'One freelancer has'
-              : `${takersOf(j).length} freelancers have`}{' '}
-            already taken this job. You can still send your own brief; the client picks one.
-          </Notice>
-        )}
         {assignedElsewhere && <Notice>{ASSIGNED_MESSAGE}</Notice>}
       </div>
       {take.error && <Notice tone="error">{take.error}</Notice>}

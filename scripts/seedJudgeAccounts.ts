@@ -10,6 +10,13 @@ const PASSWORD = 'BriefReady@2026';
 const ACCOUNTS: { email: string; name: string; role: Role }[] = [
   { email: 'client.demo@example.com', name: 'Priya Sharma', role: 'client' },
   { email: 'freelancer.demo@example.com', name: 'Arjun Mehta', role: 'freelancer' },
+  // Extra testing accounts: not protected, so profile edits and Delete account can be tried on them.
+  { email: 'client2.test@example.com', name: 'Rahul Verma', role: 'client' },
+  { email: 'client3.test@example.com', name: 'Ananya Iyer', role: 'client' },
+  { email: 'freelancer2.test@example.com', name: 'Neha Gupta', role: 'freelancer' },
+  { email: 'freelancer3.test@example.com', name: 'Vikram Singh', role: 'freelancer' },
+  { email: 'client4.test@example.com', name: 'Kavya Reddy', role: 'client' },
+  { email: 'freelancer4.test@example.com', name: 'Rohan Das', role: 'freelancer' },
 ];
 
 const JOBS = [
@@ -62,7 +69,8 @@ async function main() {
   const uids: Partial<Record<Role, string>> = {};
   for (const a of ACCOUNTS) {
     const uid = await ensureUser(a.email, a.name);
-    uids[a.role] = uid;
+    // Sample jobs go to the first (judge) client.
+    uids[a.role] ??= uid;
     const ref = firestore.doc(`users/${uid}`);
     const snap = DRY && uid.startsWith('dry-') ? null : await ref.get();
     if (snap?.exists && (snap.data() as Partial<UserDoc>).role) {
