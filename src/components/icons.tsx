@@ -124,6 +124,43 @@ export const AskIcon = (p: IconProps) => (
   </Icon>
 );
 
+export const BriefcaseIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="3.5" y="7" width="17" height="12.5" rx="2" />
+    <path d="M9 7V5.5A1.5 1.5 0 0110.5 4h3A1.5 1.5 0 0115 5.5V7" />
+    <path d="M3.5 12.5h17" />
+  </Icon>
+);
+
+export const InboxIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M4 13.5L6.5 5h11l2.5 8.5V19H4v-5.5z" />
+    <path d="M4 13.5h4.5l1.5 2.5h4l1.5-2.5H20" />
+  </Icon>
+);
+
+export const ApprovalsIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M9 4.5h6M9 4.5A1.5 1.5 0 007.5 6H6a1.5 1.5 0 00-1.5 1.5v11A1.5 1.5 0 006 20h12a1.5 1.5 0 001.5-1.5v-11A1.5 1.5 0 0018 6h-1.5A1.5 1.5 0 0015 4.5" />
+    <path d="M8.5 13l2.5 2.5 4.5-5" />
+  </Icon>
+);
+
+export const SignOutIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M14 4.5H6.5A1.5 1.5 0 005 6v12a1.5 1.5 0 001.5 1.5H14" />
+    <path d="M10 12h10" />
+    <path d="M16.5 8.5L20 12l-3.5 3.5" />
+  </Icon>
+);
+
+export const ListIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M9 6.5h11M9 12h11M9 17.5h11" />
+    <path d="M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" />
+  </Icon>
+);
+
 export const CopyIcon = (p: IconProps) => (
   <Icon {...p}>
     <rect x="9" y="9" width="11" height="11" rx="2" />

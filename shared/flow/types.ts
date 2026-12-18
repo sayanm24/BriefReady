@@ -5,7 +5,7 @@ import type { QuoteMatch } from '../types';
 export type Role = 'freelancer' | 'client';
 export type JobStatus = 'open' | 'taken' | 'closed';
 export type BriefStatus =
-  'draft' | 'sent' | 'answering' | 'ready' | 'changes_requested' | 'approved';
+  'draft' | 'sent' | 'answering' | 'ready' | 'changes_requested' | 'approved' | 'declined';
 export type QuestionStatus = 'open' | 'clear' | 'vague' | 'not_decided';
 export type VersionReason = 'sent' | 'answers' | 'changes_requested' | 'approved';
 
@@ -15,6 +15,7 @@ export interface UserDoc {
   email: string | null;
   isDemo: boolean;
   createdAt: number;
+  seen?: { jobs?: number; inbox?: number };
 }
 
 export interface JobDoc {
@@ -25,6 +26,8 @@ export interface JobDoc {
   status: JobStatus;
   freelancerId: string | null;
   briefId: string | null;
+  takenBy?: string[];
+  acceptedAt?: number | null;
   createdAt: number;
   demoOwner: string | null;
 }
@@ -81,6 +84,9 @@ export interface BriefDoc {
   createdAt: number;
   updatedAt: number;
   lockedAt: number | null;
+  sentAt?: number | null;
+  acceptedAt?: number | null;
+  declinedAt?: number | null;
   demoOwner: string | null;
 }
 
@@ -153,10 +159,11 @@ export const BRIEF_STATUS_LABELS: Record<BriefStatus, string> = {
   ready: 'Ready for approval',
   changes_requested: 'Changes requested',
   approved: 'Approved',
+  declined: 'Closed',
 };
 
 export const JOB_STATUS_LABELS: Record<JobStatus, string> = {
   open: 'Open',
-  taken: 'Taken',
+  taken: 'Assigned',
   closed: 'Closed',
 };

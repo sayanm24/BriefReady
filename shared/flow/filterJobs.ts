@@ -1,3 +1,4 @@
+import { takersOf } from './jobFlow';
 import type { JobDoc } from './types';
 
 export type JobFilter = 'all' | 'open' | 'mine';
@@ -11,7 +12,8 @@ export function filterJobs(
   const words = search.toLowerCase().split(/\s+/).filter(Boolean);
   return jobs
     .filter(
-      (j) => filter === 'all' || (filter === 'open' ? j.status === 'open' : j.freelancerId === uid),
+      (j) =>
+        filter === 'all' || (filter === 'open' ? j.status === 'open' : takersOf(j).includes(uid)),
     )
     .filter((j) => {
       const text = `${j.title} ${j.message}`.toLowerCase();

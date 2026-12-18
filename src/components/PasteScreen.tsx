@@ -19,6 +19,7 @@ import { HomeAccess } from './HomeAccess';
 import { HowItWorks } from './HowItWorks';
 import { AlertIcon, ArrowRightIcon } from './icons';
 import { ScrollIntro } from './scrollIntro/ScrollIntro';
+import { ClientIntro } from '../home/ClientIntro';
 import '../styles/scan.css';
 
 /** The other screens/rail look this up; keep it stable. */
@@ -28,12 +29,17 @@ interface PasteScreenProps {
   initialText?: string;
   /** `recheck` resolves with the AI recheck when one runs after the rule-based draft. */
   onReady: (original: string, result: AnalyzeResult, recheck?: Promise<AnalyzeResult>) => void;
+  /** 'client' skips the paste form and scroll intro: ClientIntro hero, then `main`. */
+  mode?: 'paste' | 'client';
+  main?: ReactNode;
+  /** Client mode: the hero's "Post a job" button. */
+  onPost?: () => void;
 }
 
 const fmt = (n: number) => n.toLocaleString('en-US');
 
 /** Minimum time the scanning screen stays visible (starts when the zoom starts). */
-const SCAN_MIN_MS = 5000;
+export const SCAN_MIN_MS = 5000;
 /** Home details fade/slide away before the message box zooms. */
 const LEAVE_MS = 320;
 /** Message box zooms from the textarea to the enlarged scan box. */
@@ -96,7 +102,7 @@ interface ScanScreenProps {
   from: DOMRect | null;
 }
 
-function ScanScreen({ text, result, from }: ScanScreenProps) {
+export function ScanScreen({ text, result, from }: ScanScreenProps) {
   const [step, setStep] = useState(0);
   const [reduced] = useState(prefersReducedMotion);
   const [sweeping, setSweeping] = useState(() => reduced || !from);
@@ -217,7 +223,13 @@ function ScanScreen({ text, result, from }: ScanScreenProps) {
   );
 }
 
-export function PasteScreen({ initialText = '', onReady }: PasteScreenProps) {
+export function PasteScreen({
+  initialText = '',
+  onReady,
+  mode = 'paste',
+  main,
+  onPost,
+}: PasteScreenProps) {
   const [text, setText] = useState(initialText);
   const [touched, setTouched] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -405,6 +417,19 @@ export function PasteScreen({ initialText = '', onReady }: PasteScreenProps) {
     return (
       <main id="main" className="container paste-main">
         <ScanScreen text={scanText} result={scanResult} from={scanFrom} />
+      </main>
+    );
+  }
+
+  if (mode === 'client') {
+    return (
+      <main id="main" tabIndex={-1} className="container paste-main home-portal">
+        <ClientIntro onPost={onPost ?? (() => {})} />
+        {/* Not a heading: each screen below has its own h1. Scroll/focus target after route changes. */}
+        <p id={MAIN_HEADING_ID} tabIndex={-1} className="visually-hidden">
+          Your jobs and briefs
+        </p>
+        {main}
       </main>
     );
   }

@@ -986,7 +986,10 @@ html:has(.si) {
 }
 .si-skip {
   position: absolute;
-  right: calc(16px + var(--si-sbw, 0px));
+  /* The 100vw intro hangs past the rail-shell by up to the scrollbar; 24px + sbw keeps the
+     whole pill (and its shadow) inside the visible viewport. */
+  right: calc(24px + var(--si-sbw, 0px));
+  max-width: calc(100vw - 48px);
   bottom: 24px;
   display: inline-flex;
   align-items: center;

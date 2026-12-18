@@ -3,12 +3,23 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { onAuthStateChanged, signInAnonymously, signOut, type User } from 'firebase/auth';
 import { doc } from 'firebase/firestore';
 import type { Role, UserDoc } from '../../shared/flow/types';
+import { setHomeRole } from '../home/homeSession';
+import { currentPath, goHome } from '../portal/router';
 import { callApi } from './api';
 import { auth, db } from './client';
 import { useLiveDoc } from './live';
 import { SessionContext, type Session } from './sessionContext';
 
 const VIEW_KEY = 'briefready.demoView';
+
+/** Sign out from the home page: ends the Firebase session and forgets the home role. */
+export async function signOutFromHome(): Promise<void> {
+  sessionStorage.removeItem(VIEW_KEY);
+  setHomeRole(null);
+  await signOut(auth);
+  // Leave any signed-in screen path, so the signed-out home shows instead of the portal sign-in.
+  if (currentPath()) goHome({ replace: true });
+}
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(auth.currentUser);
@@ -50,6 +61,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const signOutNow = useCallback(async () => {
     sessionStorage.removeItem(VIEW_KEY);
+    setHomeRole(null);
     await signOut(auth);
   }, []);
 
@@ -80,6 +92,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     resetDemo,
     signOutNow,
   ]);
+
+  // The home page shows signed-in screens only for a real account with a role.
+  // A real account without a role yet is left alone: RoleChoice sets the flag itself.
+  useEffect(() => {
+    if (value.loading) return;
+    const u = value.user;
+    if (!u || u.isAnonymous || value.isDemo) setHomeRole(null);
+    else if (value.profile?.role) setHomeRole(value.profile.role);
+  }, [value.loading, value.user, value.isDemo, value.profile?.role]);
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }

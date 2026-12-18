@@ -1,21 +1,14 @@
 // The signed-in part of the site: job board, briefs, answers, approvals. Reached with #/ routes.
 import { useEffect, useRef, type ReactNode } from 'react';
 import type { Role } from '../../shared/flow/types';
+import { setHomeRole } from '../home/homeSession';
 import { Logo } from '../components/Logo';
 import { useSession } from '../firebase/sessionContext';
-import { AnswerScreen } from './client/AnswerScreen';
-import { MyJobs } from './client/MyJobs';
-import { PostJob } from './client/PostJob';
-import { BriefList } from './brief/BriefList';
-import { BriefPage } from './brief/BriefPage';
-import { FinalBriefPage } from './brief/FinalBriefPage';
 import { DemoBar } from './DemoBar';
 import { DemoStarter } from './DemoStarter';
 import { SessionProvider } from '../firebase/session';
-import { JobDetail } from './freelancer/JobDetail';
-import { JobList } from './freelancer/JobList';
-import { ReviewJob } from './freelancer/ReviewJob';
 import { RoleChoice } from './RoleChoice';
+import { screenFor } from './screens';
 import { goHome, HOME_FOR, navigate, useHashPath } from './router';
 import { SignIn } from './SignIn';
 import '../styles/portal.css';
@@ -23,7 +16,7 @@ import '../styles/portal.css';
 const NAV: Record<Role, { path: string; label: string }[]> = {
   freelancer: [
     { path: '/jobs', label: 'Find jobs' },
-    { path: '/briefs', label: 'My briefs' },
+    { path: '/briefs', label: 'My jobs' },
   ],
   client: [
     { path: '/post', label: 'Post a job' },
@@ -31,22 +24,6 @@ const NAV: Record<Role, { path: string; label: string }[]> = {
     { path: '/briefs', label: 'Inbox' },
   ],
 };
-
-function screenFor(path: string, view: Role): ReactNode {
-  const [, first, id, sub] = path.split('/');
-  if (first === 'jobs' && id && view === 'freelancer') return <JobDetail jobId={id} />;
-  if (first === 'jobs' && view === 'freelancer') return <JobList />;
-  if (first === 'post' && view === 'client') return <PostJob />;
-  if (first === 'my-jobs' && view === 'client') return <MyJobs />;
-  if (first === 'briefs' && id && sub === 'review' && view === 'freelancer')
-    return <ReviewJob briefId={id} />;
-  if (first === 'briefs' && id && sub === 'answer' && view === 'client')
-    return <AnswerScreen briefId={id} />;
-  if (first === 'briefs' && id && sub === 'final') return <FinalBriefPage briefId={id} />;
-  if (first === 'briefs' && id) return <BriefPage briefId={id} />;
-  if (first === 'briefs') return <BriefList />;
-  return null;
-}
 
 export function PortalApp() {
   return (
@@ -64,10 +41,17 @@ function Portal() {
   const startingDemo = path === '/demo';
 
   // A path that does not fit the current side goes to that side's home screen.
+  // Real accounts (after sign-in or role choice) go to the home page, which shows their screens.
+  const isDemo = session.isDemo;
   const screen = view ? screenFor(path, view) : null;
   useEffect(() => {
-    if (view && !screen && !startingDemo) navigate(HOME_FOR[view]);
-  }, [view, screen, startingDemo]);
+    if (!view || screen || startingDemo) return;
+    if (isDemo) navigate(HOME_FOR[view], { replace: true });
+    else {
+      setHomeRole(view);
+      goHome({ replace: true });
+    }
+  }, [view, screen, startingDemo, isDemo]);
 
   // Move focus to the new screen so keyboard and screen reader users start at its top.
   useEffect(() => {
@@ -98,7 +82,7 @@ function Portal() {
       </a>
       <header className="portal-header">
         <div className="portal-header-inner">
-          <button type="button" className="portal-brand" onClick={goHome}>
+          <button type="button" className="portal-brand" onClick={() => goHome()}>
             <Logo size={30} />
             <span>BriefReady</span>
             <span className="visually-hidden">(home page)</span>

@@ -1,0 +1,248 @@
+/* Portal screens inside the rail shell (signed-in home). Uses existing tokens only. */
+.home-portal {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  padding-block: var(--space-5);
+}
+.home-portal-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-2xl);
+  line-height: var(--leading-tight);
+  color: var(--color-ink);
+}
+.home-portal-loading {
+  margin: 0;
+  padding: var(--space-4);
+  color: var(--color-muted);
+  background: var(--color-page);
+  border-radius: var(--radius-md);
+  box-shadow: var(--neu-inset);
+}
+.home-portal .home-access {
+  margin: 0;
+  background: var(--color-page);
+  border: 0;
+  box-shadow: var(--neu-raised-sm);
+}
+.home-portal .home-access strong {
+  color: var(--color-orange-text);
+  text-transform: capitalize;
+}
+.home-portal .card,
+.home-portal article {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.home-portal .ws .card,
+.home-portal .ws article {
+  overflow-wrap: break-word;
+}
+.home-portal a:not(.btn) {
+  color: var(--color-blue);
+}
+/* ws-tabs / ws-tab (Approvals) come from workspace.css, which App loads eagerly via Workspace. */
+
+/* Signed-in client hero (ClientIntro). Steps fade up one after another on load. */
+.client-intro {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-5);
+  border-radius: var(--radius-lg, 20px);
+  background: var(--color-page);
+  box-shadow: var(--neu-raised-sm);
+}
+.client-intro-kicker {
+  margin: 0;
+  font: var(--weight-semibold) var(--text-xs) / 1.2 var(--font-ui);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-orange-text);
+}
+.client-intro-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-2xl);
+  line-height: var(--leading-tight);
+  color: var(--color-ink);
+}
+.client-intro-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.client-intro-step {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  animation: client-intro-in 420ms var(--ease-standard) both;
+  animation-delay: calc(60ms + 70ms * var(--i, 0));
+}
+.client-intro-step strong {
+  display: block;
+  color: var(--color-ink);
+}
+.client-intro-text {
+  display: block;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+.client-intro-n {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: #1f4fd8;
+  color: #ffffff;
+  font: 700 var(--text-sm) / 1 var(--font-ui);
+}
+.client-intro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+@keyframes client-intro-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Inbox / Approvals / Accept (builder B screens). */
+.approvals,
+.inbox-group {
+  display: grid;
+  gap: var(--space-3);
+}
+.inbox-group + .inbox-group {
+  margin-top: var(--space-4);
+}
+.portal-item-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+.chip-accepted,
+.chip-declined,
+.chip-new {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-2);
+  border-radius: 999px;
+  font: var(--weight-semibold) var(--text-xs) / 1.4 var(--font-ui);
+  color: #ffffff;
+  white-space: nowrap;
+}
+.chip-accepted {
+  background: #1d7a3e;
+}
+.chip-declined {
+  background: #5b6478;
+}
+.chip-new {
+  background: #c4320a;
+  animation: client-intro-in 300ms var(--ease-standard) both;
+}
+.home-portal a.portal-item-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-md);
+}
+.portal-item-link:hover {
+  background: rgba(31, 79, 216, 0.05);
+}
+.portal-item-link:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-offset);
+}
+.accept-brief,
+.accept-confirm,
+.accept-done {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.accept-done {
+  color: #1d7a3e;
+  font-weight: var(--weight-semibold);
+}
+.status-banner-declined,
+.status-banner-accept {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  border-left: 0;
+}
+.status-banner-declined {
+  background: #eef0f4;
+  box-shadow: inset 4px 0 0 #5b6478;
+  color: var(--color-ink);
+}
+.status-banner-accept {
+  background: #fff4ea;
+  box-shadow: inset 4px 0 0 var(--color-orange-text);
+  color: var(--color-ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .client-intro-step,
+  .chip-new {
+    animation: none;
+  }
+}
+@media (max-width: 640px) {
+  .client-intro {
+    padding: var(--space-4);
+  }
+  .accept-brief .btn,
+  .accept-confirm .btn {
+    flex: 1 1 auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .home-portal {
+    padding-block: var(--space-4);
+    gap: var(--space-3);
+  }
+  .home-portal-title {
+    font-size: var(--text-xl);
+  }
+}
+
+/* Scan screen inside the portal: sits under the page head, so a shorter box. */
+.home-portal .scan-screen {
+  margin-top: var(--space-2, 0.5rem);
+}
+.home-portal .scan-box {
+  height: min(52vh, 30rem);
+}
+@media (max-width: 640px) {
+  .home-portal .scan-box {
+    height: min(48vh, 22rem);
+    padding: 0.625rem;
+    border-radius: 1rem;
+  }
+  .home-portal .scan-text {
+    padding: 0.875rem 1rem;
+    font-size: 1rem;
+  }
+  .home-portal .scan-caption {
+    padding: 0.5rem 1rem;
+    font-size: 0.9375rem;
+    text-align: center;
+  }
+}

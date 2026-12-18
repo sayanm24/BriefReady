@@ -48,6 +48,8 @@ export async function seedDemo(ctx: Ctx, isAnonymous: boolean) {
       status: 'open',
       freelancerId: null,
       briefId: null,
+      takenBy: [],
+      acceptedAt: null,
       // Newest first in the list, so keep the sample order by spacing the times.
       createdAt: ctx.now - i * 60_000,
       demoOwner: ctx.uid,

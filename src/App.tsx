@@ -1,10 +1,37 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import type { AnalyzeResult } from '../shared/types';
 import { PasteScreen } from './components/PasteScreen';
-import { StepRail, type StepId } from './components/StepRail';
+import {
+  ANON_ITEMS,
+  CLIENT_ITEMS,
+  FREELANCER_ITEMS,
+  StepRail,
+  type RailItem,
+  type RailItemId,
+  type StepId,
+} from './components/StepRail';
+import { isHomeRoute, useHomeRole } from './home/homeSession';
+import { goHome, navigate, useHashPath } from './portal/router';
 import { Workspace, type TabId } from './workspace/Workspace';
+import './styles/home-portal.css';
 
-const STEP_FOR_TAB: Record<TabId, StepId> = { review: 'review', brief: 'edit', questions: 'ask' };
+const HomePortal = lazy(() => import('./home/HomePortal'));
+// Own Firebase listeners for unread counts; loaded only when signed in.
+const RailBadges = lazy(() => import('./home/RailBadges'));
+
+type RailBadgeCounts = Partial<Record<RailItemId, number>>;
+
+const STEP_FOR_TAB_ID: Record<TabId, RailItemId> = {
+  review: 'review',
+  brief: 'edit',
+  questions: 'ask',
+};
+const CLIENT_PATH = {
+  post: '/post',
+  myJobs: '/my-jobs',
+  approvals: '/approvals',
+  inbox: '/inbox',
+} as const;
 const TAB_FOR_STEP: Record<Exclude<StepId, 'paste'>, TabId> = {
   review: 'review',
   edit: 'brief',
@@ -129,21 +156,166 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const current: StepId = state.view === 'paste' ? 'paste' : STEP_FOR_TAB[tab];
+  // Signed-in home: a flag set by the session decides the rail and which screens show here.
+  const role = useHomeRole();
+  const path = useHashPath();
+  const onHomeRoute = isHomeRoute(path);
+  const clientPath = onHomeRoute ? path : '/my-jobs';
+  const showJobs = role === 'freelancer' && onHomeRoute;
+
+  // A client who navigates inside the workspace skips the intro and lands on its heading.
+  useEffect(() => {
+    if (role !== 'client' || !path) return;
+    const toMain = () =>
+      document
+        .getElementById('paste-main-heading')
+        ?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    toMain();
+    // Keyboard and screen reader users start at the workspace after a route change.
+    document.getElementById('paste-main-heading')?.focus({ preventScroll: true });
+    const raf = requestAnimationFrame(toMain);
+    const late = window.setTimeout(toMain, 250);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(late);
+    };
+  }, [role, path]);
+
+  // Unread counts (RailBadges) and Sign out, both only while signed in.
+  const [badges, setBadges] = useState<RailBadgeCounts>({});
+  const [signingOut, setSigningOut] = useState(false);
+  const handleSignOut = useCallback(async () => {
+    setSigningOut(true);
+    try {
+      const { signOutFromHome } = await import('./firebase/session');
+      await signOutFromHome();
+    } finally {
+      setSigningOut(false);
+    }
+  }, []);
+
+  let items: RailItem[] = ANON_ITEMS;
+  let current: RailItemId = state.view === 'paste' ? 'paste' : STEP_FOR_TAB_ID[tab];
+  if (role === 'freelancer') {
+    items = FREELANCER_ITEMS;
+    if (showJobs)
+      current = path.startsWith('/briefs') ? 'myJobs' : path === '/inbox' ? 'inbox' : 'jobs';
+  } else if (role === 'client') {
+    items = CLIENT_ITEMS;
+    // An empty path shows My jobs, so the rail marks My jobs too.
+    current =
+      path === '/post'
+        ? 'post'
+        : path === '/approvals'
+          ? 'approvals'
+          : path === '/inbox' || path.startsWith('/briefs')
+            ? 'inbox'
+            : 'myJobs';
+  }
+
+  const isEnabled = (id: RailItemId) =>
+    role === 'client' ||
+    id === 'home' ||
+    id === 'paste' ||
+    id === 'jobs' ||
+    id === 'myJobs' ||
+    id === 'inbox' ||
+    state.result !== null;
+
+  const handleSelect = (id: RailItemId) => {
+    if (role === 'client') {
+      if (id === 'home') {
+        if (path) goHome();
+        handleHome();
+      } else navigate(CLIENT_PATH[id as keyof typeof CLIENT_PATH]);
+      return;
+    }
+    if (id === 'jobs' || id === 'inbox' || id === 'myJobs') {
+      navigate(id === 'jobs' ? '/jobs' : id === 'myJobs' ? '/briefs' : '/inbox');
+      return;
+    }
+    const wasInPortal = path !== '';
+    if (wasInPortal) goHome();
+    if (id === 'home') handleHome();
+    else {
+      handleStep(id as StepId);
+      if (wasInPortal && id === 'paste') {
+        window.setTimeout(
+          () =>
+            document
+              .getElementById('paste-main-heading')
+              ?.scrollIntoView({ block: 'start', behavior: 'instant' }),
+          50,
+        );
+      }
+    }
+  };
+
+  const rail = (
+    <>
+      <StepRail
+        items={items}
+        current={current}
+        isEnabled={isEnabled}
+        onSelect={handleSelect}
+        badges={role ? badges : undefined}
+        account={
+          role ? { role, busy: signingOut, onSignOut: () => void handleSignOut() } : undefined
+        }
+      />
+      {role && (
+        <Suspense fallback={null}>
+          <RailBadges key={role} role={role} onCounts={setBadges} />
+        </Suspense>
+      )}
+    </>
+  );
+
+  if (role === 'client') {
+    return (
+      <>
+        <a className="skip-link" href="#main">
+          Skip to content
+        </a>
+        {rail}
+        <div className="rail-shell">
+          <PasteScreen
+            mode="client"
+            onReady={handleReady}
+            onPost={() => navigate('/post')}
+            main={
+              <Suspense fallback={<p className="home-portal-loading">Loading…</p>}>
+                <HomePortal path={clientPath} role="client" />
+              </Suspense>
+            }
+          />
+        </div>
+      </>
+    );
+  }
 
   return (
     <>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <StepRail
-        current={current}
-        isEnabled={(id) => id === 'paste' || state.result !== null}
-        onSelect={handleStep}
-        onHome={handleHome}
-      />
+      {rail}
       <div className="rail-shell">
-        {state.view === 'workspace' ? (
+        {showJobs ? (
+          <main
+            id="main"
+            tabIndex={-1}
+            className={
+              /^\/briefs\/[^/]+\/review$/.test(path)
+                ? 'container-wide home-portal'
+                : 'container home-portal'
+            }
+          >
+            <Suspense fallback={<p className="home-portal-loading">Loading…</p>}>
+              <HomePortal path={path} role="freelancer" />
+            </Suspense>
+          </main>
+        ) : state.view === 'workspace' ? (
           <div id="main" tabIndex={-1}>
             <Workspace
               original={state.original}

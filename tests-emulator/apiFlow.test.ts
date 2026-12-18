@@ -10,12 +10,14 @@ import {
 } from '../server/api/briefs';
 import { ApiError, demoClientId, type Ctx } from '../server/api/context';
 import { seedDemo } from '../server/api/demo';
-import { createJob, TAKEN_MESSAGE, takeJob } from '../server/api/jobs';
+import { acceptBrief, createJob, takeJob } from '../server/api/jobs';
+import { markSeen } from '../server/api/users';
+import { ASSIGNED_MESSAGE } from '../shared/flow/jobFlow';
 import { db } from '../server/firebase/admin';
 import { basicAnalyze } from '../server/basicAnalyze';
 import { trustCheck } from '../shared/trust/trustCheck';
 import { buildQuestions } from '../shared/build/buildQuestions';
-import type { BriefDoc, QuestionDoc, UserDoc, VersionDoc } from '../shared/flow/types';
+import type { BriefDoc, JobDoc, QuestionDoc, UserDoc, VersionDoc } from '../shared/flow/types';
 
 const firestore = db();
 let clock = 1_700_000_000_000;
@@ -75,38 +77,107 @@ beforeEach(clearAll);
 afterAll(clearAll);
 
 describe('take a job', () => {
-  it('one freelancer per job: a second taker gets a clear message', async () => {
+  const freelancer = (uid: string) => ctxFor(uid, user('freelancer'));
+  const newJob = async () => {
     const client = await ctxFor('client-1', user('client'));
-    const { jobId } = await createJob(client, {
+    return (
+      await createJob(client, {
+        title: 'Logo',
+        message: 'Need a logo for my tea stall in Kolkata.',
+      })
+    ).jobId;
+  };
+  const send = async (uid: string, briefId: string) => {
+    const checked = trustCheck(MESSAGE, basicAnalyze(MESSAGE));
+    await sendBrief(await freelancer(uid), {
+      briefId,
       title: 'Logo',
-      message: 'Need a logo for my tea stall in Kolkata.',
+      items: checked.items,
+      questions: [],
     });
-    await takeJob(await ctxFor('free-1', user('freelancer')), { jobId });
-    await expect(takeJob(await ctxFor('free-2', user('freelancer')), { jobId })).rejects.toThrow(
-      TAKEN_MESSAGE,
-    );
+  };
+
+  it('several freelancers can take an open job; taking twice is idempotent', async () => {
+    const jobId = await newJob();
+    const a = await takeJob(await freelancer('free-1'), { jobId });
+    const b = await takeJob(await freelancer('free-2'), { jobId });
+    expect(a.briefId).toBe(`${jobId}_free-1`);
+    expect(b.briefId).toBe(`${jobId}_free-2`);
+    expect((await takeJob(await freelancer('free-1'), { jobId })).alreadyYours).toBe(true);
+    const job = (await firestore.doc(`jobs/${jobId}`).get()).data() as JobDoc;
+    expect(job.status).toBe('open');
+    expect(job.takenBy?.sort()).toEqual(['free-1', 'free-2']);
   });
 
-  it('two freelancers racing for the same job: exactly one wins', async () => {
-    const client = await ctxFor('client-1', user('client'));
-    const { jobId } = await createJob(client, {
-      title: 'Logo',
-      message: 'Need a logo for my tea stall in Kolkata.',
-    });
+  it('racing takers both succeed', async () => {
+    const jobId = await newJob();
     const results = await Promise.allSettled([
-      takeJob(await ctxFor('free-1', user('freelancer')), { jobId }),
-      takeJob(await ctxFor('free-2', user('freelancer')), { jobId }),
+      takeJob(await freelancer('free-1'), { jobId }),
+      takeJob(await freelancer('free-2'), { jobId }),
     ]);
-    expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+    expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(2);
+  });
+
+  it('accept locks the job, declines the siblings and refuses new takes', async () => {
+    const jobId = await newJob();
+    const a = await takeJob(await freelancer('free-1'), { jobId });
+    const b = await takeJob(await freelancer('free-2'), { jobId });
+    await send('free-1', a.briefId);
+    await send('free-2', b.briefId);
+    expect((await briefDoc(a.briefId)).sentAt).toBeTruthy();
+    const client = await ctxFor('client-1', user('client'));
+    const res = await acceptBrief(client, { briefId: a.briefId });
+    expect(res).toEqual({ jobId, declined: 1 });
+    const job = (await firestore.doc(`jobs/${jobId}`).get()).data() as JobDoc;
+    expect(job).toMatchObject({ status: 'taken', freelancerId: 'free-1', briefId: a.briefId });
+    expect((await briefDoc(b.briefId)).status).toBe('declined');
+    expect((await briefDoc(a.briefId)).acceptedAt).toBeTruthy();
+    await expect(takeJob(await freelancer('free-3'), { jobId })).rejects.toThrow(ASSIGNED_MESSAGE);
+    await expect(
+      requestChanges(await freelancer('free-2'), { briefId: b.briefId, note: 'x' }),
+    ).rejects.toThrow(/closed/);
+    // Accepting again is a no-op; accepting the loser fails.
+    expect((await acceptBrief(client, { briefId: a.briefId })).declined).toBe(0);
+    await expect(acceptBrief(client, { briefId: b.briefId })).rejects.toBeInstanceOf(ApiError);
+  });
+
+  it('cannot accept a draft, and another client cannot accept', async () => {
+    const jobId = await newJob();
+    const a = await takeJob(await freelancer('free-1'), { jobId });
+    await expect(
+      acceptBrief(await ctxFor('client-1', user('client')), { briefId: a.briefId }),
+    ).rejects.toThrow(/sent/);
+    await send('free-1', a.briefId);
+    await expect(
+      acceptBrief(await ctxFor('client-2', user('client')), { briefId: a.briefId }),
+    ).rejects.toThrow(/not found/);
+  });
+
+  it('client approve accepts the brief in the same step', async () => {
+    const jobId = await newJob();
+    const a = await takeJob(await freelancer('free-1'), { jobId });
+    const b = await takeJob(await freelancer('free-2'), { jobId });
+    await send('free-1', a.briefId);
+    await send('free-2', b.briefId);
+    await approveBrief(await ctxFor('client-1', user('client')), { briefId: a.briefId });
+    const job = (await firestore.doc(`jobs/${jobId}`).get()).data() as JobDoc;
+    expect(job.status).toBe('taken');
+    expect(job.briefId).toBe(a.briefId);
+    expect((await briefDoc(b.briefId)).status).toBe('declined');
   });
 
   it('a client cannot take a job', async () => {
-    const client = await ctxFor('client-1', user('client'));
-    const { jobId } = await createJob(client, {
-      title: 'Logo',
-      message: 'Need a logo for my tea stall in Kolkata.',
-    });
-    await expect(takeJob(client, { jobId })).rejects.toBeInstanceOf(ApiError);
+    const jobId = await newJob();
+    await expect(
+      takeJob(await ctxFor('client-1', user('client')), { jobId }),
+    ).rejects.toBeInstanceOf(ApiError);
+  });
+
+  it('users/seen stores the time', async () => {
+    await firestore.doc('users/free-1').set(user('freelancer'));
+    const ctx = await ctxFor('free-1', user('freelancer'));
+    const { at } = await markSeen(ctx, { what: 'jobs' });
+    expect(((await firestore.doc('users/free-1').get()).data() as UserDoc).seen?.jobs).toBe(at);
   });
 });
 

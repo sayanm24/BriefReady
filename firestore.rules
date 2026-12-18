@@ -33,6 +33,7 @@ service cloud.firestore {
         || (signedIn() && resource.data.demoOwner == null && (
           resource.data.clientId == request.auth.uid
           || resource.data.freelancerId == request.auth.uid
+          || request.auth.uid in resource.data.get('takenBy', [])
           || (resource.data.status == 'open' && isFreelancer())
         ));
       allow write: if false;

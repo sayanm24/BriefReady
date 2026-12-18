@@ -254,13 +254,16 @@
 }
 @media (max-width: 719.98px) {
   .rail-glide {
-    --glide-col: calc((100% - 12px) / 5);
+    /* One column per item (5 signed-out, up to 8 signed in incl. the Sign out column). */
+    --glide-col: calc((100% - 2 * var(--rail-px)) / var(--rail-count, 5));
     --glide-x: calc((var(--glide-col) - var(--rail-btn)) / 2);
     top: calc(4px + var(--glide-inset));
     bottom: auto;
     height: var(--rail-btn);
-    left: calc(6px + var(--rail-index, 0) * var(--glide-col) + var(--glide-x));
-    right: calc(100% - 6px - (var(--rail-index, 0) + 1) * var(--glide-col) + var(--glide-x));
+    left: calc(var(--rail-px) + var(--rail-index, 0) * var(--glide-col) + var(--glide-x));
+    right: calc(
+      100% - var(--rail-px) - (var(--rail-index, 0) + 1) * var(--glide-col) + var(--glide-x)
+    );
   }
   .rail.glide-down .rail-glide {
     transition:
@@ -311,12 +314,21 @@
 @media (max-width: 719.98px) {
   .rail {
     --rail-btn: 40px;
+    --rail-px: 6px;
     top: auto;
     bottom: 12px;
     left: 50%;
-    width: min(94vw, 380px);
+    /* 76px per column: 380px for 5 columns; at 320px wide 8 columns get ~36px each (see below). */
+    width: min(94vw, calc(var(--rail-count, 5) * 76px));
     transform: translateX(-50%);
-    padding: 4px 6px;
+    padding: 4px var(--rail-px);
+  }
+  /* Signed in: the list and the Sign out column share one row of equal columns. */
+  .rail.has-account {
+    display: flex;
+  }
+  .rail.has-account .rail-list {
+    width: calc(100% - 100% / var(--rail-count, 6));
   }
   .rail.is-hidden {
     transform: translate(-50%, 24px);
@@ -338,8 +350,8 @@
   .rail-ledger {
     top: auto;
     bottom: 1px;
-    left: 6px;
-    width: calc((100% - 12px) / 5);
+    left: var(--rail-px);
+    width: calc((100% - 2 * var(--rail-px)) / var(--rail-count, 5));
     height: 4px;
     transform: translateX(calc(var(--rail-index, 0) * 100%));
   }
@@ -356,7 +368,125 @@
   }
 }
 
+/* Unread badge: sits on the icon's top-right corner, outside the clipped pill. Pops in. */
+.rail-badge {
+  position: absolute;
+  z-index: 3;
+  top: -5px;
+  left: calc(var(--rail-btn) - 13px);
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: #c4320a;
+  box-shadow: 0 0 0 2px var(--color-blue, #1f4fd8);
+  color: #ffffff;
+  font: 700 11px/18px var(--font-ui);
+  text-align: center;
+  pointer-events: none;
+  transform-origin: 30% 70%;
+  animation: rail-badge-pop 420ms var(--rail-spring) both;
+}
+@keyframes rail-badge-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Account block (signed in): role + Sign out under the steps. */
+.rail-account {
+  position: relative;
+  display: grid;
+  place-items: center start;
+  height: var(--rail-row);
+}
+.rail-role {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.rail-signout[aria-disabled='true'] {
+  cursor: progress;
+}
+@media (min-width: 720px) {
+  .rail-account {
+    height: auto;
+    margin-top: 6px;
+    padding: 22px 0 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+  }
+  .rail-role {
+    top: 5px;
+    left: 2px;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    font: var(--weight-semibold) 11px / 14px var(--font-ui);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.72);
+    opacity: 0;
+    transform: translateX(-8px);
+    transition:
+      opacity var(--rail-dur) var(--ease-standard),
+      transform var(--rail-dur) var(--rail-spring);
+  }
+  .rail.is-expanded .rail-role {
+    opacity: 1;
+    transform: none;
+    transition-delay: calc(80ms + 22ms * var(--i, 0));
+  }
+}
+@media (max-width: 719.98px) {
+  .rail-account {
+    flex: 1 1 0;
+    place-items: center;
+  }
+}
+/* Narrow phones: up to 8 columns must fit 320px (98vw, 3px sides, 34px buttons). */
+@media (max-width: 400px) {
+  .rail {
+    --rail-btn: 34px;
+    --rail-px: 3px;
+    width: min(98vw, calc(var(--rail-count, 5) * 76px));
+  }
+  .rail-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+  .rail-badge {
+    top: -6px;
+    left: calc(var(--rail-btn) - 12px);
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    font-size: 10px;
+    line-height: 16px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .rail-badge {
+    animation: none;
+  }
+  .rail-role,
+  .rail.is-expanded .rail-role {
+    transition: none;
+  }
   .rail,
   .rail.is-expanded,
   .rail.is-expanded .rail-pill,

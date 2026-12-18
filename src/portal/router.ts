@@ -18,12 +18,16 @@ export function useHashPath(): string {
   return path;
 }
 
-export function navigate(path: string): void {
-  window.location.hash = path;
+/** `replace` swaps the current history entry, for redirects the Back button should skip. */
+export function navigate(path: string, options: { replace?: boolean } = {}): void {
+  if (options.replace) window.location.replace(`#${path}`);
+  else window.location.hash = path;
 }
 
 /** Leaves the signed-in screens for the home page. */
-export function goHome(): void {
-  history.pushState(null, '', window.location.pathname);
+export function goHome(options: { replace?: boolean } = {}): void {
+  const url = window.location.pathname + window.location.search;
+  if (options.replace) history.replaceState(null, '', url);
+  else history.pushState(null, '', url);
   window.dispatchEvent(new HashChangeEvent('hashchange'));
 }

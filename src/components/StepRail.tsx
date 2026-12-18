@@ -6,27 +6,82 @@ import {
   type CSSProperties,
   type ComponentType,
 } from 'react';
-import { AskIcon, ClipboardIcon, EditIcon, HomeIcon, ScanIcon } from './icons';
+import type { Role } from '../../shared/flow/types';
+import {
+  ApprovalsIcon,
+  AskIcon,
+  BriefcaseIcon,
+  ClipboardIcon,
+  EditIcon,
+  HomeIcon,
+  InboxIcon,
+  ListIcon,
+  PlusIcon,
+  ScanIcon,
+  SignOutIcon,
+} from './icons';
 import '../styles/rail.css';
 
 export type StepId = 'paste' | 'review' | 'edit' | 'ask';
-type RailId = StepId | 'home';
+export type RailItemId =
+  | 'home'
+  | 'paste'
+  | 'review'
+  | 'edit'
+  | 'ask' // anonymous + freelancer
+  | 'jobs' // freelancer "Client jobs"
+  | 'post'
+  | 'myJobs' // both roles: client's posted jobs, freelancer's taken jobs
+  | 'approvals' // client
+  | 'inbox'; // both signed-in roles
 
-const STEPS: { id: RailId; label: string; Icon: ComponentType<{ size?: number }> }[] = [
-  { id: 'home', label: 'Home', Icon: HomeIcon },
+export interface RailItem {
+  id: RailItemId;
+  label: string;
+  Icon: ComponentType<{ size?: number }>;
+}
+
+const HOME_ITEM: RailItem = { id: 'home', label: 'Home', Icon: HomeIcon };
+
+/** Signed-out list (today's rail). */
+export const ANON_ITEMS: RailItem[] = [
+  HOME_ITEM,
   { id: 'paste', label: 'Paste', Icon: ClipboardIcon },
   { id: 'review', label: 'Review', Icon: ScanIcon },
   { id: 'edit', label: 'Edit', Icon: EditIcon },
   { id: 'ask', label: 'Ask', Icon: AskIcon },
 ];
 
+export const FREELANCER_ITEMS: RailItem[] = [
+  ...ANON_ITEMS,
+  { id: 'jobs', label: 'Client jobs', Icon: BriefcaseIcon },
+  { id: 'myJobs', label: 'My jobs', Icon: ListIcon },
+  { id: 'inbox', label: 'Inbox', Icon: InboxIcon },
+];
+
+export const CLIENT_ITEMS: RailItem[] = [
+  HOME_ITEM,
+  { id: 'post', label: 'Post a job', Icon: PlusIcon },
+  { id: 'myJobs', label: 'My jobs', Icon: ListIcon },
+  { id: 'approvals', label: 'Approvals', Icon: ApprovalsIcon },
+  { id: 'inbox', label: 'Inbox', Icon: InboxIcon },
+];
+
+const roleLabel = (role: Role) => (role === 'client' ? 'Client' : 'Freelancer');
+const badgeText = (n: number) => (n > 99 ? '99+' : String(n));
+
 interface StepRailProps {
-  current: StepId;
-  /** Steps that can't be reached yet are shown dimmed with aria-disabled. */
-  isEnabled: (id: StepId) => boolean;
-  onSelect: (id: StepId) => void;
-  /** Home is a separate action: never "current", always enabled. */
-  onHome: () => void;
+  items: RailItem[];
+  /** 'home' is never shown active. */
+  current: RailItemId;
+  /** Items that can't be reached yet are shown dimmed with aria-disabled. 'home' is always enabled. */
+  isEnabled: (id: RailItemId) => boolean;
+  /** Includes 'home' (always fires for home, even though it is never active). */
+  onSelect: (id: RailItemId) => void;
+  /** A count above 0 shows a small pill on that item (99+), announced as "N new". */
+  badges?: Partial<Record<RailItemId, number>>;
+  /** Signed in: bottom block with the role and Sign out (desktop), last column (phones). */
+  account?: { role: Role; busy: boolean; onSignOut: () => void };
 }
 
 /** True while the scroll intro ([data-scroll-intro]) still covers the viewport. */
@@ -70,15 +125,16 @@ function useIntroCovering(): boolean {
   return covering;
 }
 
-export function StepRail({ current, isEnabled, onSelect, onHome }: StepRailProps) {
+export function StepRail({ items, current, isEnabled, onSelect, badges, account }: StepRailProps) {
   const index = Math.max(
     1,
-    STEPS.findIndex((s) => s.id === current),
+    items.findIndex((s) => s.id === current),
   );
+  const idsKey = items.map((s) => s.id).join('|');
   const navRef = useRef<HTMLElement>(null);
-  const [widths, setWidths] = useState<Partial<Record<RailId, number>>>({});
+  const [widths, setWidths] = useState<Partial<Record<RailItemId, number>>>({});
   // The current step. On desktop its label only shows once the rail is opened (see rail.css).
-  const shown: RailId = current;
+  const shown: RailItemId = current;
   // Direction of the last move, so the glide pill stretches toward the new step first.
   const [track, setTrack] = useState({ index, dir: 'down' as 'down' | 'up' });
   if (track.index !== index) setTrack({ index, dir: index > track.index ? 'down' : 'up' });
@@ -87,18 +143,19 @@ export function StepRail({ current, isEnabled, onSelect, onHome }: StepRailProps
   // Measure each pill's full width (icon + label), passed to CSS as --rail-pill-w.
   useLayoutEffect(() => {
     const measure = () => {
-      const next: Partial<Record<RailId, number>> = {};
-      navRef.current?.querySelectorAll<HTMLElement>('.rail-btn').forEach((btn) => {
+      const next: Partial<Record<RailItemId, number>> = {};
+      navRef.current?.querySelectorAll<HTMLElement>('.rail-list .rail-btn').forEach((btn) => {
         const pill = btn.querySelector<HTMLElement>('.rail-pill');
         // Full natural width: icon + label + padding (scrollWidth covers any overflow).
         if (pill) {
-          next[btn.dataset.step as RailId] = Math.ceil(
+          next[btn.dataset.step as RailItemId] = Math.ceil(
             Math.max(pill.getBoundingClientRect().width, pill.scrollWidth, pill.offsetWidth),
           );
         }
       });
       setWidths((prev) => {
-        const same = STEPS.every((s) => prev[s.id] === next[s.id]);
+        const keys = new Set([...Object.keys(prev), ...Object.keys(next)]) as Set<RailItemId>;
+        const same = [...keys].every((k) => prev[k] === next[k]);
         return same ? prev : next;
       });
     };
@@ -112,7 +169,7 @@ export function StepRail({ current, isEnabled, onSelect, onHome }: StepRailProps
       alive = false;
       window.removeEventListener('resize', measure);
     };
-  }, []);
+  }, [idsKey]);
 
   useEffect(() => {
     const nav = navRef.current;
@@ -163,7 +220,7 @@ export function StepRail({ current, isEnabled, onSelect, onHome }: StepRailProps
   return (
     <nav
       ref={navRef}
-      className={`rail${hidden ? ' is-hidden' : ''} is-open${open ? ' is-expanded' : ''} glide-${track.dir}`}
+      className={`rail${hidden ? ' is-hidden' : ''} is-open${open ? ' is-expanded' : ''}${account ? ' has-account' : ''} glide-${track.dir}`}
       aria-label="Steps"
       aria-expanded={open}
       aria-hidden={hidden ? true : undefined}
@@ -182,6 +239,8 @@ export function StepRail({ current, isEnabled, onSelect, onHome }: StepRailProps
       style={
         {
           '--rail-index': index,
+          // Columns on the phone bar: the items plus the Sign out column.
+          '--rail-count': items.length + (account ? 1 : 0),
           '--rail-pill-w': `${widths[shown] ?? 0}px`,
         } as CSSProperties
       }
@@ -189,20 +248,21 @@ export function StepRail({ current, isEnabled, onSelect, onHome }: StepRailProps
       <span className="rail-ledger" aria-hidden="true" />
       <span className="rail-glide" aria-hidden="true" />
       <ol className="rail-list">
-        {STEPS.map(({ id, label, Icon }, i) => {
+        {items.map(({ id, label, Icon }, i) => {
           const active = id !== 'home' && id === current;
           const enabled = id === 'home' || isEnabled(id);
+          const count = badges?.[id] ?? 0;
           return (
             <li key={id} className="rail-item" style={{ '--i': i } as CSSProperties}>
               <button
                 type="button"
-                aria-label={label}
+                aria-label={count > 0 ? `${label}, ${count} new` : label}
                 className={`rail-btn${active ? ' is-active' : ''}${shown === id ? ' is-open' : ''}`}
                 data-step={id}
                 aria-current={active ? 'step' : undefined}
                 aria-disabled={enabled ? undefined : true}
                 onClick={() => {
-                  if (id === 'home') onHome();
+                  if (id === 'home') onSelect('home');
                   else if (enabled && !active) onSelect(id);
                 }}
               >
@@ -212,11 +272,43 @@ export function StepRail({ current, isEnabled, onSelect, onHome }: StepRailProps
                   </span>
                   <span className="rail-label">{label}</span>
                 </span>
+                {count > 0 && (
+                  // Keyed on the count so a new count replays the pop.
+                  <span key={count} className="rail-badge" aria-hidden="true">
+                    {badgeText(count)}
+                  </span>
+                )}
               </button>
             </li>
           );
         })}
       </ol>
+      {account && (
+        <div
+          className="rail-account"
+          role="group"
+          aria-label="Account"
+          style={{ '--i': items.length } as CSSProperties}
+        >
+          <span className="rail-role">{roleLabel(account.role)}</span>
+          <button
+            type="button"
+            className="rail-btn rail-signout"
+            aria-label={`Sign out (${roleLabel(account.role)})`}
+            aria-disabled={account.busy || undefined}
+            onClick={() => {
+              if (!account.busy) account.onSignOut();
+            }}
+          >
+            <span className="rail-pill">
+              <span className="rail-icon">
+                <SignOutIcon size={18} />
+              </span>
+              <span className="rail-label">{account.busy ? 'Signing out…' : 'Sign out'}</span>
+            </span>
+          </button>
+        </div>
+      )}
     </nav>
   );
 }

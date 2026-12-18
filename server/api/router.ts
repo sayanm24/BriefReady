@@ -17,8 +17,8 @@ import {
 } from './briefs';
 import { ApiError, type Ctx } from './context';
 import { seedDemo } from './demo';
-import { createJob, takeJob } from './jobs';
-import { setRole } from './users';
+import { acceptBrief, createJob, takeJob } from './jobs';
+import { markSeen, setRole } from './users';
 
 const RoleSchema = z.enum(['freelancer', 'client']);
 const id = z.string().min(1).max(128);
@@ -53,6 +53,11 @@ const ROUTES: Record<string, Route> = {
     createJob,
   ),
   'jobs/take': route(z.object({ jobId: id }), takeJob),
+  'jobs/accept': route(z.object({ ...BriefRef, as: z.literal('client').optional() }), acceptBrief),
+  'users/seen': route(z.object({ what: z.enum(['jobs', 'inbox']) }), (ctx, input, token) => {
+    if (token.anonymous) throw new ApiError(400, 'Sign in to save what you have seen.');
+    return markSeen(ctx, input);
+  }),
   'briefs/send': route(
     z.object({
       ...BriefRef,

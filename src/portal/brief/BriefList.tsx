@@ -18,11 +18,11 @@ export function BriefList() {
   return (
     <section>
       <PageHead
-        title={isClient ? 'Inbox' : 'My briefs'}
+        title={isClient ? 'Inbox' : 'My jobs'}
         lede={
           isClient
             ? 'Briefs freelancers sent you. Answer their questions and approve the final brief.'
-            : 'Jobs you took, from draft to approved.'
+            : 'Jobs you took. Open a draft to continue its brief, or a sent one to follow it.'
         }
       />
       {briefs.error && <Notice tone="error">{briefs.error}</Notice>}
@@ -50,6 +50,7 @@ export function BriefList() {
                 <span className="portal-item-meta">
                   {isClient ? `From ${b.freelancerName}` : `For ${b.clientName}`} · updated{' '}
                   {formatDate(b.updatedAt)}
+                  {!isClient && b.status === 'draft' ? ' · continue the brief' : ''}
                 </span>
               </a>
             </li>

@@ -1,9 +1,10 @@
 // The freelancer reviews a taken job with the existing review workspace, then sends it.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { WorkspaceState } from '../../../shared/briefModel';
 import type { BriefDoc } from '../../../shared/flow/types';
 import type { AnalyzeResult } from '../../../shared/types';
 import { analyzeText } from '../../api/analyzeClient';
+import { ScanScreen, SCAN_MIN_MS } from '../../components/PasteScreen';
 import { callApi } from '../../firebase/api';
 import { useLiveDoc } from '../../firebase/live';
 import { Workspace } from '../../workspace/Workspace';
@@ -65,6 +66,30 @@ export function ReviewJob({ briefId }: { briefId: string }) {
   const review = useReview(isDraft ? (brief.data?.sourceText ?? null) : null);
   const send = useAction();
   const [workspaceKey, setWorkspaceKey] = useState(0);
+  // The scan plays for at least SCAN_MIN_MS each time a draft job is opened (mount or new briefId).
+  // "Start over" only bumps workspaceKey, so it does not replay it.
+  const [minPassed, setMinPassed] = useState(false);
+  useEffect(() => {
+    setMinPassed(false);
+    if (!isDraft) return;
+    const id = window.setTimeout(() => setMinPassed(true), SCAN_MIN_MS);
+    return () => window.clearTimeout(id);
+  }, [briefId, isDraft]);
+  const scanning = isDraft && !review.error && (!review.result || !minPassed);
+
+  // The scan text holds focus while scanning; move it to the page heading once the scan is removed.
+  const sectionRef = useRef<HTMLElement>(null);
+  const wasScanning = useRef(false);
+  useEffect(() => {
+    if (wasScanning.current && !scanning) {
+      const heading = sectionRef.current?.querySelector<HTMLElement>('.portal-title');
+      if (heading) {
+        heading.tabIndex = -1;
+        heading.focus({ preventScroll: true });
+      }
+    }
+    wasScanning.current = scanning;
+  }, [scanning]);
 
   if (brief.loading) return <p className="portal-loading">Loading…</p>;
   if (!brief.data) return <Notice tone="error">That brief was not found.</Notice>;
@@ -83,10 +108,10 @@ export function ReviewJob({ briefId }: { briefId: string }) {
     });
 
   return (
-    <section className="portal-review">
+    <section ref={sectionRef} className="portal-review">
       <p className="portal-back">
         <a href="#/briefs">
-          <span aria-hidden="true">←</span> My briefs
+          <span aria-hidden="true">←</span> My jobs
         </a>
       </p>
       <PageHead
@@ -101,12 +126,8 @@ export function ReviewJob({ briefId }: { briefId: string }) {
           </button>
         </Notice>
       )}
-      {!review.result && !review.error && (
-        <p className="portal-loading" role="status">
-          Reviewing the request…
-        </p>
-      )}
-      {review.result && (
+      {scanning && <ScanScreen text={brief.data.sourceText} result={review.result} from={null} />}
+      {!scanning && review.result && (
         <Workspace
           key={workspaceKey}
           original={brief.data.sourceText}

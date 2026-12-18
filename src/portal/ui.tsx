@@ -1,6 +1,6 @@
 // Small shared pieces for the portal screens.
 import type { ReactNode } from 'react';
-import type { BriefStatus, JobStatus } from '../../shared/flow/types';
+import type { BriefDoc, BriefStatus, JobStatus } from '../../shared/flow/types';
 import { BRIEF_STATUS_LABELS, JOB_STATUS_LABELS } from '../../shared/flow/types';
 
 export function Notice({
@@ -27,9 +27,21 @@ export function BriefStatusChip({ status }: { status: BriefStatus }) {
 export function JobStatusChip({ status, mine }: { status: JobStatus; mine?: boolean }) {
   return (
     <span className={`chip chip-job-${status}`}>
-      {status === 'taken' && mine ? 'Taken by you' : JOB_STATUS_LABELS[status]}
+      {mine ? (status === 'taken' ? 'Assigned to you' : 'Taken by you') : JOB_STATUS_LABELS[status]}
     </span>
   );
+}
+
+/** Whether the client accepted this brief, or closed it by accepting another one. */
+export function AcceptedChip({ brief }: { brief: Pick<BriefDoc, 'status' | 'acceptedAt'> }) {
+  if (brief.acceptedAt) return <span className="chip chip-accepted">Accepted</span>;
+  if (brief.status === 'declined') return <span className="chip chip-declined">Closed</span>;
+  return null;
+}
+
+/** "New" marker for items that arrived after the user last looked. */
+export function NewChip() {
+  return <span className="chip chip-new">New</span>;
 }
 
 export function PageHead({

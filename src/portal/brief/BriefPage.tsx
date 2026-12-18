@@ -3,11 +3,14 @@
 import { useId, useMemo, useState, type FormEvent } from 'react';
 import { waitingFor } from '../../../shared/flow/approvals';
 import { buildFinalBrief, type QuestionWithId } from '../../../shared/flow/finalBrief';
-import type { BriefDoc, Role } from '../../../shared/flow/types';
+import type { BriefDoc, JobDoc, Role } from '../../../shared/flow/types';
 import { callApi } from '../../firebase/api';
+import { useLiveDoc } from '../../firebase/live';
 import { useSession } from '../../firebase/sessionContext';
+import { AcceptBrief, canAccept } from '../client/AcceptBrief';
+import { jobRef } from '../queries';
 import { formatDate, formatDateTime, useAction } from '../actions';
-import { BriefStatusChip, Notice, PageHead } from '../ui';
+import { AcceptedChip, BriefStatusChip, Notice, PageHead } from '../ui';
 import { ChangesEditor } from './ChangesEditor';
 import { FinalBriefView } from './FinalBriefView';
 import { QuestionStatusTag } from './QuestionStatusTag';
@@ -96,6 +99,17 @@ function StatusBanner({
           {view === 'client' && (
             <p>The freelancer is updating the brief. You can still answer questions.</p>
           )}
+        </div>
+      );
+    case 'declined':
+      return (
+        <div className="status-banner status-banner-declined">
+          <p>
+            <strong>Closed.</strong>{' '}
+            {view === 'client'
+              ? 'You accepted another freelancer for this job, so this brief is closed.'
+              : 'The client chose another freelancer for this job. This brief is closed.'}
+          </p>
         </div>
       );
     case 'approved':
@@ -239,6 +253,8 @@ function QuestionsPanel({ briefId, questions, view, locked }: QuestionsPanelProp
 export function BriefPage({ briefId }: { briefId: string }) {
   const { view } = useSession();
   const { brief, questions, versions, loading, error } = useBrief(briefId);
+  const jobId = brief?.jobId ?? null;
+  const job = useLiveDoc<JobDoc>(jobId ? jobRef(jobId) : null, jobId ?? 'no-job');
   const final = useMemo(
     () => (brief ? buildFinalBrief(brief.title, brief.points, questions) : null),
     [brief, questions],
@@ -247,22 +263,40 @@ export function BriefPage({ briefId }: { briefId: string }) {
   if (loading) return <p className="portal-loading">Loading brief…</p>;
   if (!brief || !final || !view)
     return <Notice tone="error">{error ?? 'That brief was not found.'}</Notice>;
-  const locked = brief.status === 'approved';
+  const locked = brief.status === 'approved' || brief.status === 'declined';
+  const showAccept = view === 'client' && canAccept(brief, job.data);
   const party = view === 'freelancer' ? `For ${brief.clientName}` : `From ${brief.freelancerName}`;
 
   return (
     <section className="brief-page">
       <p className="portal-back">
-        <a href="#/briefs">
-          <span aria-hidden="true">←</span> {view === 'freelancer' ? 'My briefs' : 'Inbox'}
+        <a href={view === 'freelancer' ? '#/briefs' : '#/inbox'}>
+          <span aria-hidden="true">←</span> {view === 'freelancer' ? 'My jobs' : 'Inbox'}
         </a>
       </p>
       <PageHead title={brief.title} lede={party}>
         <BriefStatusChip status={brief.status} />
+        <AcceptedChip brief={brief} />
       </PageHead>
       <div aria-live="polite">
         <StatusBanner briefId={briefId} brief={brief} view={view} clear={clearCount(questions)} />
+        {brief.acceptedAt && brief.status !== 'approved' && (
+          <Notice>
+            {view === 'client'
+              ? `You accepted ${brief.freelancerName} for this job.`
+              : 'The client accepted your brief for this job.'}
+          </Notice>
+        )}
       </div>
+      {showAccept && (
+        <div className="status-banner status-banner-accept">
+          <p>
+            Like this brief? Accept {brief.freelancerName} to give them the job. You can still
+            answer questions and approve afterwards.
+          </p>
+          <AcceptBrief briefId={briefId} freelancerName={brief.freelancerName} />
+        </div>
+      )}
 
       {view === 'freelancer' && brief.status === 'changes_requested' && (
         <ChangesEditor briefId={briefId} brief={brief} />

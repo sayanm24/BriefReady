@@ -27,7 +27,7 @@ import { unsupportedFacts } from '../../shared/trust/factTokens';
 import { trustCheck } from '../../shared/trust/trustCheck';
 import type { ReviewItem } from '../../shared/types';
 import { actorFor, ApiError, requireRole, sameWorld, type Actor, type Ctx } from './context';
-import { expiry } from './jobs';
+import { expiry, planAccept } from './jobs';
 
 const MAX_QUESTIONS = 15;
 
@@ -115,6 +115,8 @@ export async function sendBrief(ctx: Ctx, input: SendInput) {
   const actor = actorFor(ctx, 'freelancer');
   requireRole(actor, 'freelancer');
   return inBrief(ctx, actor, input.briefId, (tx, l) => {
+    if (l.brief.status === 'declined')
+      throw new ApiError(409, 'This brief was closed: the client chose another freelancer.');
     if (l.brief.status !== 'draft') throw new ApiError(409, 'This brief was already sent.');
     const checked = trustCheck(l.brief.sourceText, {
       title: null,
@@ -159,7 +161,14 @@ export async function sendBrief(ctx: Ctx, input: SendInput) {
       versionDoc(brief, questions, 1, 'sent', 'freelancer', ctx.now),
       ctx.now,
     );
-    tx.update(l.ref, { title, points, status, currentVersion: 1, updatedAt: ctx.now });
+    tx.update(l.ref, {
+      title,
+      points,
+      status,
+      currentVersion: 1,
+      sentAt: ctx.now,
+      updatedAt: ctx.now,
+    });
     return { status, questions: questions.length };
   });
 }
@@ -252,8 +261,14 @@ export async function continueAsTbc(ctx: Ctx, input: { briefId: string; question
 
 export async function approveBrief(ctx: Ctx, input: { briefId: string; as?: Role }) {
   const actor = actorFor(ctx, input.as);
-  return inBrief(ctx, actor, input.briefId, (tx, l) => {
+  return inBrief(ctx, actor, input.briefId, async (tx, l) => {
     const { approvals, locked } = applyApproval(l.brief, actor.role, ctx.now);
+    // Approving a job brief that was not accepted yet accepts it first (reads before writes).
+    const accept =
+      actor.role === 'client' && l.brief.jobId && !l.brief.acceptedAt
+        ? await planAccept(tx, ctx, { ...l.brief, id: l.ref.id })
+        : null;
+    accept?.write();
     if (!locked) {
       tx.update(l.ref, { approvals, updatedAt: ctx.now });
       return { locked: false };

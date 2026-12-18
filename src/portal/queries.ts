@@ -20,11 +20,11 @@ export function freelancerJobsQuery(who: Who): Query {
     : query(collection(db, 'jobs'), where('status', '==', 'open'), demoOwner(who));
 }
 
-/** Real freelancers also see jobs they already took (taken jobs are not open). */
+/** Real freelancers also see jobs they took (an accepted job is no longer open). */
 export function takenByMeQuery(who: Who): Query | null {
   return who.isDemo
     ? null
-    : query(collection(db, 'jobs'), where('freelancerId', '==', who.uid), demoOwner(who));
+    : query(collection(db, 'jobs'), where('takenBy', 'array-contains', who.uid), demoOwner(who));
 }
 
 export function clientJobsQuery(who: Who): Query {
@@ -40,6 +40,7 @@ export function myBriefsQuery(who: Who): Query {
 }
 
 export const jobRef = (id: string) => doc(db, 'jobs', id);
+export const userRef = (uid: string) => doc(db, 'users', uid);
 export const briefRef = (id: string) => doc(db, 'briefs', id);
 export const questionsQuery = (briefId: string) => collection(db, 'briefs', briefId, 'questions');
 export const versionsQuery = (briefId: string) => collection(db, 'briefs', briefId, 'versions');

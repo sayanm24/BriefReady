@@ -29,6 +29,8 @@ export function statusAfterAnswers(questions: QuestionDoc[]): BriefStatus {
 export function assertNotLocked(brief: Pick<BriefDoc, 'status'>): void {
   if (brief.status === 'approved')
     throw new FlowError('This brief is approved and locked. It can no longer change.');
+  if (brief.status === 'declined')
+    throw new FlowError('This brief was closed: the client chose another freelancer.');
 }
 
 export interface ApprovalResult {

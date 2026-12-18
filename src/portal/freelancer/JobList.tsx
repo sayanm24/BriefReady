@@ -3,6 +3,7 @@ import type { JobDoc } from '../../../shared/flow/types';
 import { useLiveQuery } from '../../firebase/live';
 import { useSession } from '../../firebase/sessionContext';
 import { filterJobs, type JobFilter } from '../../../shared/flow/filterJobs';
+import { takersOf } from '../../../shared/flow/jobFlow';
 import { freelancerJobsQuery, takenByMeQuery } from '../queries';
 import { formatDate } from '../actions';
 import { JobStatusChip, Notice, PageHead } from '../ui';
@@ -28,7 +29,7 @@ export function JobList() {
     <section aria-labelledby="jobs-title">
       <PageHead
         title="Find jobs"
-        lede="Client requests waiting for a freelancer. Take one to turn it into a brief."
+        lede="Client requests waiting for a freelancer. Take one to turn it into a brief; other freelancers may send one too."
       />
       <div className="portal-filters">
         <div className="portal-field">
@@ -77,7 +78,7 @@ export function JobList() {
               <a className="portal-item card" href={`#/jobs/${job.id}`}>
                 <span className="portal-item-head">
                   <span className="portal-item-title">{job.title}</span>
-                  <JobStatusChip status={job.status} mine={job.freelancerId === uid} />
+                  <JobStatusChip status={job.status} mine={takersOf(job).includes(uid)} />
                 </span>
                 <span className="portal-item-text">{job.message}</span>
                 <span className="portal-item-meta">

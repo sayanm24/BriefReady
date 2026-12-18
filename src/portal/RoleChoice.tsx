@@ -1,7 +1,8 @@
 import type { Role } from '../../shared/flow/types';
 import { callApi } from '../firebase/api';
 import { useSession } from '../firebase/sessionContext';
-import { HOME_FOR, navigate } from './router';
+import { setHomeRole } from '../home/homeSession';
+import { goHome } from './router';
 import { useAction } from './actions';
 
 /** Asked once after a real sign-up; the API saves the role and it cannot be changed later. */
@@ -13,7 +14,8 @@ export function RoleChoice() {
     action.run(async () => {
       const name = user ? sessionStorage.getItem(`briefready.name.${user.uid}`) : null;
       await callApi('users/role', name ? { role, name } : { role });
-      navigate(HOME_FOR[role]);
+      setHomeRole(role);
+      goHome();
     });
 
   return (

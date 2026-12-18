@@ -14,6 +14,7 @@
     "format:check": "prettier --check .",
     "evaluate": "tsx scripts/evaluate.ts",
     "judge": "tsx scripts/judgeScore.ts",
+    "seed:judges": "tsx scripts/seedJudgeAccounts.ts",
     "test:emulator": "firebase emulators:exec --only auth,firestore --project demo-briefready \"vitest run --config vitest.emulator.config.mts\"",
     "dev:paste": "concurrently -n api,web -c blue,yellow \"tsx watch server/dev.ts\" \"vite\""
   },
