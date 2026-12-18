@@ -7,6 +7,20 @@
   align-content: start;
   padding-block: var(--space-5);
 }
+/* Wraps the portal screen; same spacing as when its parts sat directly in .home-portal. */
+.home-portal-body {
+  /* Holds the hidden scroll target (position:absolute) at the top of the list. */
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-content: start;
+}
+/* Below the scroll intro: at least one screen tall, so the jump to the list is never cut short. */
+.home-portal-body.has-intro {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
 .home-portal-title {
   margin: 0;
   font-family: var(--font-heading);

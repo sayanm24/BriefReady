@@ -8,6 +8,7 @@ import { clientJobsQuery, myBriefsQuery } from '../queries';
 import { formatDate } from '../actions';
 import { useSeenOnMount } from '../useSeen';
 import { AcceptedChip, BriefStatusChip, JobStatusChip, NewChip, Notice, PageHead } from '../ui';
+import { InboxUpdates } from '../InboxUpdates';
 import { AcceptBrief, canAccept } from './AcceptBrief';
 
 type Brief = BriefDoc & { id: string };
@@ -63,6 +64,7 @@ export function ClientInbox() {
             ? `${newCount} new ${newCount === 1 ? 'brief' : 'briefs'}`
             : ''}
       </p>
+      {!loading && <InboxUpdates briefs={briefs.data} role="client" seenBefore={seenBefore} />}
       {loading ? (
         <p className="portal-loading">Loading…</p>
       ) : groups.length === 0 ? (

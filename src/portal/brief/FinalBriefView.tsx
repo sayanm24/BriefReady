@@ -13,9 +13,9 @@ export function FinalBriefView({
   headingLevel = 2,
 }: {
   brief: FinalBrief;
-  headingLevel?: 2 | 3;
+  headingLevel?: 2 | 3 | 4;
 }) {
-  const H = headingLevel === 2 ? 'h2' : 'h3';
+  const H = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
   if (brief.sections.length === 0) return <p className="portal-empty">No points yet.</p>;
   return (
     <div className="final-brief">

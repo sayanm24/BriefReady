@@ -1,8 +1,10 @@
 // Live "new" counts for the home rail (lazy chunk, renders nothing).
 // Freelancer: open jobs posted since the last Inbox visit. Client: briefs sent since the last visit.
+// Both: brief updates (answers, follow-ups, approvals) since the last Inbox visit.
 import { useEffect, useRef } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
 import { onSnapshot, type Unsubscribe } from 'firebase/firestore';
+import { unreadActivity } from '../../shared/flow/activity';
 import { isUnreadBrief, isUnreadJob } from '../../shared/flow/jobFlow';
 import type { BriefDoc, JobDoc, Role, UserDoc } from '../../shared/flow/types';
 import type { RailItemId } from '../components/StepRail';
@@ -41,10 +43,11 @@ export default function RailBadges({
       let briefs: BriefDoc[] = [];
       const emit = () => {
         if (!seenLoaded) return;
+        const updates = unreadActivity(briefs, role, seen?.inbox);
         const inbox =
-          role === 'freelancer'
+          (role === 'freelancer'
             ? jobs.filter((j) => isUnreadJob(j, user.uid, seen?.jobs)).length
-            : briefs.filter((b) => isUnreadBrief(b, seen?.inbox)).length;
+            : briefs.filter((b) => isUnreadBrief(b, seen?.inbox)).length) + updates;
         report.current({ inbox });
       };
       // A failed listener just leaves the badge at its last count.
@@ -72,17 +75,16 @@ export default function RailBadges({
             ignore,
           ),
         );
-      else
-        stops.push(
-          onSnapshot(
-            myBriefsQuery(who),
-            (snap) => {
-              briefs = snap.docs.map((d) => d.data() as BriefDoc);
-              emit();
-            },
-            ignore,
-          ),
-        );
+      stops.push(
+        onSnapshot(
+          myBriefsQuery(who),
+          (snap) => {
+            briefs = snap.docs.map((d) => d.data() as BriefDoc);
+            emit();
+          },
+          ignore,
+        ),
+      );
     });
 
     return () => {

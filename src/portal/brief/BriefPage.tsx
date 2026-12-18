@@ -2,8 +2,12 @@
 // version history with compare.
 import { useId, useMemo, useState, type FormEvent } from 'react';
 import { waitingFor } from '../../../shared/flow/approvals';
-import { buildFinalBrief, type QuestionWithId } from '../../../shared/flow/finalBrief';
-import type { BriefDoc, JobDoc, Role } from '../../../shared/flow/types';
+import {
+  allQuestionsSettled,
+  buildFinalBrief,
+  type QuestionWithId,
+} from '../../../shared/flow/finalBrief';
+import type { BriefDoc, FinalBrief, JobDoc, Role } from '../../../shared/flow/types';
 import { callApi } from '../../firebase/api';
 import { useLiveDoc } from '../../firebase/live';
 import { useSession } from '../../firebase/sessionContext';
@@ -12,7 +16,7 @@ import { jobRef } from '../queries';
 import { formatDate, formatDateTime, useAction } from '../actions';
 import { AcceptedChip, BriefStatusChip, Notice, PageHead } from '../ui';
 import { ChangesEditor } from './ChangesEditor';
-import { FinalBriefView } from './FinalBriefView';
+import { ApprovalChecklist, DetailsStage, StageHead } from './BriefStages';
 import { QuestionStatusTag } from './QuestionStatusTag';
 import { clearCount, useBrief } from './useBrief';
 import { VersionPanel } from './VersionPanel';
@@ -181,6 +185,101 @@ function RequestChanges({ briefId }: { briefId: string }) {
   );
 }
 
+/** Freelancer: ask the client a follow-up on an answer that still leaves something unclear. */
+function FollowUpForm({ briefId, questionId }: { briefId: string; questionId: string }) {
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState('');
+  const action = useAction();
+  const id = useId();
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    void action.run(async () => {
+      await callApi('briefs/follow-up', { briefId, questionId, text });
+      setText('');
+      setOpen(false);
+    });
+  };
+
+  if (!open)
+    return (
+      <button
+        type="button"
+        className="btn btn-small qa-followup-open"
+        onClick={() => setOpen(true)}
+      >
+        Ask a follow-up
+      </button>
+    );
+  return (
+    <form onSubmit={submit} className="portal-form qa-followup-form">
+      <div className="portal-field">
+        <label className="field-label" htmlFor={id}>
+          What is still unclear in this answer?
+        </label>
+        <textarea
+          id={id}
+          className="textarea portal-textarea"
+          rows={2}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          maxLength={400}
+          placeholder="For example: Which date in March should the site go live?"
+        />
+      </div>
+      {action.error && (
+        <p className="message-error" role="alert">
+          {action.error}
+        </p>
+      )}
+      <div className="portal-actions">
+        <button type="submit" className="btn" disabled={action.busy || text.trim().length < 5}>
+          {action.busy ? 'Sending…' : 'Send follow-up'}
+        </button>
+        <button type="button" className="btn" onClick={() => setOpen(false)}>
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
+}
+
+/** Stage 3: every point (before / after the Q&A) and where the sign-off stands. */
+function ChecklistStage({
+  brief,
+  questions,
+  final,
+}: {
+  brief: BriefDoc;
+  questions: QuestionWithId[];
+  final: FinalBrief;
+}) {
+  const v = brief.currentVersion;
+  const approved = brief.status === 'approved';
+  return (
+    <ApprovalChecklist
+      n={3}
+      final={final}
+      signOff={[
+        { done: brief.status !== 'draft', label: 'Brief sent to the client' },
+        {
+          done: allQuestionsSettled(questions),
+          label: `All questions answered (${clearCount(questions)})`,
+        },
+        {
+          done: approved || brief.approvals.freelancer?.version === v,
+          label: `Freelancer approved version ${v}`,
+        },
+        {
+          done: approved || brief.approvals.client?.version === v,
+          label: `Client approved version ${v}`,
+        },
+        { done: approved, label: 'Brief locked as final' },
+      ]}
+    />
+  );
+}
+
 interface QuestionsPanelProps {
   briefId: string;
   questions: QuestionWithId[];
@@ -192,13 +291,19 @@ function QuestionsPanel({ briefId, questions, view, locked }: QuestionsPanelProp
   const tbc = useAction();
   if (questions.length === 0) return null;
   return (
-    <section className="card portal-panel" aria-labelledby="qa-title">
-      <h2 id="qa-title" className="portal-subtitle">
+    <section className="card portal-panel brief-stage" aria-labelledby="qa-title">
+      <StageHead n={2} id="qa-title">
         Questions and answers <span className="muted">({clearCount(questions)})</span>
-      </h2>
+      </StageHead>
       <ol className="qa-list" aria-live="polite">
         {questions.map((q) => (
           <li key={q.id} className="qa-item">
+            {q.followsUp && (
+              <p className="qa-followup-of">
+                Follow-up on:{' '}
+                {questions.find((p) => p.id === q.followsUp)?.text ?? 'an earlier answer'}
+              </p>
+            )}
             <p className="qa-question">
               {q.text} <QuestionStatusTag status={q.status} />
               {q.status === 'not_decided' && q.acceptedAsTbc && (
@@ -237,6 +342,9 @@ function QuestionsPanel({ briefId, questions, view, locked }: QuestionsPanelProp
               >
                 Continue with this as To be confirmed
               </button>
+            )}
+            {view === 'freelancer' && q.answers.length > 0 && !locked && (
+              <FollowUpForm briefId={briefId} questionId={q.id} />
             )}
           </li>
         ))}
@@ -303,14 +411,10 @@ export function BriefPage({ briefId }: { briefId: string }) {
       )}
 
       {brief.status !== 'draft' && (
-        <div className="brief-grid">
-          <section className="card portal-panel" aria-labelledby="current-title">
-            <h2 id="current-title" className="portal-subtitle">
-              {locked ? 'Final brief' : 'Brief so far'}
-            </h2>
-            <FinalBriefView brief={final} headingLevel={3} />
-          </section>
+        <div className="brief-stages">
+          <DetailsStage brief={brief} view={view} />
           <QuestionsPanel briefId={briefId} questions={questions} view={view} locked={locked} />
+          <ChecklistStage brief={brief} questions={questions} final={final} />
         </div>
       )}
 

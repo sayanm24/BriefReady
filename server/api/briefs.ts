@@ -2,6 +2,7 @@
 // transaction, checks who is acting, and writes a new version when the brief content settles.
 import type { DocumentReference, Transaction } from 'firebase-admin/firestore';
 import type { Priority } from '../../shared/categories';
+import { addActivity, type Activity } from '../../shared/flow/activity';
 import { answerToPoint } from '../../shared/flow/answerPoint';
 import {
   applyApproval,
@@ -181,6 +182,7 @@ function afterQuestionChange(
   questions: QuestionWithId[],
   points: Point[],
   now: number,
+  notice?: Activity,
 ) {
   // While a change request is open, the freelancer decides when it is ready again.
   const status =
@@ -188,6 +190,7 @@ function afterQuestionChange(
   const brief: BriefDoc = { ...l.brief, points, status };
   const update: Partial<BriefDoc> = { points, status, updatedAt: now };
   if (hasAnyApproval(l.brief.approvals)) update.approvals = approvalsAfterChange();
+  if (notice) update.activity = addActivity(l.brief.activity, notice);
   if (status === 'ready') {
     const n = l.brief.currentVersion + 1;
     writeVersion(tx, l, actor, versionDoc(brief, questions, n, 'answers', actor.role, now), now);
@@ -239,7 +242,12 @@ export async function answerQuestion(
     const points = l.brief.points.filter((p) => p.questionId !== q.id);
     if (point) points.push(point);
     const questions = l.questions.map((x) => (x.id === q.id ? updated : x));
-    const status = afterQuestionChange(tx, l, actor, questions, points, ctx.now);
+    const status = afterQuestionChange(tx, l, actor, questions, points, ctx.now, {
+      kind: 'answered',
+      for: 'freelancer',
+      text: `The client answered: "${q.text.slice(0, 160)}"`,
+      at: ctx.now,
+    });
     return { questionStatus: updated.status, followUp: answer.followUp, status };
   });
 }
@@ -269,8 +277,24 @@ export async function approveBrief(ctx: Ctx, input: { briefId: string; as?: Role
         ? await planAccept(tx, ctx, { ...l.brief, id: l.ref.id })
         : null;
     accept?.write();
+    const v = l.brief.currentVersion;
+    const other: Role = actor.role === 'client' ? 'freelancer' : 'client';
+    const who = actor.role === 'client' ? 'The client' : l.brief.freelancerName;
+    const notice = (kind: 'approved' | 'locked'): Activity => ({
+      kind,
+      for: other,
+      text:
+        kind === 'locked'
+          ? `${who} approved version ${v}. The brief is approved by both and locked.`
+          : `${who} approved version ${v} of the brief.`,
+      at: ctx.now,
+    });
     if (!locked) {
-      tx.update(l.ref, { approvals, updatedAt: ctx.now });
+      tx.update(l.ref, {
+        approvals,
+        updatedAt: ctx.now,
+        activity: addActivity(l.brief.activity, notice('approved')),
+      });
       return { locked: false };
     }
     // Both approved the same version: store the final snapshot and lock.
@@ -294,6 +318,7 @@ export async function approveBrief(ctx: Ctx, input: { briefId: string; as?: Role
       lockedAt: ctx.now,
       changeRequest: null,
       updatedAt: ctx.now,
+      activity: addActivity(l.brief.activity, notice('locked')),
     });
     return { locked: true };
   });
@@ -422,6 +447,54 @@ export async function addQuestion(
     tx.set(l.ref.collection('questions').doc(id), { ...stored, ...expiry(actor, ctx.now) });
     editWorking(tx, l, actor, l.brief.points, [...l.questions, question], ctx.now);
     return { questionId: id };
+  });
+}
+
+/**
+ * The freelancer asks a follow-up on a question the client already answered. The new question
+ * opens the brief again (answering), and any approvals of the old version are cleared.
+ */
+export async function askFollowUp(
+  ctx: Ctx,
+  input: { briefId: string; questionId: string; text: string },
+) {
+  const actor = actorFor(ctx, 'freelancer');
+  requireRole(actor, 'freelancer');
+  const text = input.text.trim();
+  if (text.length < 5) throw new ApiError(400, 'Write the follow-up question for the client.');
+  return inBrief(ctx, actor, input.briefId, (tx, l) => {
+    assertNotLocked(l.brief);
+    if (l.brief.status === 'draft') throw new ApiError(400, 'This brief has not been sent yet.');
+    const parent = l.questions.find((x) => x.id === input.questionId);
+    if (!parent) throw new ApiError(404, 'That question was not found.');
+    if (parent.answers.length === 0)
+      throw new ApiError(400, 'The client has not answered this question yet.');
+    if (l.questions.length >= MAX_QUESTIONS)
+      throw new ApiError(400, 'This brief already has 15 questions.');
+    const order = Math.max(-1, ...l.questions.map((q) => q.order)) + 1;
+    const question: QuestionWithId = {
+      id: `q${order + 1}-${ctx.now.toString(36)}`,
+      text: text.slice(0, 400),
+      why: `Follow-up on your answer to: "${parent.text.slice(0, 300)}"`,
+      priority: parent.priority,
+      pointId: null,
+      alsoFor: [],
+      order,
+      status: 'open',
+      answers: [],
+      acceptedAsTbc: false,
+      followsUp: parent.id,
+    };
+    const { id, ...stored } = question;
+    tx.set(l.ref.collection('questions').doc(id), { ...stored, ...expiry(actor, ctx.now) });
+    const questions = [...l.questions, question];
+    const status = afterQuestionChange(tx, l, actor, questions, l.brief.points, ctx.now, {
+      kind: 'follow_up',
+      for: 'client',
+      text: `${l.brief.freelancerName} asked a follow-up question: "${text.slice(0, 160)}"`,
+      at: ctx.now,
+    });
+    return { questionId: id, status };
   });
 }
 

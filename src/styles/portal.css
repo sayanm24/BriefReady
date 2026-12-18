@@ -802,7 +802,24 @@ a.portal-item:focus-visible {
   }
   .final-page .card {
     box-shadow: none;
-    border: 0;
+    border: 1px solid #d9dde6;
+  }
+  /* Keep the blue stage frames, pills and ticks in the PDF. */
+  .final-page {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .final-page .brief-stage {
+    border-left: 5px solid var(--color-blue);
+    break-inside: auto;
+  }
+  .final-page .brief-stage-head,
+  .final-page .qa-item,
+  .final-page .brief-checklist li {
+    break-inside: avoid;
+  }
+  .final-page .brief-stages {
+    gap: 14pt;
   }
 }
 
@@ -935,4 +952,138 @@ a.portal-item:focus-visible {
   .portal-switch-btn {
     transition: none;
   }
+}
+
+/* Follow-up question on an answered question (freelancer, BriefPage). */
+.qa-followup-open {
+  margin-top: var(--space-2, 0.5rem);
+}
+.qa-followup-form {
+  margin-top: var(--space-2, 0.5rem);
+}
+.qa-followup-of {
+  margin: 0 0 0.25rem;
+  font-size: 0.85rem;
+  color: var(--color-muted, #5b6478);
+  border-left: 3px solid var(--color-orange);
+  padding-left: 0.5rem;
+}
+
+/* Brief page stages: 1 details, 2 questions and answers, 3 approval checklist (stacked). */
+.brief-stages {
+  display: grid;
+  gap: var(--space-5);
+}
+.brief-stage {
+  border-left: 5px solid var(--color-blue);
+}
+.brief-stage-head {
+  margin-bottom: var(--space-3, 0.75rem);
+}
+.brief-stage-head .portal-subtitle {
+  margin: 0;
+}
+.brief-stage-label {
+  display: inline-block;
+  margin-bottom: 0.35rem;
+  padding: 0.15rem 0.7rem;
+  border-radius: 999px;
+  background: var(--color-blue);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.brief-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-3, 0.75rem);
+  margin: 0;
+}
+.brief-details dt {
+  font-size: 0.8rem;
+  color: var(--color-muted, #5b6478);
+}
+.brief-details dd {
+  margin: 0.1rem 0 0;
+  font-weight: 600;
+}
+.brief-details-sub {
+  margin: var(--space-4, 1rem) 0 var(--space-2, 0.5rem);
+  font-size: var(--text-md, 1rem);
+}
+.brief-details-request {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--color-orange);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.03);
+  white-space: pre-wrap;
+}
+.brief-checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.brief-checklist li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--color-muted, #5b6478);
+}
+.brief-checklist li.is-done {
+  color: inherit;
+  font-weight: 600;
+}
+.brief-check-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  flex: none;
+  border-radius: 50%;
+  border: 2px solid var(--color-border-strong);
+  font-size: 0.8rem;
+  color: #fff;
+}
+.brief-checklist li.is-done .brief-check-mark {
+  background: var(--color-blue);
+  border-color: var(--color-blue);
+}
+
+/* Approval checklist groups: before Q&A, after Q&A, still to be confirmed. */
+.brief-check-group + .brief-check-group {
+  margin-top: var(--space-2, 0.5rem);
+}
+.brief-checklist li {
+  align-items: flex-start;
+}
+.brief-check-section {
+  color: var(--color-muted);
+  font-weight: 600;
+}
+.brief-checklist li.is-tbc {
+  color: inherit;
+}
+.brief-checklist li.is-tbc .brief-check-mark {
+  border-color: var(--color-orange);
+  background: var(--color-orange);
+}
+
+/* Inbox Updates: answers, follow-ups and approvals from the briefs. */
+.inbox-updates {
+  margin-bottom: var(--space-5, 1.5rem);
+}
+.inbox-update {
+  border-left: 5px solid var(--color-blue);
+}
+.inbox-update-follow_up {
+  border-left-color: var(--color-orange);
+}
+.inbox-update-approved,
+.inbox-update-locked {
+  border-left-color: #1f8a4c;
 }

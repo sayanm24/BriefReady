@@ -466,11 +466,17 @@ export function PasteScreen({
           />
         )}
         {showHero && <ClientIntro id={CLIENT_INTRO_ID} onPost={onPost ?? (() => {})} />}
-        {/* Not a heading: each screen below has its own h1. Scroll/focus target after route changes. */}
-        <p id={MAIN_HEADING_ID} tabIndex={-1} className="visually-hidden">
-          Your jobs and briefs
-        </p>
-        {main}
+        {/* With the intro above, keep a full screen of room below the jump target, so routes that
+            open on the list (My jobs) can scroll past the intro even while the list is loading. */}
+        <div className={showIntro ? 'home-portal-body has-intro' : 'home-portal-body'}>
+          {/* Not a heading: each screen below has its own h1. Scroll/focus target after route
+              changes. It is position:absolute, which in a grid sits at the grid's top edge, so it
+              must live in this wrapper (top = start of the list), not in <main> (top = the intro). */}
+          <p id={MAIN_HEADING_ID} tabIndex={-1} className="visually-hidden">
+            Your jobs and briefs
+          </p>
+          {main}
+        </div>
       </main>
     );
   }

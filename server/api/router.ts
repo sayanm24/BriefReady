@@ -8,6 +8,7 @@ import {
   addQuestion,
   answerQuestion,
   approveBrief,
+  askFollowUp,
   continueAsTbc,
   editPoint,
   finishChanges,
@@ -112,6 +113,10 @@ const ROUTES: Record<string, Route> = {
   'briefs/add-question': route(
     z.object({ ...BriefRef, text: z.string().max(500), why: z.string().max(500).optional() }),
     addQuestion,
+  ),
+  'briefs/follow-up': route(
+    z.object({ ...BriefRef, questionId: id, text: z.string().max(500) }),
+    askFollowUp,
   ),
   'briefs/finish-changes': route(z.object(BriefRef), finishChanges),
 };

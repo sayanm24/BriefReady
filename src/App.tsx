@@ -163,9 +163,10 @@ export function App() {
   const clientPath = onHomeRoute ? path : '/my-jobs';
   const showJobs = role === 'freelancer' && onHomeRoute;
 
-  // Client scroll intro: plays on the bare home page every time (Home in the rail, a reload).
-  // Other client screens (Post a job, My jobs, ...) open directly, without it.
-  const showClientIntro = !path;
+  // Client scroll intro: plays on the home page every time (rail click, reload). My jobs keeps the
+  // intro above the list but opens on the list itself; scrolling up plays the intro.
+  // Other client screens (Post a job, Inbox, ...) open directly, without it.
+  const showClientIntro = !path || path === '/my-jobs';
 
   // A client who navigates inside the workspace skips the intro and lands on its heading.
   useLayoutEffect(() => {
@@ -240,7 +241,11 @@ export function App() {
       if (id === 'home') {
         if (path) goHome();
         handleHome();
-      } else if (id === 'profile') navigate('/profile');
+      } else if (id === 'myJobs' && path === '/my-jobs')
+        document
+          .getElementById('paste-main-heading')
+          ?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      else if (id === 'profile') navigate('/profile');
       else navigate(CLIENT_PATH[id as keyof typeof CLIENT_PATH]);
       return;
     }
@@ -302,7 +307,7 @@ export function App() {
             onReady={handleReady}
             onPost={() => navigate('/post')}
             showIntro={showClientIntro}
-            showHero={!path}
+            showHero={showClientIntro}
             main={
               <Suspense fallback={<p className="home-portal-loading">Loading…</p>}>
                 <HomePortal path={clientPath} role="client" />

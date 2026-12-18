@@ -3,6 +3,7 @@ import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import {
   answerQuestion,
   approveBrief,
+  askFollowUp,
   continueAsTbc,
   finishChanges,
   requestChanges,
@@ -261,6 +262,43 @@ describe('answers, approvals and versions', () => {
     expect(changed.currentVersion).toBe(before + 1);
 
     await finishChanges(await ctxFor('free-1', user('freelancer')), { briefId });
+    expect((await briefDoc(briefId)).status).toBe('ready');
+  });
+
+  it('a follow-up after an answer reopens a ready brief and clears approvals', async () => {
+    const { briefId } = await sendFromJob('free-1', false);
+    const client = () => ctxFor('client-1', user('client'));
+    const free = () => ctxFor('free-1', user('freelancer'));
+    const qs = await questionDocs(briefId);
+    for (const q of qs) {
+      await answerQuestion(await client(), { briefId, questionId: q.id, notDecided: true });
+      await continueAsTbc(await free(), { briefId, questionId: q.id });
+    }
+    await approveBrief(await client(), { briefId });
+    const parent = qs[0] as QuestionDoc & { id: string };
+    await expect(
+      askFollowUp(await client(), { briefId, questionId: parent.id, text: 'Which exact date?' }),
+    ).rejects.toBeInstanceOf(ApiError);
+
+    const res = await askFollowUp(await free(), {
+      briefId,
+      questionId: parent.id,
+      text: 'Which exact date in March?',
+    });
+    expect(res.status).toBe('answering');
+    const reopened = await briefDoc(briefId);
+    expect(reopened.status).toBe('answering');
+    expect(reopened.approvals).toEqual({ freelancer: null, client: null });
+    const kinds = (reopened.activity ?? []).map((n) => [n.kind, n.for]);
+    expect(kinds).toContainEqual(['answered', 'freelancer']);
+    expect(kinds).toContainEqual(['approved', 'freelancer']);
+    expect(kinds).toContainEqual(['follow_up', 'client']);
+    const added = (await questionDocs(briefId)).find((q) => q.id === res.questionId);
+    expect(added?.followsUp).toBe(parent.id);
+    expect(added?.status).toBe('open');
+
+    await answerQuestion(await client(), { briefId, questionId: res.questionId, notDecided: true });
+    await continueAsTbc(await free(), { briefId, questionId: res.questionId });
     expect((await briefDoc(briefId)).status).toBe('ready');
   });
 

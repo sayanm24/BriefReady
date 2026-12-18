@@ -1,6 +1,7 @@
 // Shapes of the Round 3 records (Firestore documents and API payloads). Times are epoch milliseconds.
 import type { CategoryId, ItemStatus, Priority } from '../categories';
 import type { QuoteMatch } from '../types';
+import type { Activity } from './activity';
 
 export type Role = 'freelancer' | 'client';
 export type JobStatus = 'open' | 'taken' | 'closed';
@@ -98,6 +99,8 @@ export interface BriefDoc {
   acceptedAt?: number | null;
   declinedAt?: number | null;
   demoOwner: string | null;
+  /** Notices for the inboxes: answers, follow-ups, approvals (newest last, capped). */
+  activity?: Activity[];
 }
 
 export interface Answer {
@@ -120,6 +123,8 @@ export interface QuestionDoc {
   answers: Answer[];
   // The freelancer chose "Continue with this as To be confirmed" for a "Not decided yet" reply.
   acceptedAsTbc: boolean;
+  /** A follow-up the freelancer asked after an answer: the id of the answered question. */
+  followsUp?: string;
 }
 
 export type FinalEntrySource = 'request' | 'answer' | 'tbc';

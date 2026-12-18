@@ -3,7 +3,9 @@ import { briefFileName, finalBriefMarkdown } from '../../../shared/flow/finalMar
 import { useSession } from '../../firebase/sessionContext';
 import { formatDate } from '../actions';
 import { Notice, PageHead } from '../ui';
+import { ApprovalChecklist, DetailsStage, StageHead } from './BriefStages';
 import { FinalBriefView } from './FinalBriefView';
+import { QuestionStatusTag } from './QuestionStatusTag';
 import { useBrief } from './useBrief';
 
 function download(name: string, text: string, type: string) {
@@ -72,8 +74,60 @@ export function FinalBriefPage({ briefId }: { briefId: string }) {
       <p className="muted no-print">
         For the PDF, choose &ldquo;Save as PDF&rdquo; in the print window.
       </p>
-      <div className="card final-card">
-        <FinalBriefView brief={final} />
+      <div className="brief-stages">
+        <DetailsStage
+          brief={brief}
+          view={view ?? 'client'}
+          approvedOn={approvedOn}
+          version={finalVersion.n}
+        />
+        <section className="card portal-panel brief-stage" aria-labelledby="final-brief-title">
+          <StageHead n={2} id="final-brief-title">
+            Agreed brief
+          </StageHead>
+          <FinalBriefView brief={final} headingLevel={3} />
+        </section>
+        {finalVersion.questions.length > 0 && (
+          <section className="card portal-panel brief-stage" aria-labelledby="final-qa-title">
+            <StageHead n={3} id="final-qa-title">
+              Questions and answers
+            </StageHead>
+            <ol className="qa-list final-qa">
+              {finalVersion.questions.map((q, i) => (
+                <li key={i} className="qa-item">
+                  <p className="qa-question">
+                    {q.text} <QuestionStatusTag status={q.status} />
+                  </p>
+                  <p className="qa-answer">
+                    <span className="client-words">
+                      {q.answer ?? 'No answer: kept as To be confirmed'}
+                    </span>
+                  </p>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+        <ApprovalChecklist
+          n={finalVersion.questions.length > 0 ? 4 : 3}
+          final={final}
+          signOff={[
+            {
+              done: true,
+              label: `Brief sent to the client${brief.sentAt ? ` on ${formatDate(brief.sentAt)}` : ''}`,
+            },
+            { done: true, label: 'All questions answered or kept as To be confirmed' },
+            {
+              done: true,
+              label: `Freelancer (${brief.freelancerName}) approved version ${finalVersion.n}`,
+            },
+            {
+              done: true,
+              label: `Client (${brief.clientName}) approved version ${finalVersion.n}`,
+            },
+            { done: true, label: `Brief locked as final on ${approvedOn}` },
+          ]}
+        />
       </div>
     </section>
   );
