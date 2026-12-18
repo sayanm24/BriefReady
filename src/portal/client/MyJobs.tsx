@@ -1,4 +1,5 @@
 import type { BriefDoc, JobDoc } from '../../../shared/flow/types';
+import { jobStages } from '../../../shared/flow/jobStages';
 import { useLiveQuery } from '../../firebase/live';
 import { useSession } from '../../firebase/sessionContext';
 import { clientJobsQuery, myBriefsQuery } from '../queries';
@@ -16,8 +17,6 @@ export function MyJobs() {
   const sorted = [...jobs.data].sort((a, b) => b.createdAt - a.createdAt);
   const sentFor = (jobId: string) =>
     briefs.data.filter((b) => b.jobId === jobId && b.status !== 'draft');
-  const assignedName = (job: JobDoc) =>
-    job.briefId ? briefs.data.find((b) => b.id === job.briefId)?.freelancerName : undefined;
 
   return (
     <section>
@@ -38,22 +37,32 @@ export function MyJobs() {
         <ul className="portal-list">
           {sorted.map((job) => {
             const sent = sentFor(job.id);
-            const name = assignedName(job);
+            const stages = jobStages({ takenBy: job.takenBy, briefs: sent });
             return (
               <li key={job.id} className="portal-item card">
                 <span className="portal-item-head">
                   <span className="portal-item-title">{job.title}</span>
-                  <JobStatusChip status={job.status} />
+                  {job.status === 'closed' ? (
+                    <JobStatusChip status={job.status} />
+                  ) : (
+                    <span className="portal-stage-chips">
+                      {stages.open && <span className="chip chip-job-open">Open</span>}
+                      {stages.briefing > 0 && (
+                        <span className="chip chip-job-taken">Briefing · {stages.briefing}</span>
+                      )}
+                      {stages.awaiting > 0 && (
+                        <span className="chip chip-accepted">
+                          Awaiting approval · {stages.awaiting}
+                        </span>
+                      )}
+                      {job.status === 'taken' && !stages.briefing && !stages.awaiting && (
+                        <span className="chip chip-job-taken">Assigned</span>
+                      )}
+                    </span>
+                  )}
                 </span>
                 <span className="portal-item-text">{job.message}</span>
-                <span className="portal-item-meta">
-                  Posted {formatDate(job.createdAt)}
-                  {job.status === 'taken'
-                    ? ` · assigned to ${name ?? 'a freelancer'}`
-                    : briefs.loading
-                      ? ''
-                      : ` · ${sent.length === 0 ? 'no briefs yet' : `${sent.length} ${sent.length === 1 ? 'brief' : 'briefs'} received`}`}
-                </span>
+                <span className="portal-item-meta">Posted {formatDate(job.createdAt)}</span>
                 {sent.length > 0 && (
                   <a className="portal-item-link" href="#/inbox">
                     {job.status === 'taken' ? 'Open in inbox' : 'Compare briefs in inbox'}

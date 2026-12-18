@@ -13,6 +13,7 @@ import { FinalBriefPage } from './brief/FinalBriefPage';
 import { JobDetail } from './freelancer/JobDetail';
 import { JobList } from './freelancer/JobList';
 import { ReviewJob } from './freelancer/ReviewJob';
+import { Profile } from './Profile';
 
 export function screenFor(path: string, view: Role): ReactNode | null {
   const [, first, id, sub] = path.split('/');
@@ -29,5 +30,6 @@ export function screenFor(path: string, view: Role): ReactNode | null {
   if (first === 'briefs' && id && sub === 'final') return <FinalBriefPage briefId={id} />;
   if (first === 'briefs' && id) return <BriefPage briefId={id} />;
   if (first === 'briefs') return <BriefList />;
+  if (first === 'profile') return <Profile />;
   return null;
 }

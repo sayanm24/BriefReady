@@ -1,0 +1,71 @@
+/* Framed confirm dialog (native <dialog>). */
+.confirm-dialog {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  max-width: min(92vw, 26rem);
+  width: 100%;
+  overflow: visible;
+}
+.confirm-dialog::backdrop {
+  background: rgba(20, 33, 61, 0.45);
+}
+.confirm-card {
+  padding: var(--space-6);
+  background: var(--neu-bg);
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--neu-raised);
+  font-family: var(--font-ui);
+}
+.confirm-title {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  line-height: var(--leading-tight);
+}
+.confirm-text {
+  margin: 0 0 var(--space-5);
+  color: var(--color-muted);
+  font-size: var(--text-md);
+  line-height: var(--leading-normal);
+}
+.confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: flex-end;
+}
+.confirm-yes {
+  font-weight: var(--weight-bold);
+}
+@media (max-width: 480px) {
+  .confirm-actions .btn {
+    flex: 1 1 100%;
+  }
+}
+
+.confirm-dialog[open] .confirm-card {
+  animation: confirm-in 200ms ease-out;
+}
+.confirm-dialog[open]::backdrop {
+  animation: confirm-fade 200ms ease-out;
+}
+@keyframes confirm-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+@keyframes confirm-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .confirm-dialog[open] .confirm-card,
+  .confirm-dialog[open]::backdrop {
+    animation: none;
+  }
+}

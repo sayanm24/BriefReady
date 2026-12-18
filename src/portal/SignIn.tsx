@@ -9,6 +9,7 @@ import { auth } from '../firebase/client';
 import { useSession } from '../firebase/sessionContext';
 import { HOME_FOR, navigate } from './router';
 import { useAction } from './actions';
+import { TermsChecks, termsKey } from './TermsChecks';
 
 const DEMO_ACCOUNTS = [
   {
@@ -55,6 +56,8 @@ export function SignIn() {
   const [name, setName] = useState('');
   const [confirm, setConfirm] = useState('');
   const [confirmError, setConfirmError] = useState(false);
+  const [terms, setTerms] = useState({ terms: false, adult: false });
+  const [termsError, setTermsError] = useState(false);
   const action = useAction();
   const { startDemo } = useSession();
 
@@ -74,6 +77,11 @@ export function SignIn() {
       return;
     }
     setConfirmError(false);
+    if (mode === 'up' && !(terms.terms && terms.adult)) {
+      setTermsError(true);
+      return;
+    }
+    setTermsError(false);
     if (mode === 'in') {
       await signInWith(email, password);
       return;
@@ -82,6 +90,7 @@ export function SignIn() {
       try {
         const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
         if (name.trim()) sessionStorage.setItem(`briefready.name.${cred.user.uid}`, name.trim());
+        sessionStorage.setItem(termsKey(cred.user.uid), '1');
       } catch (err) {
         throw new Error(friendlyAuthError(err));
       }
@@ -195,6 +204,16 @@ export function SignIn() {
               )}
             </div>
           )}
+          {mode === 'up' && (
+            <TermsChecks
+              value={terms}
+              showError={termsError}
+              onChange={(next) => {
+                setTerms(next);
+                if (next.terms && next.adult) setTermsError(false);
+              }}
+            />
+          )}
           {action.error && (
             <p className="message-error" role="alert">
               {action.error}
@@ -213,6 +232,7 @@ export function SignIn() {
               setMode(mode === 'in' ? 'up' : 'in');
               setConfirm('');
               setConfirmError(false);
+              setTermsError(false);
             }}
           >
             {mode === 'in' ? 'Create an account' : 'Sign in'}

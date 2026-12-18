@@ -1,6 +1,6 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { AnalyzeResult } from '../shared/types';
-import { PasteScreen } from './components/PasteScreen';
+import { clientIntroSeen, markClientIntroSeen, PasteScreen } from './components/PasteScreen';
 import {
   ANON_ITEMS,
   CLIENT_ITEMS,
@@ -163,8 +163,18 @@ export function App() {
   const clientPath = onHomeRoute ? path : '/my-jobs';
   const showJobs = role === 'freelancer' && onHomeRoute;
 
-  // A client who navigates inside the workspace skips the intro and lands on its heading.
+  // Client scroll intro: bare home only, at most once per browser session. Latched in state so
+  // writing the flag when it ends does not unmount it mid-scroll; leaving home turns it off.
+  const [clientIntro, setClientIntro] = useState(() => !clientIntroSeen());
+  const showClientIntro = clientIntro && !path;
   useEffect(() => {
+    if (role !== 'client' || !path) return;
+    markClientIntroSeen();
+    setClientIntro(false);
+  }, [role, path]);
+
+  // A client who navigates inside the workspace skips the intro and lands on its heading.
+  useLayoutEffect(() => {
     if (role !== 'client' || !path) return;
     const toMain = () =>
       document
@@ -199,7 +209,13 @@ export function App() {
   if (role === 'freelancer') {
     items = FREELANCER_ITEMS;
     if (showJobs)
-      current = path.startsWith('/briefs') ? 'myJobs' : path === '/inbox' ? 'inbox' : 'jobs';
+      current = path.startsWith('/briefs')
+        ? 'myJobs'
+        : path === '/inbox'
+          ? 'inbox'
+          : path === '/profile'
+            ? 'profile'
+            : 'jobs';
   } else if (role === 'client') {
     items = CLIENT_ITEMS;
     // An empty path shows My jobs, so the rail marks My jobs too.
@@ -208,9 +224,11 @@ export function App() {
         ? 'post'
         : path === '/approvals'
           ? 'approvals'
-          : path === '/inbox' || path.startsWith('/briefs')
-            ? 'inbox'
-            : 'myJobs';
+          : path === '/profile'
+            ? 'profile'
+            : path === '/inbox' || path.startsWith('/briefs')
+              ? 'inbox'
+              : 'myJobs';
   }
 
   const isEnabled = (id: RailItemId) =>
@@ -220,6 +238,7 @@ export function App() {
     id === 'jobs' ||
     id === 'myJobs' ||
     id === 'inbox' ||
+    id === 'profile' ||
     state.result !== null;
 
   const handleSelect = (id: RailItemId) => {
@@ -227,7 +246,12 @@ export function App() {
       if (id === 'home') {
         if (path) goHome();
         handleHome();
-      } else navigate(CLIENT_PATH[id as keyof typeof CLIENT_PATH]);
+      } else if (id === 'profile') navigate('/profile');
+      else navigate(CLIENT_PATH[id as keyof typeof CLIENT_PATH]);
+      return;
+    }
+    if (id === 'profile') {
+      navigate('/profile');
       return;
     }
     if (id === 'jobs' || id === 'inbox' || id === 'myJobs') {
@@ -283,6 +307,8 @@ export function App() {
             mode="client"
             onReady={handleReady}
             onPost={() => navigate('/post')}
+            showIntro={showClientIntro}
+            showHero={!path}
             main={
               <Suspense fallback={<p className="home-portal-loading">Loading…</p>}>
                 <HomePortal path={clientPath} role="client" />

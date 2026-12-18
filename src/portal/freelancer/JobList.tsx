@@ -1,4 +1,5 @@
 import { useId, useMemo, useState } from 'react';
+import { ArrowRightIcon } from '../../components/icons';
 import type { JobDoc } from '../../../shared/flow/types';
 import { useLiveQuery } from '../../firebase/live';
 import { useSession } from '../../firebase/sessionContext';
@@ -83,6 +84,9 @@ export function JobList() {
                 <span className="portal-item-text">{job.message}</span>
                 <span className="portal-item-meta">
                   {job.clientName} · posted {formatDate(job.createdAt)}
+                </span>
+                <span className="portal-item-cta">
+                  View job <ArrowRightIcon />
                 </span>
               </a>
             </li>

@@ -18,7 +18,14 @@ import {
 import { ApiError, type Ctx } from './context';
 import { seedDemo } from './demo';
 import { acceptBrief, createJob, takeJob } from './jobs';
-import { markSeen, setRole } from './users';
+import {
+  deleteAccount,
+  markSeen,
+  ProfileSchema,
+  RoleInputSchema,
+  setRole,
+  updateProfile,
+} from './users';
 
 const RoleSchema = z.enum(['freelancer', 'client']);
 const id = z.string().min(1).max(128);
@@ -35,14 +42,18 @@ const route = <S extends z.ZodTypeAny>(
 ): Route => ({ schema, run: run as Route['run'] });
 
 const ROUTES: Record<string, Route> = {
-  'users/role': route(
-    z.object({ role: RoleSchema, name: z.string().max(80).optional() }),
-    async (ctx, input, token) => {
-      if (token.anonymous)
-        throw new ApiError(400, 'Sign up with Google or email to choose a role.');
-      return setRole(ctx, input);
-    },
-  ),
+  'users/role': route(RoleInputSchema, async (ctx, input, token) => {
+    if (token.anonymous) throw new ApiError(400, 'Sign up with Google or email to choose a role.');
+    return setRole(ctx, input);
+  }),
+  'users/profile': route(ProfileSchema, (ctx, input, token) => {
+    if (token.anonymous) throw new ApiError(400, 'Sign in to save your profile.');
+    return updateProfile(ctx, input);
+  }),
+  'users/delete': route(z.object({ confirm: z.literal('DELETE') }), (ctx, _input, token) => {
+    if (token.anonymous) throw new ApiError(400, 'Demo accounts cannot be deleted.');
+    return deleteAccount(ctx);
+  }),
   'demo/seed': route(z.object({}), (ctx, _input, token) => seedDemo(ctx, token.anonymous)),
   'jobs/create': route(
     z.object({

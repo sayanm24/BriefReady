@@ -16,6 +16,16 @@ export interface UserDoc {
   isDemo: boolean;
   createdAt: number;
   seen?: { jobs?: number; inbox?: number };
+  /** When the user accepted the Terms and confirmed they are 18 or older (sign-up). */
+  termsAcceptedAt?: number;
+  phone?: string;
+  city?: string;
+  company?: string;
+  bio?: string;
+  /** Freelancer only. */
+  skills?: string[];
+  /** Freelancer only. */
+  portfolioUrl?: string;
 }
 
 export interface JobDoc {

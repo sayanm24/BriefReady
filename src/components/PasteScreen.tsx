@@ -24,16 +24,41 @@ import '../styles/scan.css';
 
 /** The other screens/rail look this up; keep it stable. */
 const MAIN_HEADING_ID = 'paste-main-heading';
+/** Client mode: where the scroll intro hands over (the hero with "Post a job"). */
+const CLIENT_INTRO_ID = 'client-intro';
 
 interface PasteScreenProps {
   initialText?: string;
   /** `recheck` resolves with the AI recheck when one runs after the rule-based draft. */
   onReady: (original: string, result: AnalyzeResult, recheck?: Promise<AnalyzeResult>) => void;
-  /** 'client' skips the paste form and scroll intro: ClientIntro hero, then `main`. */
+  /** 'client' skips the paste form: client scroll intro, ClientIntro hero, then `main`. */
   mode?: 'paste' | 'client';
   main?: ReactNode;
   /** Client mode: the hero's "Post a job" button. */
   onPost?: () => void;
+  /** Client mode: play the scroll intro (bare home, first visit this session). */
+  showIntro?: boolean;
+  /** Client mode: show the ClientIntro hero (bare home only, not on portal routes). */
+  showHero?: boolean;
+}
+
+const CLIENT_INTRO_SEEN_KEY = 'briefready.clientIntroSeen';
+
+/** True once the client scroll intro has ended, been skipped or left in this browser session. */
+export function clientIntroSeen(): boolean {
+  try {
+    return sessionStorage.getItem(CLIENT_INTRO_SEEN_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function markClientIntroSeen(): void {
+  try {
+    sessionStorage.setItem(CLIENT_INTRO_SEEN_KEY, '1');
+  } catch {
+    // Storage blocked: the intro may replay; nothing else breaks.
+  }
 }
 
 const fmt = (n: number) => n.toLocaleString('en-US');
@@ -229,6 +254,8 @@ export function PasteScreen({
   mode = 'paste',
   main,
   onPost,
+  showIntro = true,
+  showHero = true,
 }: PasteScreenProps) {
   const [text, setText] = useState(initialText);
   const [touched, setTouched] = useState(false);
@@ -300,8 +327,8 @@ export function PasteScreen({
   }
 
   /** Bring the main heading to the top of the view, below any fixed/sticky top bar. */
-  function scrollToMain() {
-    const heading = document.getElementById(MAIN_HEADING_ID);
+  function scrollToMain(id: string = MAIN_HEADING_ID) {
+    const heading = document.getElementById(id);
     if (!heading) return;
     const hdr = document.querySelector('header');
     const pos = hdr ? getComputedStyle(hdr).position : '';
@@ -422,9 +449,23 @@ export function PasteScreen({
   }
 
   if (mode === 'client') {
+    // End of the intro (Welcome / Skip / step buttons) lands on the client hero with "Post a job".
+    // Ending/skipping marks it seen for the session; it stays mounted until the next route.
+    const toClientHome = () => {
+      markClientIntroSeen();
+      scrollToMain(CLIENT_INTRO_ID);
+    };
     return (
       <main id="main" tabIndex={-1} className="container paste-main home-portal">
-        <ClientIntro onPost={onPost ?? (() => {})} />
+        {showIntro && (
+          <ScrollIntro
+            variant="client"
+            onStep={toClientHome}
+            onEnd={toClientHome}
+            onPost={onPost}
+          />
+        )}
+        {showHero && <ClientIntro id={CLIENT_INTRO_ID} onPost={onPost ?? (() => {})} />}
         {/* Not a heading: each screen below has its own h1. Scroll/focus target after route changes. */}
         <p id={MAIN_HEADING_ID} tabIndex={-1} className="visually-hidden">
           Your jobs and briefs

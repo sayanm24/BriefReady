@@ -19,7 +19,9 @@ import {
   PlusIcon,
   ScanIcon,
   SignOutIcon,
+  UserIcon,
 } from './icons';
+import { ConfirmDialog } from './ConfirmDialog';
 import '../styles/rail.css';
 
 export type StepId = 'paste' | 'review' | 'edit' | 'ask';
@@ -33,7 +35,8 @@ export type RailItemId =
   | 'post'
   | 'myJobs' // both roles: client's posted jobs, freelancer's taken jobs
   | 'approvals' // client
-  | 'inbox'; // both signed-in roles
+  | 'inbox' // both signed-in roles
+  | 'profile'; // both signed-in roles
 
 export interface RailItem {
   id: RailItemId;
@@ -42,6 +45,8 @@ export interface RailItem {
 }
 
 const HOME_ITEM: RailItem = { id: 'home', label: 'Home', Icon: HomeIcon };
+
+const PROFILE_ITEM: RailItem = { id: 'profile', label: 'Profile', Icon: UserIcon };
 
 /** Signed-out list (today's rail). */
 export const ANON_ITEMS: RailItem[] = [
@@ -57,6 +62,7 @@ export const FREELANCER_ITEMS: RailItem[] = [
   { id: 'jobs', label: 'Client jobs', Icon: BriefcaseIcon },
   { id: 'myJobs', label: 'My jobs', Icon: ListIcon },
   { id: 'inbox', label: 'Inbox', Icon: InboxIcon },
+  PROFILE_ITEM,
 ];
 
 export const CLIENT_ITEMS: RailItem[] = [
@@ -65,6 +71,7 @@ export const CLIENT_ITEMS: RailItem[] = [
   { id: 'myJobs', label: 'My jobs', Icon: ListIcon },
   { id: 'approvals', label: 'Approvals', Icon: ApprovalsIcon },
   { id: 'inbox', label: 'Inbox', Icon: InboxIcon },
+  PROFILE_ITEM,
 ];
 
 const roleLabel = (role: Role) => (role === 'client' ? 'Client' : 'Freelancer');
@@ -139,6 +146,13 @@ export function StepRail({ items, current, isEnabled, onSelect, badges, account 
   const [track, setTrack] = useState({ index, dir: 'down' as 'down' | 'up' });
   if (track.index !== index) setTrack({ index, dir: index > track.index ? 'down' : 'up' });
   const hidden = useIntroCovering();
+  // Sign out only asks first; nothing navigates until "Yes".
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const signOutBtn = useRef<HTMLButtonElement>(null);
+  const closeConfirm = () => {
+    setConfirmOpen(false);
+    window.setTimeout(() => signOutBtn.current?.focus(), 0);
+  };
 
   // Measure each pill's full width (icon + label), passed to CSS as --rail-pill-w.
   useLayoutEffect(() => {
@@ -292,12 +306,14 @@ export function StepRail({ items, current, isEnabled, onSelect, badges, account 
         >
           <span className="rail-role">{roleLabel(account.role)}</span>
           <button
+            ref={signOutBtn}
             type="button"
             className="rail-btn rail-signout"
             aria-label={`Sign out (${roleLabel(account.role)})`}
             aria-disabled={account.busy || undefined}
+            aria-haspopup="dialog"
             onClick={() => {
-              if (!account.busy) account.onSignOut();
+              if (!account.busy) setConfirmOpen(true);
             }}
           >
             <span className="rail-pill">
@@ -308,6 +324,20 @@ export function StepRail({ items, current, isEnabled, onSelect, badges, account 
             </span>
           </button>
         </div>
+      )}
+      {account && (
+        <ConfirmDialog
+          open={confirmOpen}
+          title="Sign out?"
+          message="Do you want to sign out of BriefReady?"
+          confirmLabel="Yes, I want to sign out"
+          cancelLabel="No"
+          onConfirm={() => {
+            setConfirmOpen(false);
+            account.onSignOut();
+          }}
+          onCancel={closeConfirm}
+        />
       )}
     </nav>
   );

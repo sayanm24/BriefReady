@@ -1,5 +1,5 @@
 // Signed-in client home hero: how hiring works here, with "Post a job" as the main action.
-// Static (no scroll intro): the 3D intro shows the freelancer paste flow, not the client's.
+// Sits right after the client scroll intro (ScrollIntro variant="client"), which hands over here.
 import type { CSSProperties } from 'react';
 import { ArrowRightIcon } from '../components/icons';
 
@@ -10,9 +10,9 @@ const STEPS = [
   { title: 'Accept one', text: 'Pick the freelancer you want; the others are closed.' },
 ] as const;
 
-export function ClientIntro({ onPost }: { onPost: () => void }) {
+export function ClientIntro({ onPost, id }: { onPost: () => void; id?: string }) {
   return (
-    <section className="client-intro" aria-labelledby="client-intro-title">
+    <section id={id} className="client-intro" aria-labelledby="client-intro-title">
       <p className="client-intro-kicker">Client workspace</p>
       <h2 id="client-intro-title" className="client-intro-title">
         Hire with a brief you both agree on

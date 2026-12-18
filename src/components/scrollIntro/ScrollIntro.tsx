@@ -10,7 +10,14 @@ import {
   EditIcon,
   PlusIcon,
 } from '../icons';
-import { CHAPTERS, PHASE_END, PHASE_LABELS, createScene } from './scene';
+import {
+  CHAPTERS,
+  CLIENT_CHAPTERS,
+  CLIENT_PHASE_LABELS,
+  PHASE_END,
+  PHASE_LABELS,
+  createScene,
+} from './scene';
 import '../../styles/scrollIntro.css';
 
 interface ScrollIntroProps {
@@ -18,7 +25,26 @@ interface ScrollIntroProps {
   onStep: (warn: boolean) => void;
   /** Called once per downward pass when the visitor scrolls to the end of the sequence. */
   onEnd?: () => void;
+  /** 'client' tells the same scene from the hiring side (post → brief → answer → approve). */
+  variant?: 'freelancer' | 'client';
+  /** Client variant: the "Post a job" buttons (first step and the Welcome screen). */
+  onPost?: () => void;
 }
+
+const COPY = {
+  freelancer: {
+    chapters: CHAPTERS,
+    labels: PHASE_LABELS,
+    heading: 'From a messy client message to a clear brief.',
+    endLabel: 'Paste your message',
+  },
+  client: {
+    chapters: CLIENT_CHAPTERS,
+    labels: CLIENT_PHASE_LABELS,
+    heading: 'Post a job. Get back a brief you both agree on.',
+    endLabel: 'Post a job',
+  },
+} as const;
 
 /** Progress (0..1) at which the sequence counts as finished. */
 const END_AT = 0.985;
@@ -53,7 +79,11 @@ const PrintIcon = () => (
 );
 
 /** Landing intro: a sticky 3D scene of the app that plays as the visitor scrolls. */
-export function ScrollIntro({ onStep, onEnd }: ScrollIntroProps) {
+export function ScrollIntro({ onStep, onEnd, variant = 'freelancer', onPost }: ScrollIntroProps) {
+  const copy = COPY[variant];
+  const isClient = variant === 'client';
+  /** Client CTAs: the first step and Welcome post a job; the rest go to the client's jobs. */
+  const post = () => (onPost ?? (() => onStep(false)))();
   const sectionRef = useRef<HTMLElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
   const goRef = useRef<(i: number) => void>(() => undefined);
@@ -280,7 +310,7 @@ export function ScrollIntro({ onStep, onEnd }: ScrollIntroProps) {
     };
   }, []);
 
-  const current = phase <= LAST - 1 ? CHAPTERS[phase] : undefined;
+  const current = phase <= LAST - 1 ? copy.chapters[phase] : undefined;
   const chapter = phase;
 
   return (
@@ -520,7 +550,7 @@ export function ScrollIntro({ onStep, onEnd }: ScrollIntroProps) {
 
         <div className="si-hero" data-k="hero">
           <p className="si-eyebrow">BriefReady</p>
-          <h2 id="si-heading">From a messy client message to a clear brief.</h2>
+          <h2 id="si-heading">{copy.heading}</h2>
         </div>
 
         {current && (
@@ -543,14 +573,19 @@ export function ScrollIntro({ onStep, onEnd }: ScrollIntroProps) {
               </span>
             </button>
             <p className="si-cap-n">
-              {String(chapter + 1).padStart(2, '0')} / {String(CHAPTERS.length).padStart(2, '0')}
+              {String(chapter + 1).padStart(2, '0')} /{' '}
+              {String(copy.chapters.length).padStart(2, '0')}
             </p>
             <h3>{current.title}</h3>
             <p>{current.text}</p>
             <button
               type="button"
               className={chapter === 0 ? 'btn btn-primary si-cta' : 'btn si-cta'}
-              onClick={() => onStep(chapter > 0)}
+              onClick={() => {
+                if (!isClient) onStep(chapter > 0);
+                else if (chapter === 0) post();
+                else onStep(false);
+              }}
             >
               {current.label} <ArrowRightIcon />
             </button>
@@ -559,15 +594,19 @@ export function ScrollIntro({ onStep, onEnd }: ScrollIntroProps) {
 
         {phase === LAST && (
           <div className="si-end">
-            <button type="button" className="btn btn-primary si-cta" onClick={() => onStep(false)}>
-              Paste your message <ArrowRightIcon />
+            <button
+              type="button"
+              className="btn btn-primary si-cta"
+              onClick={() => (isClient ? post() : onStep(false))}
+            >
+              {copy.endLabel} <ArrowRightIcon />
             </button>
           </div>
         )}
 
         <nav className="si-timeline" aria-label="Intro steps">
           <ol>
-            {PHASE_LABELS.map((label, i) => (
+            {copy.labels.map((label, i) => (
               <li key={label} className={i === phase ? 'is-on' : i < phase ? 'is-done' : undefined}>
                 <button
                   type="button"

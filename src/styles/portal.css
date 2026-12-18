@@ -269,7 +269,10 @@
 }
 .portal-demo-value {
   color: var(--color-text);
-  user-select: all;
+  /* Plain text selection: `user-select: all` on an inline span made a drag snap between the
+     whole value and a partial range, so the highlight flickered while selecting. */
+  -webkit-user-select: text;
+  user-select: text;
 }
 .portal-or {
   margin: var(--space-3) 0;
@@ -343,6 +346,61 @@
 }
 a.portal-item:hover .portal-item-title {
   color: var(--color-orange-text);
+}
+/* Clickable cards: blue side bar that turns orange, a lift and an arrow nudge (as the example cards). */
+a.portal-item.card {
+  box-shadow:
+    inset 4px 0 0 var(--color-blue),
+    inset 0 0 0 0 rgba(217, 106, 14, 0),
+    var(--neu-raised);
+  transition:
+    transform var(--duration-base) var(--ease-standard),
+    box-shadow var(--duration-base) var(--ease-standard);
+}
+a.portal-item.card:hover,
+a.portal-item.card:focus-visible {
+  transform: translateY(-3px);
+  box-shadow:
+    inset 7px 0 0 var(--color-orange),
+    inset 14px 0 18px -10px rgba(217, 106, 14, 0.45),
+    10px 12px 24px var(--neu-dark),
+    -8px -8px 18px var(--neu-light);
+}
+a.portal-item.card:active {
+  transform: translateY(0);
+}
+.portal-item-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-weight: var(--weight-semibold);
+  color: var(--color-blue);
+  transition: color var(--duration-base) var(--ease-standard);
+}
+.portal-item-cta svg {
+  width: 16px;
+  height: 16px;
+  transition: transform var(--duration-base) var(--ease-standard);
+}
+a.portal-item:hover .portal-item-cta,
+a.portal-item:focus-visible .portal-item-cta {
+  color: var(--color-orange-strong);
+}
+a.portal-item:hover .portal-item-cta svg,
+a.portal-item:focus-visible .portal-item-cta svg {
+  transform: translateX(4px);
+}
+@media (prefers-reduced-motion: reduce) {
+  a.portal-item.card,
+  .portal-item-cta svg {
+    transition: none;
+  }
+  a.portal-item.card:hover,
+  a.portal-item.card:focus-visible,
+  a.portal-item:hover .portal-item-cta svg,
+  a.portal-item:focus-visible .portal-item-cta svg {
+    transform: none;
+  }
 }
 a.portal-item:focus-visible {
   outline: var(--focus-outline);
@@ -746,4 +804,60 @@ a.portal-item:focus-visible {
     box-shadow: none;
     border: 0;
   }
+}
+
+/* Sign-up checkboxes: Terms & Conditions and the 18+ check. */
+.terms-checks {
+  display: grid;
+  gap: var(--space-2, 8px);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.terms-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.terms-check input {
+  margin-top: 4px;
+  width: 18px;
+  height: 18px;
+  accent-color: #e0761c;
+  flex: none;
+}
+
+/* Profile settings */
+.profile-page {
+  display: grid;
+  gap: var(--space-5, 24px);
+}
+
+.profile-readonly {
+  margin: 0;
+  padding: 10px 0;
+  color: var(--color-ink);
+  opacity: 0.75;
+}
+
+.profile-danger {
+  border-color: rgba(192, 57, 43, 0.25);
+}
+
+.profile-danger .portal-subtitle {
+  color: #b03a2e;
+}
+
+.btn.profile-danger-btn {
+  color: #b03a2e;
+}
+
+.portal-stage-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }

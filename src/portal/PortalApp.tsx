@@ -1,5 +1,6 @@
 // The signed-in part of the site: job board, briefs, answers, approvals. Reached with #/ routes.
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { ConfirmDialog } from '../components/ConfirmDialog';
 import type { Role } from '../../shared/flow/types';
 import { setHomeRole } from '../home/homeSession';
 import { Logo } from '../components/Logo';
@@ -39,6 +40,8 @@ function Portal() {
   const mainRef = useRef<HTMLElement>(null);
   const { user, view, loading } = session;
   const startingDemo = path === '/demo';
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const signOutBtn = useRef<HTMLButtonElement>(null);
 
   // A path that does not fit the current side goes to that side's home screen.
   // Real accounts (after sign-in or role choice) go to the home page, which shows their screens.
@@ -102,13 +105,32 @@ function Portal() {
             </nav>
           )}
           {user && (
-            <button
-              type="button"
-              className="btn btn-small portal-signout"
-              onClick={() => void session.signOutNow()}
-            >
-              Sign out
-            </button>
+            <>
+              <button
+                ref={signOutBtn}
+                type="button"
+                className="btn btn-small portal-signout"
+                aria-haspopup="dialog"
+                onClick={() => setConfirmOpen(true)}
+              >
+                Sign out
+              </button>
+              <ConfirmDialog
+                open={confirmOpen}
+                title="Sign out?"
+                message="Do you want to sign out of BriefReady?"
+                confirmLabel="Yes, I want to sign out"
+                cancelLabel="No"
+                onConfirm={() => {
+                  setConfirmOpen(false);
+                  void session.signOutNow();
+                }}
+                onCancel={() => {
+                  setConfirmOpen(false);
+                  window.setTimeout(() => signOutBtn.current?.focus(), 0);
+                }}
+              />
+            </>
           )}
         </div>
         {session.isDemo && <DemoBar />}

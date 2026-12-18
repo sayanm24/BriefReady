@@ -11,7 +11,7 @@ import {
 import { ApiError, demoClientId, type Ctx } from '../server/api/context';
 import { seedDemo } from '../server/api/demo';
 import { acceptBrief, createJob, takeJob } from '../server/api/jobs';
-import { markSeen } from '../server/api/users';
+import { deleteAccount, markSeen, setRole, updateProfile } from '../server/api/users';
 import { ASSIGNED_MESSAGE } from '../shared/flow/jobFlow';
 import { db } from '../server/firebase/admin';
 import { basicAnalyze } from '../server/basicAnalyze';
@@ -309,5 +309,96 @@ describe('demo mode', () => {
     await expect(
       approveBrief(await ctxFor('visitor-2', user('freelancer', true)), { briefId }),
     ).rejects.toThrow(/not found/);
+  });
+});
+
+describe('users: role, profile and delete', () => {
+  beforeEach(clearAll);
+
+  it('users/role stores when the terms were accepted', async () => {
+    const ctx = await ctxFor('new-1', null);
+    await setRole(ctx, { role: 'client', acceptedTerms: true, adult: true });
+    const saved = (await firestore.doc('users/new-1').get()).data() as UserDoc;
+    expect(saved.termsAcceptedAt).toBe(ctx.now);
+  });
+
+  it('users/profile updates only profile fields and drops freelancer fields for clients', async () => {
+    await firestore.doc('users/client-1').set({ ...user('client'), seen: { jobs: 5 } });
+    const ctx = await ctxFor('client-1', user('client'));
+    await updateProfile(ctx, {
+      name: 'Asha',
+      phone: '9876543210',
+      city: 'Pune',
+      bio: '',
+      skills: ['React'],
+      portfolioUrl: 'https://x.dev',
+    });
+    const saved = (await firestore.doc('users/client-1').get()).data() as UserDoc;
+    expect(saved).toMatchObject({
+      name: 'Asha',
+      phone: '9876543210',
+      city: 'Pune',
+      role: 'client',
+    });
+    expect(saved.seen?.jobs).toBe(5);
+    expect(saved.bio).toBeUndefined();
+    expect(saved.skills).toBeUndefined();
+  });
+
+  it('users/profile is refused for demo accounts', async () => {
+    const ctx = await ctxFor('demo-1', user('freelancer', true));
+    await expect(updateProfile(ctx, { name: 'X' })).rejects.toBeInstanceOf(ApiError);
+  });
+
+  it('users/delete removes a client, their jobs and the briefs on them', async () => {
+    const { briefId } = await sendFromJob('free-1', false);
+    await firestore.doc('users/client-1').set(user('client'));
+    const brief = (await firestore.doc(`briefs/${briefId}`).get()).data() as BriefDoc;
+    await deleteAccount(await ctxFor('client-1', user('client')));
+    expect((await firestore.doc('users/client-1').get()).exists).toBe(false);
+    expect((await firestore.doc(`briefs/${briefId}`).get()).exists).toBe(false);
+    expect((await firestore.collection(`briefs/${briefId}/questions`).get()).empty).toBe(true);
+    expect((await firestore.doc(`jobs/${brief.jobId}`).get()).exists).toBe(false);
+  });
+
+  it('users/delete removes a freelancer and their briefs', async () => {
+    const { briefId } = await sendFromJob('free-1', false);
+    const brief = (await firestore.doc(`briefs/${briefId}`).get()).data() as BriefDoc;
+    await firestore.doc(`users/${brief.freelancerId}`).set(user('freelancer'));
+    await deleteAccount(await ctxFor(brief.freelancerId, user('freelancer')));
+    expect((await firestore.doc(`users/${brief.freelancerId}`).get()).exists).toBe(false);
+    expect((await firestore.doc(`briefs/${briefId}`).get()).exists).toBe(false);
+  });
+
+  it('users/delete reopens the freelancer’s accepted job and clears them from takenBy', async () => {
+    const { jobId, briefId } = await sendFromJob('free-1', false);
+    const other = await ctxFor('free-2', user('freelancer'));
+    await takeJob(other, { jobId });
+    const jobRef = firestore.doc(`jobs/${jobId}`);
+    const second = await ctxFor('client-1', user('client'));
+    await acceptBrief(second, { briefId });
+    expect((await jobRef.get()).data()).toMatchObject({ status: 'taken', freelancerId: 'free-1' });
+    await firestore.doc('users/free-1').set(user('freelancer'));
+    await deleteAccount(await ctxFor('free-1', user('freelancer')));
+    const job = (await jobRef.get()).data() as JobDoc;
+    expect(job.status).toBe('open');
+    expect(job.freelancerId).toBeNull();
+    expect(job.briefId).toBeNull();
+    expect(job.acceptedAt).toBeUndefined();
+    expect(job.takenBy).toEqual(['free-2']);
+  });
+
+  it('users/profile and delete are refused for the shared demo accounts', async () => {
+    const ctx = {
+      ...(await ctxFor('judge-1', user('client'))),
+      email: 'Client.Demo@example.com',
+    };
+    await expect(updateProfile(ctx, { name: 'X' })).rejects.toMatchObject({ status: 403 });
+    await expect(deleteAccount(ctx)).rejects.toBeInstanceOf(ApiError);
+  });
+
+  it('users/delete is refused for demo accounts', async () => {
+    const ctx = await ctxFor('demo-1', user('freelancer', true));
+    await expect(deleteAccount(ctx)).rejects.toBeInstanceOf(ApiError);
   });
 });

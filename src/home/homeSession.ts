@@ -46,5 +46,5 @@ export function useHomeRole(): Role | null {
 export function isHomeRoute(path: string): boolean {
   const first = path.split('/')[1] ?? '';
   if (!path.startsWith('/')) return false;
-  return ['jobs', 'post', 'my-jobs', 'briefs', 'inbox', 'approvals'].includes(first);
+  return ['jobs', 'post', 'my-jobs', 'briefs', 'inbox', 'approvals', 'profile'].includes(first);
 }

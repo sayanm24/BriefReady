@@ -1,6 +1,8 @@
 /* Portal screens inside the rail shell (signed-in home). Uses existing tokens only. */
 .home-portal {
   display: grid;
+  /* Track = container width; an auto track grows to the 100vw scroll intro and breaks its full-bleed calc. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   align-content: start;
   padding-block: var(--space-5);
@@ -52,6 +54,8 @@
   border-radius: var(--radius-lg, 20px);
   background: var(--color-page);
   box-shadow: var(--neu-raised-sm);
+  /* The client scroll intro hands over here; keep the hero clear of the sticky header. */
+  scroll-margin-top: var(--space-6);
 }
 .client-intro-kicker {
   margin: 0;

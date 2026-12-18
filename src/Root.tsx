@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { App } from './App';
+import { CookieBanner } from './components/CookieBanner';
 import { Splash } from './components/Splash';
 import { isHomeRoute, useHomeRole } from './home/homeSession';
 import { useHashPath } from './portal/router';
@@ -14,14 +15,19 @@ export function Root() {
   const homeRole = useHomeRole();
   const inPortal = path !== '' && !(homeRole && isHomeRoute(path));
   // Same tree for '' and home routes, so App and the Splash do not remount when the hash changes.
-  return inPortal ? (
-    <Suspense fallback={<p className="portal-loading container">Loading…</p>}>
-      <PortalApp />
-    </Suspense>
-  ) : (
+  return (
     <>
-      <App />
-      <Splash />
+      {inPortal ? (
+        <Suspense fallback={<p className="portal-loading container">Loading…</p>}>
+          <PortalApp />
+        </Suspense>
+      ) : (
+        <>
+          <App />
+          <Splash />
+        </>
+      )}
+      <CookieBanner />
     </>
   );
 }

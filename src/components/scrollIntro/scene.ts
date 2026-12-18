@@ -59,6 +59,49 @@ export const CHAPTERS: Chapter[] = [
 export const PHASE_END = [4.45, 6.5, 10.35, 13.85, 17.95, 21.6];
 export const PHASE_LABELS = ['Paste', 'Scan', 'Review', 'Edit', 'Ask', 'Welcome'];
 
+/**
+ * Same scene, told from the signed-in client's side: the typed message is their job post and the
+ * review/brief/questions are what a freelancer sends back. Timings match CHAPTERS one to one.
+ */
+export const CLIENT_CHAPTERS: Chapter[] = [
+  {
+    label: 'Post a job',
+    title: 'Post a job in your own words',
+    text: 'Write it the way you would message someone. No forms, no jargon.',
+    from: 0.9,
+    to: 4.6,
+  },
+  {
+    label: 'Go to your jobs',
+    title: 'A freelancer takes it',
+    text: 'They read every line of your post before they write anything back.',
+    from: 4.6,
+    to: 6.5,
+  },
+  {
+    label: 'Go to your jobs',
+    title: 'They send you a brief',
+    text: 'Each point is Confirmed, Unclear or Missing, quoting your exact words.',
+    from: 6.5,
+    to: 10.35,
+  },
+  {
+    label: 'Go to your jobs',
+    title: 'Answer their questions',
+    text: 'Your answers fill the gaps: the title, deliverables and checklist update with them.',
+    from: 10.35,
+    to: 13.85,
+  },
+  {
+    label: 'Go to your jobs',
+    title: 'Approve the final brief',
+    text: 'When nothing is left unclear, approve it and save a copy as a PDF.',
+    from: 13.85,
+    to: 17.95,
+  },
+];
+export const CLIENT_PHASE_LABELS = ['Post', 'Taken', 'Brief', 'Answer', 'Approve', 'Welcome'];
+
 export function chapterAt(t: number): number {
   for (let i = CHAPTERS.length - 1; i >= 0; i--) {
     const c = CHAPTERS[i];
