@@ -4,16 +4,24 @@
   gap: var(--space-2);
   margin: 0 0 var(--space-5);
   padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-border);
+  border: 0;
   border-radius: var(--radius-md);
-  background: var(--color-surface);
+  /* Blue box so the job-board entry stands out from the paste page. */
+  background: var(--color-blue);
+  border-left: 6px solid var(--color-orange);
+  box-shadow: var(--neu-raised-sm);
 }
 .home-access-text {
   margin: 0;
-  color: var(--color-muted);
+  color: #fff;
+  font-weight: var(--weight-semibold);
 }
 .home-access-actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
+}
+/* On blue, the light neumorphic shadow reads as a white glow: use a plain dark one. */
+.home-access .btn {
+  box-shadow: 0 3px 8px rgba(10, 25, 70, 0.35);
 }

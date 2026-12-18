@@ -2,14 +2,15 @@ import { useId, useState, type FormEvent } from 'react';
 import {
   createUserWithEmailAndPassword,
   GoogleAuthProvider,
+  sendEmailVerification,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
 } from 'firebase/auth';
 import { auth } from '../firebase/client';
-import { useSession } from '../firebase/sessionContext';
-import { HOME_FOR, navigate } from './router';
 import { useAction } from './actions';
 import { TermsChecks, termsKey } from './TermsChecks';
+import { verifyLinkSettings } from '../firebase/authLinks';
 
 const DEMO_ACCOUNTS = [
   {
@@ -26,6 +27,9 @@ const DEMO_ACCOUNTS = [
   },
 ] as const;
 
+/** Shared demo logins: nobody may reset their password. */
+const PROTECTED_EMAILS: readonly string[] = DEMO_ACCOUNTS.map((a) => a.email);
+
 function friendlyAuthError(err: unknown): string {
   const code = (err as { code?: string }).code ?? '';
   if (
@@ -38,6 +42,8 @@ function friendlyAuthError(err: unknown): string {
     return 'An account with this email already exists. Sign in instead.';
   if (code.includes('weak-password')) return 'Use a password of at least 6 characters.';
   if (code.includes('invalid-email')) return 'Enter a valid email address.';
+  if (code.includes('too-many-requests'))
+    return 'Too many attempts. Please wait a few minutes and try again.';
   if (code.includes('popup-closed')) return 'The Google window was closed before signing in.';
   return 'Sign-in failed. Please try again.';
 }
@@ -50,7 +56,8 @@ export function SignIn() {
     confirm: useId(),
     confirmError: useId(),
   };
-  const [mode, setMode] = useState<'in' | 'up'>('in');
+  const [mode, setMode] = useState<'in' | 'up' | 'reset'>('in');
+  const [resetSent, setResetSent] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
@@ -59,7 +66,6 @@ export function SignIn() {
   const [terms, setTerms] = useState({ terms: false, adult: false });
   const [termsError, setTermsError] = useState(false);
   const action = useAction();
-  const { startDemo } = useSession();
 
   const signInWith = (addr: string, pass: string) =>
     action.run(async () => {
@@ -82,6 +88,22 @@ export function SignIn() {
       return;
     }
     setTermsError(false);
+    if (mode === 'reset') {
+      const addr = email.trim().toLowerCase();
+      await action.run(async () => {
+        if (PROTECTED_EMAILS.includes(addr))
+          throw new Error(
+            'The demo account passwords cannot be reset. Use the password shown below.',
+          );
+        try {
+          await sendPasswordResetEmail(auth, addr, verifyLinkSettings());
+        } catch (err) {
+          throw new Error(friendlyAuthError(err));
+        }
+        setResetSent(addr);
+      });
+      return;
+    }
     if (mode === 'in') {
       await signInWith(email, password);
       return;
@@ -91,6 +113,8 @@ export function SignIn() {
         const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
         if (name.trim()) sessionStorage.setItem(`briefready.name.${cred.user.uid}`, name.trim());
         sessionStorage.setItem(termsKey(cred.user.uid), '1');
+        // The account works at once; the banner on the home page reminds them to verify.
+        await sendEmailVerification(cred.user, verifyLinkSettings()).catch(() => undefined);
       } catch (err) {
         throw new Error(friendlyAuthError(err));
       }
@@ -106,149 +130,165 @@ export function SignIn() {
       }
     });
 
-  const demo = () =>
-    action.run(async () => {
-      await startDemo();
-      navigate(HOME_FOR.freelancer);
-    });
-
   return (
     <>
       <section className="portal-narrow card portal-signin" aria-labelledby="signin-title">
         <h1 id="signin-title" className="portal-title">
-          {mode === 'in' ? 'Sign in' : 'Create an account'}
+          {mode === 'in' ? 'Sign in' : mode === 'up' ? 'Create an account' : 'Reset your password'}
         </h1>
         <p className="portal-lede">
-          Freelancers find jobs and send briefs. Clients post jobs, answer questions and approve the
-          final brief.
+          {mode === 'reset'
+            ? 'Enter your account email. We will email you a link to confirm it is you and choose a new password.'
+            : 'Freelancers find jobs and send briefs. Clients post jobs, answer questions and approve the final brief.'}
         </p>
-        <button
-          type="button"
-          className="btn portal-wide-btn"
-          onClick={() => void google()}
-          disabled={action.busy}
-        >
-          Continue with Google
-        </button>
-        <p className="portal-or" aria-hidden="true">
-          or
-        </p>
-        <form onSubmit={(e) => void submit(e)} className="portal-form" noValidate>
-          {mode === 'up' && (
-            <div className="portal-field">
-              <label className="field-label" htmlFor={ids.name}>
-                Your name
-              </label>
-              <input
-                id={ids.name}
-                className="portal-input"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                autoComplete="name"
-              />
-            </div>
-          )}
-          <div className="portal-field">
-            <label className="field-label" htmlFor={ids.email}>
-              Email
-            </label>
-            <input
-              id={ids.email}
-              className="portal-input"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoComplete="email"
-              required
-            />
-          </div>
-          <div className="portal-field">
-            <label className="field-label" htmlFor={ids.password}>
-              Password
-            </label>
-            <input
-              id={ids.password}
-              className="portal-input"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete={mode === 'in' ? 'current-password' : 'new-password'}
-              minLength={6}
-              required
-            />
-          </div>
-          {mode === 'up' && (
-            <div className="portal-field">
-              <label className="field-label" htmlFor={ids.confirm}>
-                Confirm password
-              </label>
-              <input
-                id={ids.confirm}
-                className="portal-input"
-                type="password"
-                value={confirm}
-                onChange={(e) => {
-                  setConfirm(e.target.value);
-                  if (confirmError && e.target.value === password) setConfirmError(false);
-                }}
-                autoComplete="new-password"
-                minLength={6}
-                required
-                aria-invalid={confirmError || undefined}
-                aria-describedby={confirmError ? ids.confirmError : undefined}
-              />
-              {confirmError && (
-                <p id={ids.confirmError} className="message-error" role="alert">
-                  Passwords do not match.
+        {mode === 'reset' ? (
+          <ResetPanel
+            emailId={ids.email}
+            email={email}
+            setEmail={setEmail}
+            sent={resetSent}
+            busy={action.busy}
+            error={action.error}
+            onSubmit={(e) => void submit(e)}
+            onBack={() => {
+              setMode('in');
+              setResetSent('');
+              action.setError(null);
+            }}
+          />
+        ) : (
+          <>
+            <button
+              type="button"
+              className="btn portal-wide-btn"
+              onClick={() => void google()}
+              disabled={action.busy}
+            >
+              Continue with Google
+            </button>
+            <p className="portal-or" aria-hidden="true">
+              or
+            </p>
+            <form onSubmit={(e) => void submit(e)} className="portal-form" noValidate>
+              {mode === 'up' && (
+                <div className="portal-field">
+                  <label className="field-label" htmlFor={ids.name}>
+                    Your name
+                  </label>
+                  <input
+                    id={ids.name}
+                    className="portal-input"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    autoComplete="name"
+                  />
+                </div>
+              )}
+              <div className="portal-field">
+                <label className="field-label" htmlFor={ids.email}>
+                  Email
+                </label>
+                <input
+                  id={ids.email}
+                  className="portal-input"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  autoComplete="email"
+                  required
+                />
+              </div>
+              <div className="portal-field">
+                <label className="field-label" htmlFor={ids.password}>
+                  Password
+                </label>
+                <input
+                  id={ids.password}
+                  className="portal-input"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete={mode === 'in' ? 'current-password' : 'new-password'}
+                  minLength={6}
+                  required
+                />
+                {mode === 'in' && (
+                  <button
+                    type="button"
+                    className="text-link portal-forgot"
+                    onClick={() => {
+                      setMode('reset');
+                      setResetSent('');
+                      action.setError(null);
+                    }}
+                  >
+                    Forgot password?
+                  </button>
+                )}
+              </div>
+              {mode === 'up' && (
+                <div className="portal-field">
+                  <label className="field-label" htmlFor={ids.confirm}>
+                    Confirm password
+                  </label>
+                  <input
+                    id={ids.confirm}
+                    className="portal-input"
+                    type="password"
+                    value={confirm}
+                    onChange={(e) => {
+                      setConfirm(e.target.value);
+                      if (confirmError && e.target.value === password) setConfirmError(false);
+                    }}
+                    autoComplete="new-password"
+                    minLength={6}
+                    required
+                    aria-invalid={confirmError || undefined}
+                    aria-describedby={confirmError ? ids.confirmError : undefined}
+                  />
+                  {confirmError && (
+                    <p id={ids.confirmError} className="message-error" role="alert">
+                      Passwords do not match.
+                    </p>
+                  )}
+                </div>
+              )}
+              {mode === 'up' && (
+                <TermsChecks
+                  value={terms}
+                  showError={termsError}
+                  onChange={(next) => {
+                    setTerms(next);
+                    if (next.terms && next.adult) setTermsError(false);
+                  }}
+                />
+              )}
+              {action.error && (
+                <p className="message-error" role="alert">
+                  {action.error}
                 </p>
               )}
-            </div>
-          )}
-          {mode === 'up' && (
-            <TermsChecks
-              value={terms}
-              showError={termsError}
-              onChange={(next) => {
-                setTerms(next);
-                if (next.terms && next.adult) setTermsError(false);
-              }}
-            />
-          )}
-          {action.error && (
-            <p className="message-error" role="alert">
-              {action.error}
+              <button type="submit" className="btn portal-wide-btn" disabled={action.busy}>
+                {mode === 'in' ? 'Sign in' : 'Create account'}
+              </button>
+            </form>
+            <p className="portal-switch portal-switch-box">
+              {mode === 'in' ? 'New here? ' : 'Already have an account? '}
+              <button
+                type="button"
+                className="portal-switch-btn"
+                onClick={() => {
+                  setMode(mode === 'in' ? 'up' : 'in');
+                  setConfirm('');
+                  setConfirmError(false);
+                  setTermsError(false);
+                }}
+              >
+                {mode === 'in' ? 'Create an account' : 'Sign in'}
+              </button>
             </p>
-          )}
-          <button type="submit" className="btn portal-wide-btn" disabled={action.busy}>
-            {mode === 'in' ? 'Sign in' : 'Create account'}
-          </button>
-        </form>
-        <p className="portal-switch">
-          {mode === 'in' ? 'New here? ' : 'Already have an account? '}
-          <button
-            type="button"
-            className="text-link"
-            onClick={() => {
-              setMode(mode === 'in' ? 'up' : 'in');
-              setConfirm('');
-              setConfirmError(false);
-              setTermsError(false);
-            }}
-          >
-            {mode === 'in' ? 'Create an account' : 'Sign in'}
-          </button>
-        </p>
-        <p className="portal-switch">
-          Just looking?{' '}
-          <button
-            type="button"
-            className="text-link"
-            onClick={() => void demo()}
-            disabled={action.busy}
-          >
-            Try the demo
-          </button>
-        </p>
+          </>
+        )}
       </section>
       <section className="portal-narrow card portal-demo-box" aria-labelledby="demo-accounts-title">
         <h2 id="demo-accounts-title" className="portal-subtitle">
@@ -281,6 +321,63 @@ export function SignIn() {
           ))}
         </ul>
       </section>
+    </>
+  );
+}
+
+function ResetPanel(props: {
+  emailId: string;
+  email: string;
+  setEmail: (v: string) => void;
+  sent: string;
+  busy: boolean;
+  error: string | null;
+  onSubmit: (e: FormEvent) => void;
+  onBack: () => void;
+}) {
+  return (
+    <>
+      {props.sent ? (
+        <p className="portal-notice portal-notice-info" role="status">
+          If an account exists for <strong>{props.sent}</strong>, we have emailed it a link. Open
+          the link to confirm it is your email, then choose a new password. Check your spam folder
+          too.
+        </p>
+      ) : (
+        <form onSubmit={props.onSubmit} className="portal-form" noValidate>
+          <div className="portal-field">
+            <label className="field-label" htmlFor={props.emailId}>
+              Email
+            </label>
+            <input
+              id={props.emailId}
+              className="portal-input"
+              type="email"
+              value={props.email}
+              onChange={(e) => props.setEmail(e.target.value)}
+              autoComplete="email"
+              required
+            />
+          </div>
+          {props.error && (
+            <p className="message-error" role="alert">
+              {props.error}
+            </p>
+          )}
+          <button
+            type="submit"
+            className="btn portal-wide-btn"
+            disabled={props.busy || !props.email.trim()}
+          >
+            Send reset link
+          </button>
+        </form>
+      )}
+      <p className="portal-switch">
+        <button type="button" className="text-link" onClick={props.onBack}>
+          Back to sign in
+        </button>
+      </p>
     </>
   );
 }

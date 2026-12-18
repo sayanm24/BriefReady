@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { AnalyzeResult } from '../shared/types';
-import { clientIntroSeen, markClientIntroSeen, PasteScreen } from './components/PasteScreen';
+import { PasteScreen } from './components/PasteScreen';
 import {
   ANON_ITEMS,
   CLIENT_ITEMS,
@@ -163,15 +163,9 @@ export function App() {
   const clientPath = onHomeRoute ? path : '/my-jobs';
   const showJobs = role === 'freelancer' && onHomeRoute;
 
-  // Client scroll intro: bare home only, at most once per browser session. Latched in state so
-  // writing the flag when it ends does not unmount it mid-scroll; leaving home turns it off.
-  const [clientIntro, setClientIntro] = useState(() => !clientIntroSeen());
-  const showClientIntro = clientIntro && !path;
-  useEffect(() => {
-    if (role !== 'client' || !path) return;
-    markClientIntroSeen();
-    setClientIntro(false);
-  }, [role, path]);
+  // Client scroll intro: plays on the bare home page every time (Home in the rail, a reload).
+  // Other client screens (Post a job, My jobs, ...) open directly, without it.
+  const showClientIntro = !path;
 
   // A client who navigates inside the workspace skips the intro and lands on its heading.
   useLayoutEffect(() => {
