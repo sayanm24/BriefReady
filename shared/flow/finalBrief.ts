@@ -1,6 +1,7 @@
 // Builds the final brief by code: Confirmed request points plus clear client answers.
 // Anything still open stays "To be confirmed".
 import { CATEGORY_IDS, CATEGORY_LABELS } from '../categories';
+import { questionTopic } from './answerTopic';
 import type { FinalBrief, FinalEntry, Point, QuestionDoc } from './types';
 
 export type QuestionWithId = QuestionDoc & { id: string };
@@ -26,12 +27,46 @@ export function questionsLeft<T extends Pick<QuestionDoc, 'status'>>(questions: 
   return questions.filter((q) => !isQuestionSettled(q));
 }
 
-/** What an undecided point is about: the point's own words, never a bare category name. */
+/**
+ * What an undecided point is about: the question's topic ("Hosting and domain"), else the point's
+ * own words, never a bare category name.
+ */
 function tbcTopic(point: Point, question: QuestionDoc | undefined): string {
   const text = point.text.trim();
   const bare =
     !text || CATEGORY_IDS.some((id) => CATEGORY_LABELS[id].toLowerCase() === text.toLowerCase());
-  return bare && question ? question.text : text;
+  const own = bare && question ? question.text : text;
+  return question ? questionTopic(question.text, own) : own;
+}
+
+const tbcText = (topic: string) => `${topic}: ${TO_BE_CONFIRMED}`;
+
+/** The vague words in a point's quote: "about 60" for the term "about" in "about 60 products". */
+export function vaguePhrase(point: Pick<Point, 'quotes' | 'text' | 'vagueTerm'>): string | null {
+  const term = point.vagueTerm?.trim();
+  if (!term) return null;
+  const source = point.quotes[0]?.text ?? point.text;
+  const at = source.toLowerCase().indexOf(term.toLowerCase());
+  if (at < 0) return term;
+  const tail = /^\s+(?:₹\s*)?[\d,.]+(?:\s*(?:k|lakhs?|%))?/i.exec(source.slice(at + term.length));
+  return source.slice(at, at + term.length + (tail?.[0].length ?? 0));
+}
+
+/**
+ * True when a point holds more than its vague words, for example "A Shopify store with about 60
+ * products, in Hindi and English": an answer to "about 60" must not replace the rest.
+ */
+function holdsOtherFacts(point: Point): boolean {
+  const phrase = vaguePhrase(point);
+  if (!phrase) return false;
+  const rest = point.text
+    .toLowerCase()
+    .replace(phrase.toLowerCase(), ' ')
+    .split(/[^a-z0-9₹]+/)
+    .filter(
+      (w) => w.length > 2 && !['the', 'and', 'with', 'for', 'our', 'need', 'want'].includes(w),
+    );
+  return rest.length > 2;
 }
 
 export function buildFinalBrief(
@@ -62,19 +97,37 @@ export function buildFinalBrief(
     if (answer && used.has(answer.id)) continue; // one answer settled several points: show it once
     if (answer) {
       used.add(answer.id);
+      const quote = answer.quotes[0]?.text;
+      const phrase = vaguePhrase(point);
+      // The answer settles the vague part only: the point's other facts and its quote stay.
+      const keep = holdsOtherFacts(point);
       add(point.category, {
         key: point.id,
-        text: answer.text,
+        text: keep && quote ? `${point.text} (Client's answer: "${quote}")` : answer.text,
         source: 'answer',
-        quote: answer.quotes[0]?.text,
-        topic: answer.topic,
+        quote,
+        ...(keep && point.quotes[0] ? { requestQuote: point.quotes[0].text } : {}),
+        topic: answer.topic ? questionTopic(answer.topic) : undefined,
+        question: answer.topic,
+        ...(phrase && quote ? { change: { from: phrase, to: quote } } : {}),
       });
       continue;
     }
-    const topic = tbcTopic(point, question);
+    // Only the vague part is undecided: the rest of the point stays, in the client's words.
+    const keep = holdsOtherFacts(point);
+    const topic = keep
+      ? questionTopic(question?.text ?? '', `Exact detail for "${vaguePhrase(point) ?? ''}"`)
+      : tbcTopic(point, question);
+    if (keep)
+      add(point.category, {
+        key: `${point.id}:stated`,
+        text: point.text,
+        source: 'request',
+        quote: point.quotes[0]?.text,
+      });
     add(point.category, {
       key: point.id,
-      text: `${TO_BE_CONFIRMED}: ${topic}`,
+      text: tbcText(topic),
       source: 'tbc',
       topic,
     });
@@ -83,11 +136,12 @@ export function buildFinalBrief(
   // "Not decided yet" on a question that was not about a listed point: keep it To be confirmed.
   for (const question of questions) {
     if (question.status !== 'not_decided' || question.pointId || question.alsoFor.length) continue;
+    const topic = questionTopic(question.text, question.text);
     add('open_decisions', {
       key: `q:${question.id}`,
-      text: `${TO_BE_CONFIRMED}: ${question.text}`,
+      text: tbcText(topic),
       source: 'tbc',
-      topic: question.text,
+      topic,
     });
   }
 
@@ -101,7 +155,8 @@ export function buildFinalBrief(
       text: answer.text,
       source: 'answer',
       quote: answer.quotes[0]?.text,
-      topic: answer.topic,
+      topic: questionTopic(question.text),
+      question: question.text,
     });
   }
 

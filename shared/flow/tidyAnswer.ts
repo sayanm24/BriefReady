@@ -2,6 +2,7 @@
 // The tidy line uses only the words and numbers in the client's answer; the trust check
 // (unsupportedFacts) refuses any line that adds a number, date or amount the answer does not hold.
 import { unsupportedFacts } from '../trust/factTokens';
+import { questionTopic, topicLine } from './answerTopic';
 import { hasCalendarDate, questionKind } from './vagueAnswer';
 
 const MONTH =
@@ -33,13 +34,6 @@ function rupees(answer: string): string | null {
   return `₹${Math.round(n * scale).toLocaleString('en-IN')}`;
 }
 
-/** The thing a "How many …" question counts, for the label ("pages" → "Pages"). */
-function countNoun(question: string): string | null {
-  const m = /\bhow many\s+([a-z]+(?:\s+[a-z]+)?)/i.exec(question);
-  const noun = m?.[1]?.replace(/\s+(?:do|does|did|will|would|should|are|is|can)\b.*$/i, '');
-  return noun ? cap(noun) : null;
-}
-
 /**
  * A short line for a clear answer, for example "Budget: ₹50,000" for "i can give 50k".
  * Returns null when there is no fact to tidy, or when the line would say anything the answer
@@ -47,20 +41,19 @@ function countNoun(question: string): string | null {
  */
 export function tidyAnswer(question: string, answer: string): string | null {
   const kind = questionKind(question);
-  let line: string | null = null;
+  let value: string | null = null;
   if (kind === 'money') {
-    const amount = rupees(answer);
-    if (amount) line = `Budget: ${amount}`;
+    value = rupees(answer);
   } else if (kind === 'date' && hasCalendarDate(answer)) {
     const date = DATE_IN_TEXT.exec(answer)?.[0];
     if (date)
-      line = `Date: ${date.replace(new RegExp(`\\b(${MONTH})\\b`, 'i'), (w) => cap(w.toLowerCase()))}`;
+      value = date.replace(new RegExp(`\\b(${MONTH})\\b`, 'i'), (w) => cap(w.toLowerCase()));
   } else if (kind === 'count') {
-    const n = COUNT_IN_TEXT.exec(answer)?.[1];
-    const noun = countNoun(question);
-    if (n && noun) line = `${noun}: ${n.toLowerCase()}`;
+    value = COUNT_IN_TEXT.exec(answer)?.[1]?.toLowerCase() ?? null;
   }
-  if (!line) return null;
+  if (!value) return null;
+  // The label is the question's topic, so it is never doubled ("Launch date: 25 March 2027").
+  const line = topicLine(questionTopic(question), value);
   // The trust rule: every number, date and amount in the line must be in the client's words.
   return unsupportedFacts(line, answer).length === 0 ? line : null;
 }

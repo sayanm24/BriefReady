@@ -279,7 +279,7 @@ describe('answers, approvals and versions', () => {
     const final = (await versionDocs(briefId)).at(-1);
     const tbc = final?.final.sections.flatMap((s) => s.entries).filter((e) => e.source === 'tbc');
     expect(tbc?.length).toBeGreaterThan(0);
-    for (const e of tbc ?? []) expect(e.text).toMatch(/^To be confirmed: \S/);
+    for (const e of tbc ?? []) expect(e.text).toMatch(/^\S.*: To be confirmed$/);
   });
 
   it('Request changes resets approvals and reopens the chosen questions', async () => {

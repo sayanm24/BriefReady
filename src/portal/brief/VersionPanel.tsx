@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import {
   compareVersions,
+  settledChange,
   hasDifferences,
   type DiffEntry,
 } from '../../../shared/flow/compareVersions';
@@ -21,7 +22,7 @@ function DiffLine({ d }: { d: DiffEntry }) {
   return (
     <>
       <EntryTag source={d.entry.source} /> <span className="diff-section">{d.section}:</span>{' '}
-      {d.entry.source === 'tbc' ? `To be confirmed (${d.entry.topic ?? ''})` : d.entry.text}
+      {d.entry.source === 'tbc' ? `${d.entry.topic ?? 'Point'}: To be confirmed` : d.entry.text}
     </>
   );
 }
@@ -108,21 +109,37 @@ function Compare({ versions }: { versions: VersionDoc[] }) {
                 <div className="diff-group diff-changed">
                   <h4>Changed ({diff.changed.length})</h4>
                   <ul>
-                    {diff.changed.map((c) => (
-                      <li key={c.after.entry.key}>
-                        <span className="diff-before">
-                          <span className="visually-hidden">Before: </span>
-                          <DiffLine d={c.before} />
-                        </span>
-                        <span className="diff-arrow" aria-hidden="true">
-                          →
-                        </span>
-                        <span className="diff-after">
-                          <span className="visually-hidden">After: </span>
-                          <DiffLine d={c.after} />
-                        </span>
-                      </li>
-                    ))}
+                    {diff.changed.map((c) => {
+                      const settled = settledChange(c);
+                      return settled ? (
+                        <li key={c.after.entry.key}>
+                          <span className="diff-section">{c.after.section}:</span> Changed:{' '}
+                          <q className="client-words">{settled.from}</q>{' '}
+                          <span className="diff-arrow" aria-hidden="true">
+                            →
+                          </span>
+                          <span className="visually-hidden"> to </span>{' '}
+                          <q className="client-words">{settled.to}</q>
+                          <span className="diff-after diff-settled">
+                            <DiffLine d={c.after} />
+                          </span>
+                        </li>
+                      ) : (
+                        <li key={c.after.entry.key}>
+                          <span className="diff-before">
+                            <span className="visually-hidden">Before: </span>
+                            <DiffLine d={c.before} />
+                          </span>
+                          <span className="diff-arrow" aria-hidden="true">
+                            →
+                          </span>
+                          <span className="diff-after">
+                            <span className="visually-hidden">After: </span>
+                            <DiffLine d={c.after} />
+                          </span>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
               )}

@@ -380,6 +380,11 @@ function fitted(topic: Topic, p: Profile, text: string): Topic {
       };
     return { ...topic, question: base };
   }
+  if (topic.id === 'admin' && PLATFORM_RE.test(text))
+    return {
+      ...topic,
+      question: 'Who will add and update the products and prices in the store day to day?',
+    };
   if (topic.id === 'admin' && !p.shop)
     return {
       ...topic,
@@ -441,7 +446,9 @@ export function isRelevant(topic: Topic, text: string): boolean {
 }
 
 // A store built on a hosted platform the client chose: its checkout, accounts, admin and hosting come with it.
-const PLATFORM_COVERS = new Set(['payments', 'login', 'admin', 'hosting', 'roles']);
+// A store platform brings its own admin panel, but someone still has to add the products: the admin
+// question stays open (worded for the store, see fitted).
+const PLATFORM_COVERS = new Set(['payments', 'login', 'hosting', 'roles']);
 const PLATFORM_RE = /\b(?:shopify|squarespace|wix|bigcommerce)\b/i;
 
 // Covered when the client wrote about it, or enough confirmed points show it is settled.

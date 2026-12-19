@@ -135,8 +135,14 @@ export interface FinalEntry {
   text: string;
   source: FinalEntrySource;
   quote?: string;
-  // What the entry is about: the open point for "To be confirmed", the question for an answer.
+  // What the entry is about, as a short label: "Hosting and domain", "Languages".
   topic?: string;
+  // For an answer that kept the rest of a point: what the client first wrote.
+  requestQuote?: string;
+  // For an answer: the question it answers.
+  question?: string;
+  // For an answer that settled a vague part: what changed ("about 60" → "60 products at launch").
+  change?: { from: string; to: string };
 }
 
 export interface FinalSection {

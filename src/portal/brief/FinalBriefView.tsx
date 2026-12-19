@@ -29,19 +29,26 @@ export function FinalBriefView({
                 <div className="final-entry-body">
                   {entry.source === 'tbc' ? (
                     <p className="final-entry-text">
+                      {entry.topic ? <span className="ws-tbc-topic">{entry.topic}: </span> : null}
                       To be confirmed
-                      {entry.topic ? <span className="ws-tbc-topic">: {entry.topic}</span> : null}
                     </p>
                   ) : (
                     <p className="final-entry-text">{entry.text}</p>
                   )}
-                  {entry.source === 'answer' && entry.quote && entry.quote !== entry.text && (
-                    <p className="final-entry-quote">
-                      Client&rsquo;s answer: <q className="client-words">{entry.quote}</q>
-                    </p>
+                  {entry.source === 'answer' &&
+                    entry.quote &&
+                    !entry.text.includes(entry.quote) && (
+                      <p className="final-entry-quote">
+                        Client&rsquo;s answer: <q className="client-words">{entry.quote}</q>
+                      </p>
+                    )}
+                  {entry.source === 'answer' && (entry.question ?? entry.topic) && (
+                    <p className="final-entry-topic">Answer to: {entry.question ?? entry.topic}</p>
                   )}
-                  {entry.source === 'answer' && entry.topic && (
-                    <p className="final-entry-topic">Answer to: {entry.topic}</p>
+                  {entry.source === 'answer' && entry.requestQuote && (
+                    <p className="final-entry-quote">
+                      Client wrote: <q className="client-words">{entry.requestQuote}</q>
+                    </p>
                   )}
                   {entry.source === 'request' && entry.quote && entry.quote !== entry.text && (
                     <p className="final-entry-quote">

@@ -1,8 +1,9 @@
 // Turns a clear client answer into a Confirmed point that quotes the client's exact words.
-import type { CategoryId } from '../categories';
+import { CATEGORY_LABELS, type CategoryId } from '../categories';
 import { unsupportedFacts } from '../trust/factTokens';
 import { findQuote } from '../trust/findQuote';
 import type { Point, QuestionDoc } from './types';
+import { questionTopic, topicLine } from './answerTopic';
 import { tidyAnswer } from './tidyAnswer';
 import { questionKind } from './vagueAnswer';
 
@@ -44,12 +45,17 @@ export function answerToPoint(
   const linked = points.find((p) => p.id === question.pointId);
   const match = findQuote(answer, answerQuote(answer));
   if (!match) return null;
-  // A short tidy line when one can be built from the client's own words; the quote stays exact.
-  const text = tidyAnswer(question.text, match.text) ?? match.text;
+  const category = categoryFor(question.text, linked);
+  // A short tidy line when one can be built from the client's own words, else the answer itself,
+  // always under the question's topic: "Languages: English and Marathi". The quote stays exact.
+  const text =
+    tidyAnswer(question.text, match.text) ??
+    topicLine(questionTopic(question.text, CATEGORY_LABELS[category]), match.text);
   if (unsupportedFacts(answer, match.text).length > 0) return null;
+  if (unsupportedFacts(text, answer).length > 0) return null;
   return {
     id: `a-${questionId}`,
-    category: categoryFor(question.text, linked),
+    category,
     status: 'confirmed',
     text,
     quotes: [match],

@@ -16,12 +16,12 @@ export function finalBriefMarkdown(
     lines.push(`## ${section.label}`, '');
     for (const entry of section.entries) {
       if (entry.source === 'tbc')
-        lines.push(`- To be confirmed${entry.topic ? `: ${entry.topic}` : ''}`);
+        lines.push(`- ${entry.topic ? `${entry.topic}: ` : ''}To be confirmed`);
       else if (entry.source === 'answer')
         lines.push(
-          entry.quote && entry.quote !== entry.text
-            ? `- ${entry.text} (Client's answer: "${entry.quote}")${entry.topic ? ` _(answer to "${entry.topic}")_` : ''}`
-            : `- ${entry.text} _(client's answer${entry.topic ? ` to "${entry.topic}"` : ''})_`,
+          entry.quote && !entry.text.includes(entry.quote)
+            ? `- ${entry.text} (Client's answer: "${entry.quote}")`
+            : `- ${entry.text}`,
         );
       else lines.push(`- ${entry.text}`);
     }

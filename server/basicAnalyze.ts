@@ -343,6 +343,7 @@ export function basicAnalyze(text: string, opts: BasicOptions = {}): AiResponse 
 
   drafts = mergeFragments(drafts, text);
   drafts = splitDrafts(drafts, text, now);
+  drafts = splitVagueList(drafts, text);
 
   // A newer message wins over an older quoted one for dates and budget.
   const hasNew = (kind: Draft['kind']) => drafts.some((x) => x.kind === kind && !x.piece.older);
@@ -651,10 +652,16 @@ function markDateConflicts(text: string, items: AiItem[], starts: Map<string, nu
     const a = dated[k - 1];
     const b = dated[k];
     if (!a || !b) continue;
-    const from = starts.get(a.id) ?? 0;
-    const to = (starts.get(b.id) ?? 0) + (b.quotes[0] ?? '').length;
-    const same = datesIn(a.quotes[0] ?? '')[0] === datesIn(b.quotes[0] ?? '')[0];
-    if (!same && CORRECTION_RE.test(text.slice(from, to))) {
+    // The correction must sit between the two dates: "10 March. Actually 25 March" is a correction,
+    // "Actually 25 March is better, our photoshoot is on 15 March" does not correct the photoshoot.
+    const aQuote = (a.quotes[0] ?? '').toLowerCase();
+    const bQuote = (b.quotes[0] ?? '').toLowerCase();
+    const aDate = datesIn(aQuote)[0] ?? '';
+    const bDate = datesIn(bQuote)[0] ?? '';
+    const from = (starts.get(a.id) ?? 0) + Math.max(0, aQuote.indexOf(aDate)) + aDate.length;
+    const to = (starts.get(b.id) ?? 0) + Math.max(0, bQuote.indexOf(bDate));
+    const same = aDate === bDate;
+    if (!same && CORRECTION_RE.test(text.slice(from, Math.max(from, to)))) {
       const reason = `The client gives two dates (${datesIn(a.quotes[0] ?? '')[0] ?? a.text} and ${datesIn(b.quotes[0] ?? '')[0] ?? b.text}) and corrects themselves; ask which one is final.`;
       unsettle(a, reason);
       unsettle(b, reason);
@@ -822,6 +829,41 @@ function splitDrafts(drafts: Draft[], text: string, now: Date): Draft[] {
     out.push(d);
   }
   return out;
+}
+
+// A listed point that is vague in one part only ("a Shopify store with about 60 products, in Hindi
+// and English, with cash on delivery and Razorpay") is split so each fact has its own point and
+// quote. Only the vague part stays Unclear and becomes a question, so an answer to it can never
+// replace the other facts.
+function splitVagueList(drafts: Draft[], text: string): Draft[] {
+  return drafts.flatMap((d) => {
+    if (d.kind !== 'deliverable' || d.status !== 'unclear' || !d.vagueTerm) return [d];
+    const q = text.slice(d.span.start, d.span.end);
+    const cuts = [...q.matchAll(/,\s+|\s+with\s+/gi)];
+    if (cuts.length < 2) return [d];
+    const bounds = [0, ...cuts.map((m) => (m.index ?? 0) + m[0].length)];
+    const parts = bounds.map((b, k) =>
+      subPiece(d, d.span.start + b, d.span.start + (cuts[k]?.index ?? q.length), text),
+    );
+    const term = d.vagueTerm.toLowerCase();
+    const vague = parts.filter((p) => p.text.toLowerCase().includes(term));
+    if (vague.length !== 1 || parts.some((p) => p.text.split(/\s+/).length < 2)) return [d];
+    return parts.map((p): Draft => {
+      const own = p === vague[0];
+      const draft: Draft = {
+        ...d,
+        status: own ? 'unclear' : 'confirmed',
+        text: cap(p.text.replace(/^with\s+/i, '')),
+        span: { start: p.start, end: p.end },
+        piece: p,
+      };
+      if (!own) {
+        delete draft.vagueTerm;
+        draft.reason = 'Stated clearly by the client.';
+      }
+      return draft;
+    });
+  });
 }
 
 // "Let's go with option B" in reply to a quote: what that option includes, from the quoted offer.

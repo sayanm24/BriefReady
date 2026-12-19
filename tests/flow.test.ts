@@ -89,9 +89,9 @@ describe('buildFinalBrief', () => {
     expect(brief.sections.map((s) => s.label)).toEqual(['Features', 'Dates']);
     expect(brief.sections[1]?.entries[0]).toEqual({
       key: 'i2',
-      text: `${TO_BE_CONFIRMED}: Point i2`,
+      text: `Launch date: ${TO_BE_CONFIRMED}`,
       source: 'tbc',
-      topic: 'Point i2',
+      topic: 'Launch date',
     });
   });
 
@@ -163,7 +163,7 @@ describe('buildFinalBrief', () => {
 
   it('never includes Missing request points as facts', () => {
     const brief = buildFinalBrief('T', [requestPoint('m1', { status: 'missing', quotes: [] })], []);
-    expect(brief.sections[0]?.entries[0]?.text).toBe(`${TO_BE_CONFIRMED}: Point m1`);
+    expect(brief.sections[0]?.entries[0]?.text).toBe(`Point m1: ${TO_BE_CONFIRMED}`);
   });
 
   it('never writes a bare "To be confirmed": it names the undecided point', () => {
@@ -174,7 +174,7 @@ describe('buildFinalBrief', () => {
     );
     expect(brief.sections[0]?.entries[0]).toMatchObject({
       source: 'tbc',
-      text: `${TO_BE_CONFIRMED}: Which pages do you need?`,
+      text: `Pages: ${TO_BE_CONFIRMED}`,
     });
   });
 
@@ -188,7 +188,7 @@ describe('buildFinalBrief', () => {
     expect(brief.sections[0]?.entries[0]).toMatchObject({
       key: 'q:q9',
       source: 'tbc',
-      text: `${TO_BE_CONFIRMED}: Who hosts the site?`,
+      text: `Hosting and domain: ${TO_BE_CONFIRMED}`,
     });
   });
 });
@@ -301,7 +301,7 @@ describe('compareVersions', () => {
     expect(diff.added.map((d) => d.entry.key)).toEqual(['i4']);
     expect(diff.removed.map((d) => d.entry.key)).toEqual(['i3']);
     expect(diff.changed).toHaveLength(1);
-    expect(diff.changed[0]?.before.entry.text).toBe(`${TO_BE_CONFIRMED}: Point i2`);
+    expect(diff.changed[0]?.before.entry.text).toBe(`Launch date: ${TO_BE_CONFIRMED}`);
     expect(diff.changed[0]?.after.entry.text).toBe('Date: 14 March');
     expect(diff.unchanged).toBe(1);
     expect(diff.titleChanged).toEqual({ before: 'Bakery site', after: 'Bakery website' });

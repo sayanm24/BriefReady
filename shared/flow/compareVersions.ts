@@ -49,6 +49,20 @@ export function compareVersions(older: FinalBrief, newer: FinalBrief): VersionDi
   return diff;
 }
 
+/**
+ * What changed, in the client's words, when an answer settled the vague part of a point:
+ * "about 60" → "60 products at launch". Null when the whole entry changed.
+ */
+export function settledChange(c: ChangedEntry): { from: string; to: string } | null {
+  const change = c.after.entry.change;
+  if (!change) return null;
+  const before = c.before.entry;
+  const had =
+    before.source === 'tbc' ||
+    (before.quote ?? before.text).toLowerCase().includes(change.from.toLowerCase());
+  return had ? change : null;
+}
+
 export function hasDifferences(diff: VersionDiff): boolean {
   return (
     diff.added.length + diff.removed.length + diff.changed.length > 0 || diff.titleChanged !== null

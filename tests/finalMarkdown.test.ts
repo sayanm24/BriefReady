@@ -29,8 +29,8 @@ describe('finalBriefMarkdown', () => {
     expect(md).toContain('# Bakery website');
     expect(md).toContain('Approved by both on 14 Feb 2027 (version 4).');
     expect(md).toContain('- Online cake orders');
-    expect(md).toContain('- ₹45,000 _(client\'s answer to "What is your budget?")_');
-    expect(md).toContain('- To be confirmed: Delivery area');
+    expect(md).toContain('- ₹45,000\n');
+    expect(md).toContain('- Delivery area: To be confirmed');
     expect(md.endsWith('\n')).toBe(true);
   });
 

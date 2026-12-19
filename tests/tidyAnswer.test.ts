@@ -14,9 +14,9 @@ describe('tidyAnswer', () => {
     [MONEY_Q, 'Rs 1,50,000 including hosting', 'Budget: ₹1,50,000'],
     [MONEY_Q, '1.5 lakh total', 'Budget: ₹1,50,000'],
     [MONEY_Q, '₹40,000', 'Budget: ₹40,000'],
-    [DATE_Q, 'launch on 14 march 2027 please', 'Date: 14 March 2027'],
-    [DATE_Q, 'By 10th February, before the Holi sale.', 'Date: 10th February'],
-    [COUNT_Q, '5 pages: Home, Menu, About, Gallery, Contact', 'Pages: 5'],
+    [DATE_Q, 'launch on 14 march 2027 please', 'Launch date: 14 March 2027'],
+    [DATE_Q, 'By 10th February, before the Holi sale.', 'Launch date: 10th February'],
+    [COUNT_Q, '5 pages: Home, Menu, About, Gallery, Contact', 'Number of pages: 5'],
   ])('%s / "%s" → "%s"', (q, a, line) => {
     const out = tidyAnswer(q, a);
     expect(out).toBe(line);
