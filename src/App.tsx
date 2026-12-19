@@ -172,19 +172,19 @@ export function App() {
     else if (state.result) enterWorkspace(state.original, state.result, nextTab);
   };
 
-  // Home always lands on the main screen ("Turn a client message…", or My jobs for a client), never
-  // on the animated section above it. A route change first resets the scroll to the top, so the
-  // layout effect below moves to the heading again after that render and before the browser paints:
-  // the animated section is never shown on the way.
+  // Home replays the scroll intro from the top (signed out, freelancer and client); the intro's own
+  // end (or Skip) then lands on the main screen. Each click bumps the key, so the intro restarts.
   const homePending = useRef(false);
+  const [homeIntro, setHomeIntro] = useState(0);
   const handleHome = () => {
     homePending.current = true;
     window.setTimeout(() => (homePending.current = false), 600);
+    setHomeIntro((n) => n + 1);
     if (state.view === 'workspace') {
       handleBackToPaste(); // the view change then runs the layout effect below
       return;
     }
-    scrollToMainHeading();
+    window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
   // Signed-in home: a flag set by the session decides the rail and which screens show here.
@@ -197,7 +197,12 @@ export function App() {
   // The scroll intro plays once per browser and never for a signed-in account. The footer's
   // "Replay intro" brings it back for a signed-out visitor.
   const [introOn, setIntroOn] = useState(() => !introSeen());
-  const showIntro = introOn && role === null;
+  // A Home replay lasts while the visitor stays on the home page; any other route ends it.
+  const homeIntroOn = homeIntro > 0 && path === '';
+  useEffect(() => {
+    if (path !== '') setHomeIntro(0);
+  }, [path]);
+  const showIntro = (introOn && role === null) || homeIntroOn;
   useEffect(() => {
     if (showIntro) markIntroSeen();
   }, [showIntro]);
@@ -212,17 +217,18 @@ export function App() {
   // The client hero ("Hire with a brief you both agree on") sits above My jobs.
   const showClientIntro = !path || path === '/my-jobs';
 
-  // After Home: once the route or view change has rendered (and reset the scroll), land on the main
-  // heading before paint, then once more next frame in case the browser restored a position.
+  // After Home: once the route or view change has rendered, start at the top of the intro before
+  // paint, then once more next frame in case the browser restored a position.
   useLayoutEffect(() => {
     if (!homePending.current) return;
-    scrollToMainHeading();
+    const toTop = () => window.scrollTo({ top: 0, behavior: 'instant' });
+    toTop();
     const raf = requestAnimationFrame(() => {
-      scrollToMainHeading();
+      toTop();
       homePending.current = false;
     });
     return () => cancelAnimationFrame(raf);
-  }, [path, state.view, role]);
+  }, [path, state.view, role, homeIntro]);
 
   // A client who navigates inside the workspace skips the intro and lands on its heading.
   useLayoutEffect(() => {
@@ -386,7 +392,8 @@ export function App() {
             mode="client"
             onReady={handleReady}
             onPost={() => navigate('/post')}
-            showIntro={false}
+            showIntro={homeIntroOn}
+            introKey={homeIntro}
             showHero={showClientIntro}
             main={
               <Suspense fallback={<p className="home-portal-loading">Loading…</p>}>
@@ -431,7 +438,12 @@ export function App() {
             />
           </div>
         ) : (
-          <PasteScreen initialText={state.original} onReady={handleReady} showIntro={showIntro} />
+          <PasteScreen
+            initialText={state.original}
+            onReady={handleReady}
+            showIntro={showIntro}
+            introKey={homeIntro}
+          />
         )}
         {role === null && state.view === 'paste' && (
           <footer className="site-footer container">

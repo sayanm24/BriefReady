@@ -42,6 +42,8 @@ interface PasteScreenProps {
   showIntro?: boolean;
   /** Client mode: show the ClientIntro hero (bare home only, not on portal routes). */
   showHero?: boolean;
+  /** Changes on each Home click, so the scroll intro restarts from its first step. */
+  introKey?: number;
 }
 
 const CLIENT_INTRO_SEEN_KEY = 'briefready.clientIntroSeen';
@@ -270,6 +272,7 @@ export function PasteScreen({
   onPost,
   showIntro = true,
   showHero = true,
+  introKey = 0,
 }: PasteScreenProps) {
   const role = useHomeRole();
   const [text, setText] = useState(() => initialText || (role ? takePendingPaste() : ''));
@@ -484,6 +487,7 @@ export function PasteScreen({
       <main id="main" tabIndex={-1} className="container paste-main home-portal">
         {showIntro && (
           <ScrollIntro
+            key={introKey}
             variant="client"
             onStep={toClientHome}
             onEnd={toClientHome}
@@ -512,7 +516,7 @@ export function PasteScreen({
       className={leaving ? 'container paste-main is-leaving' : 'container paste-main'}
       aria-busy={loading || undefined}
     >
-      {showIntro && <ScrollIntro onStep={goToPaste} onEnd={scrollToMain} />}
+      {showIntro && <ScrollIntro key={introKey} onStep={goToPaste} onEnd={scrollToMain} />}
       <h1 id={MAIN_HEADING_ID}>Turn a client message into a clear brief</h1>
       <p className="paste-intro">
         Paste what the client sent you. We&rsquo;ll show what is confirmed, what is unclear and what

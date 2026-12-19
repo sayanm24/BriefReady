@@ -290,38 +290,6 @@ export function SignIn() {
           </>
         )}
       </section>
-      <section className="portal-narrow card portal-guide" aria-labelledby="journey-title">
-        <h2 id="journey-title" className="portal-subtitle">
-          Try the full journey in 2 minutes
-        </h2>
-        <ol className="portal-guide-steps">
-          <li>
-            Click <strong>Sign in as client</strong> below. In <strong>Inbox</strong>, open{' '}
-            <em>Online store for handloom sarees</em>. It is ready for approval: compare the two
-            versions under <strong>Version history</strong>, then click{' '}
-            <strong>Approve version 2</strong>.
-          </li>
-          <li>
-            Open <em>Website for a home bakery in Pune</em> and click{' '}
-            <strong>Answer the questions</strong>. On <em>Who gives the final approval</em>, try a
-            vague answer such as &ldquo;someone from my family&rdquo; and read the follow-up, then
-            give a clear one, or choose <strong>Not decided yet</strong>.
-          </li>
-          <li>
-            Sign out and click <strong>Sign in as freelancer</strong>. In <strong>My jobs</strong>,
-            open the saree brief and approve it. It locks, and you can download the PDF or Markdown.
-          </li>
-          <li>
-            In <strong>Client jobs</strong>, take <em>Website for my Kolkata cafe</em>, check the
-            draft brief and send it to the client. Either side can use{' '}
-            <strong>Request changes</strong> on a brief at any time before it locks.
-          </li>
-        </ol>
-        <p className="muted">
-          Someone else changed the demo? Click <strong>Reset demo</strong> on My jobs (client) or
-          Client jobs (freelancer).
-        </p>
-      </section>
       <section className="portal-narrow card portal-demo-box" aria-labelledby="demo-accounts-title">
         <h2 id="demo-accounts-title" className="portal-subtitle">
           Demo accounts for judges
@@ -352,6 +320,38 @@ export function SignIn() {
             </li>
           ))}
         </ul>
+      </section>
+      <section className="portal-narrow card portal-guide" aria-labelledby="journey-title">
+        <h2 id="journey-title" className="portal-subtitle">
+          Try the full journey in 2 minutes
+        </h2>
+        <ol className="portal-guide-steps">
+          <li>
+            Click <strong>Sign in as client</strong> above. In <strong>Inbox</strong>, open{' '}
+            <em>Online store for handloom sarees</em>. It is ready for approval: compare the two
+            versions under <strong>Version history</strong>, then click{' '}
+            <strong>Approve version 2</strong>.
+          </li>
+          <li>
+            Open <em>Website for a home bakery in Pune</em> and click{' '}
+            <strong>Answer the questions</strong>. On <em>Who gives the final approval</em>, try a
+            vague answer such as &ldquo;someone from my family&rdquo; and read the follow-up, then
+            give a clear one, or choose <strong>Not decided yet</strong>.
+          </li>
+          <li>
+            Sign out and click <strong>Sign in as freelancer</strong>. In <strong>My jobs</strong>,
+            open the saree brief and approve it. It locks, and you can download the PDF or Markdown.
+          </li>
+          <li>
+            In <strong>Client jobs</strong>, take <em>Website for my Kolkata cafe</em>, check the
+            draft brief and send it to the client. Either side can use{' '}
+            <strong>Request changes</strong> on a brief at any time before it locks.
+          </li>
+        </ol>
+        <p className="muted">
+          Someone else changed the demo? Click <strong>Reset demo</strong> on My jobs (client) or
+          Client jobs (freelancer).
+        </p>
       </section>
     </>
   );
