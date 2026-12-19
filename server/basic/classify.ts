@@ -153,6 +153,14 @@ const NAME_RESP_RE = new RegExp(
 );
 const APPROVAL_RE = /approv|signs? off|final say|product owner|project owner|signs the contract/i;
 
+/** "Printing will be handled by my vendor", "The logo will come from our designer". */
+export const HANDOFF_RE =
+  /\b(?:handled|managed|done|taken care of|looked after|arranged|provided|supplied|printed|written|designed|shot|delivered|hosted|maintained)\s+by\s+(?:my|our|the|their|his|her|a|an)\s+[\w-]+|\bcomes?\s+from\s+(?:my|our|the|their|his|her)\s+[\w-]+/i;
+
+/** The freelancer's half: "but you should coordinate with them", "you need to resize them". */
+export const YOUR_PART_RE =
+  /^(?:(?:but|and|so|then|however)\s*,?\s+)?you(?:'ll|\s+will|\s+should|\s+must|\s+need to|\s+have to|\s+can|\s+would need to)\s+[a-z]/i;
+
 const FEATURE_ACTION_RE =
   /\b(?:users?|customers?|patients?|parents?|teachers?|doctors?|staff|admins?|members?|visitors?|clients?|people|students?|front-desk staff)\s+(?:can |should |must |will |could )?(?:be able to )?(?:\w+)|\b(?:should|must|needs? to|has to|will|can)\s+(?:be able to\s+)?(?:pull|show|send|let|allow|support|ping|connect|integrate|sync|track|display|list|notify|email|text|export|import|generate|calculate|accept|take|have)\b/i;
 const CONSTRAINT_RE =
@@ -412,6 +420,19 @@ export function classify(piece: Piece, now: Date): Draft[] {
     piece,
     ...extra,
   });
+  // A shared responsibility splits into two Responsibility points, each quoting its own half.
+  if (piece.shared || (HANDOFF_RE.test(t) && !hedged(t)))
+    return [
+      make(
+        'responsibility',
+        'responsibilities',
+        'confirmed',
+        clean(t),
+        piece.shared
+          ? 'The client said this part is yours, next to what someone else does.'
+          : 'The client said who does this.',
+      ),
+    ];
   if (/\byour (?:portfolio|work|site)\b/i.test(t) && !NEED_RE.test(t)) return [];
   if (/\bfixed[- ]price\b/i.test(t) && /\bquote\b/i.test(t))
     return [

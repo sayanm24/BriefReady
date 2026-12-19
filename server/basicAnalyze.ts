@@ -6,7 +6,7 @@ import { openTopics } from '../shared/build/topics';
 import { clarify, type ClarifyKind } from '../shared/build/clarify';
 import { profile } from '../shared/build/topics';
 import { segment, type Piece } from './basic/segment';
-import { cap, classify, TIME_EXPR_RE, type Draft } from './basic/classify';
+import { cap, classify, TIME_EXPR_RE, YOUR_PART_RE, type Draft } from './basic/classify';
 
 // Basic mode: no AI. The message is cut into exact spans, each span is classified by rules tuned
 // on our tricky test messages (tests/judge), and the gaps come from the shared topic list.
@@ -211,6 +211,17 @@ export function basicAnalyze(text: string, opts: BasicOptions = {}): AiResponse 
       prev.span = { start: prev.span.start, end: piece.end };
       continue;
     }
+    // "X will do A, but you should B": B is the freelancer's half of the same responsibility.
+    const last = drafts.at(-1);
+    if (
+      last &&
+      last.category === 'responsibilities' &&
+      YOUR_PART_RE.test(piece.text) &&
+      (last.piece.sentence === piece.sentence ||
+        /^[\s,;]*(?:but|and)?[\s,;]*$/i.test(text.slice(last.span.end, piece.start)) ||
+        /;\s*$/.test(text.slice(last.span.end, piece.start)))
+    )
+      piece.shared = true;
     const out = classify(piece, now);
     if (out.length === 0) continue;
     // A vague remark with no point of its own ("but we're flexible") belongs to the point before it.

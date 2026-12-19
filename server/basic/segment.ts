@@ -22,6 +22,8 @@ export interface Piece extends Span {
   asks?: boolean;
   // The piece came from an object list after "we need/want ..." in the same sentence.
   needList?: boolean;
+  // The freelancer's half of a shared responsibility ("X will do A, but you should B").
+  shared?: boolean;
 }
 
 export interface Segmented {
