@@ -3,6 +3,7 @@ import type { CategoryId } from '../categories';
 import { unsupportedFacts } from '../trust/factTokens';
 import { findQuote } from '../trust/findQuote';
 import type { Point, QuestionDoc } from './types';
+import { tidyAnswer } from './tidyAnswer';
 import { questionKind } from './vagueAnswer';
 
 const MAX_QUOTE = 280;
@@ -43,8 +44,8 @@ export function answerToPoint(
   const linked = points.find((p) => p.id === question.pointId);
   const match = findQuote(answer, answerQuote(answer));
   if (!match) return null;
-  // The point says only what the client wrote; the question it answers is kept alongside.
-  const text = match.text;
+  // A short tidy line when one can be built from the client's own words; the quote stays exact.
+  const text = tidyAnswer(question.text, match.text) ?? match.text;
   if (unsupportedFacts(answer, match.text).length > 0) return null;
   return {
     id: `a-${questionId}`,

@@ -4,6 +4,7 @@ import type { QuestionStatus } from '../../../shared/flow/types';
 import { callApi } from '../../firebase/api';
 import { useSession } from '../../firebase/sessionContext';
 import { questionsLeft } from '../../../shared/flow/finalBrief';
+import { clientWhy } from '../../../shared/flow/tidyAnswer';
 import { clearCount, isSettled, useBrief } from '../brief/useBrief';
 import { QuestionStatusTag } from '../brief/QuestionStatusTag';
 import { useAction } from '../actions';
@@ -186,7 +187,7 @@ export function AnswerScreen({ briefId }: { briefId: string }) {
           <h2 id={`${ids.answer}-q`} className="answer-question">
             {current.text}
           </h2>
-          {current.why && <p className="ws-question-why">Why we ask: {current.why}</p>}
+          <p className="ws-question-why">Why we ask: {clientWhy(current.text)}</p>
 
           {last && (
             <div className={`answer-last answer-last-${current.status}`}>

@@ -19,7 +19,9 @@ export function finalBriefMarkdown(
         lines.push(`- To be confirmed${entry.topic ? `: ${entry.topic}` : ''}`);
       else if (entry.source === 'answer')
         lines.push(
-          `- ${entry.text} _(client's answer${entry.topic ? ` to "${entry.topic}"` : ''})_`,
+          entry.quote && entry.quote !== entry.text
+            ? `- ${entry.text} (Client's answer: "${entry.quote}")${entry.topic ? ` _(answer to "${entry.topic}")_` : ''}`
+            : `- ${entry.text} _(client's answer${entry.topic ? ` to "${entry.topic}"` : ''})_`,
         );
       else lines.push(`- ${entry.text}`);
     }

@@ -55,7 +55,7 @@ describe('answerToPoint', () => {
       status: 'confirmed',
       source: 'answer',
       category: 'dates',
-      text: '14 March 2027',
+      text: 'Date: 14 March 2027',
       resolves: 'i1',
       topic: 'When?',
     });
@@ -110,7 +110,7 @@ describe('buildFinalBrief', () => {
     );
     expect(brief.sections[0]?.entries[0]).toMatchObject({
       key: 'i2',
-      text: '14 March',
+      text: 'Date: 14 March',
       source: 'answer',
     });
   });
@@ -302,7 +302,7 @@ describe('compareVersions', () => {
     expect(diff.removed.map((d) => d.entry.key)).toEqual(['i3']);
     expect(diff.changed).toHaveLength(1);
     expect(diff.changed[0]?.before.entry.text).toBe(`${TO_BE_CONFIRMED}: Point i2`);
-    expect(diff.changed[0]?.after.entry.text).toBe('14 March');
+    expect(diff.changed[0]?.after.entry.text).toBe('Date: 14 March');
     expect(diff.unchanged).toBe(1);
     expect(diff.titleChanged).toEqual({ before: 'Bakery site', after: 'Bakery website' });
     expect(hasDifferences(diff)).toBe(true);

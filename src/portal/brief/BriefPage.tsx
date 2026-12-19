@@ -58,7 +58,10 @@ function StatusBanner({
       return (
         <div className="status-banner">
           <p>
-            Waiting for the client&rsquo;s answers: <strong>{clear}</strong>.
+            {view === 'client'
+              ? 'Waiting for your answers'
+              : 'Waiting for the client\u2019s answers'}
+            : <strong>{clear}</strong>.
           </p>
           {view === 'client' && (
             <a className="btn" href={`#/briefs/${briefId}/answer`}>
