@@ -10,17 +10,28 @@ import { useAction } from './actions';
 export function DemoReset() {
   const { user } = useSession();
   const [open, setOpen] = useState(false);
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState<string | null>(null);
+  const [step, setStep] = useState<string | null>(null);
   const action = useAction();
   const button = useRef<HTMLButtonElement>(null);
   if (!isDemoAccountEmail(user?.email)) return null;
 
   const reset = () => {
     setOpen(false);
-    setDone(false);
+    setDone(null);
     void action.run(async () => {
-      await callApi('demo/reset-accounts', {});
-      setDone(true);
+      const started = performance.now();
+      try {
+        setStep('Step 1 of 2: clearing the old demo data…');
+        await callApi('demo/reset-accounts', { phase: 'clear' });
+        setStep('Step 2 of 2: creating 3 clean jobs and briefs…');
+        await callApi('demo/reset-accounts', { phase: 'seed' });
+      } finally {
+        setStep(null);
+      }
+      setDone(
+        `Demo reset in ${((performance.now() - started) / 1000).toFixed(1)} s. The 3 jobs are ready.`,
+      );
     });
   };
 
@@ -40,9 +51,14 @@ export function DemoReset() {
       >
         {action.busy ? 'Resetting…' : 'Reset demo'}
       </button>
+      {step && (
+        <p className="demo-reset-step" role="status">
+          {step}
+        </p>
+      )}
       {done && !action.busy && (
         <p className="message-ok" role="status">
-          Demo reset. The 3 jobs are ready.
+          {done}
         </p>
       )}
       {action.error && (

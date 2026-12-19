@@ -76,6 +76,34 @@ describe('Reset demo', () => {
     expect(open?.status).toBe('open');
   });
 
+  it('runs in two steps (clear, then seed) for the progress shown on the button', async () => {
+    await resetDemoAccounts(ctxFor('demo-client', CLIENT));
+    const started = Date.now();
+    const cleared = await resetDemoAccounts(ctxFor('demo-client', CLIENT), 'clear');
+    expect(cleared).toEqual({ deleted: 5 });
+    expect((await firestore.collection('jobs').get()).size).toBe(0);
+    expect((await firestore.collection('briefs').get()).size).toBe(0);
+    const res = await resetDemoAccounts(ctxFor('demo-client', CLIENT), 'seed');
+    const ms = Date.now() - started;
+    console.info(`Reset demo on the emulator: ${ms} ms`);
+    expect(res).toMatchObject({ jobs: 3 });
+    expect(ms).toBeLessThan(5000);
+    // The lists keep their order: the open job is the newest.
+    const jobs = (await firestore.collection('jobs').orderBy('createdAt', 'desc').get()).docs;
+    expect(jobs[0]?.get('title')).toBe(SEED_JOBS.open.title);
+  });
+
+  it('gives the seeded saree questions different answers', async () => {
+    const res = await resetDemoAccounts(ctxFor('demo-client', CLIENT));
+    const qs = (await firestore.collection(`briefs/${res.ready}/questions`).get()).docs;
+    const answers = qs.map(
+      (q) => (q.data() as { answers: { text: string }[] }).answers.at(-1)?.text,
+    );
+    expect(new Set(answers).size).toBe(answers.length);
+    expect(answers).toContain('My brother Rohan will update products.');
+    expect(answers).toContain('I give final approval, Priya Sharma.');
+  });
+
   it('is refused for any other account', async () => {
     const other: UserDoc = { ...CLIENT, email: 'someone@example.com' };
     await expect(resetDemoAccounts(ctxFor('x', other))).rejects.toBeInstanceOf(ApiError);

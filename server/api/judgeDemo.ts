@@ -43,7 +43,9 @@ export const SEED_JOBS = {
 } as const;
 
 /** A clear answer a real client could give, by question type; null means "Not decided yet". */
-function sampleAnswer(question: string): string | null {
+export function sampleAnswer(question: string): string | null {
+  // Each question gets its own answer, so no two lines of the final brief read the same.
+  if (/\bfinal approval\b/i.test(question)) return 'I give final approval, Priya Sharma.';
   const kind = questionKind(question);
   const option = /\b([A-Z][\w-]+|[a-z]+)\s+or\s+/.exec(question)?.[1];
   const text =
@@ -54,7 +56,7 @@ function sampleAnswer(question: string): string | null {
         : kind === 'count'
           ? '60 products at launch.'
           : kind === 'who'
-            ? 'My brother Rohan will handle it.'
+            ? 'My brother Rohan will update products.'
             : kind === 'examples'
               ? 'FabIndia and Taneira, for the clean product pages.'
               : kind === 'yesno'
@@ -65,12 +67,22 @@ function sampleAnswer(question: string): string | null {
   return text && checkAnswer(question, text).clear ? text : null;
 }
 
-async function deleteWithChildren(ref: DocumentReference): Promise<void> {
-  for (const sub of await ref.listCollections()) {
-    const docs = await sub.listDocuments();
-    await Promise.all(docs.map((d) => d.delete()));
+/** Every doc to delete: the doc and the docs of its subcollections (questions, versions). */
+async function withChildren(ref: DocumentReference): Promise<DocumentReference[]> {
+  const subs = await ref.listCollections();
+  const children = await Promise.all(subs.map((sub) => sub.listDocuments()));
+  return [...children.flat(), ref];
+}
+
+/** Deletes in write batches (up to 500 writes each) instead of one request per doc. */
+async function deleteAll(db: Firestore, refs: DocumentReference[]): Promise<void> {
+  const commits: Promise<unknown>[] = [];
+  for (let k = 0; k < refs.length; k += 450) {
+    const batch = db.batch();
+    for (const ref of refs.slice(k, k + 450)) batch.delete(ref);
+    commits.push(batch.commit());
   }
-  await ref.delete();
+  await Promise.all(commits);
 }
 
 async function demoUser(db: Firestore, email: string): Promise<{ uid: string; user: UserDoc }> {
@@ -84,34 +96,49 @@ async function demoUser(db: Firestore, email: string): Promise<{ uid: string; us
   return { uid: doc.id, user: doc.data() as UserDoc };
 }
 
-/** Deletes the demo accounts' jobs and briefs, then seeds the three clean jobs. */
-export async function seedDemoAccounts(db: Firestore, start: number) {
-  const client = await demoUser(db, DEMO_CLIENT_EMAIL);
-  const freelancer = await demoUser(db, DEMO_FREELANCER_EMAIL);
+async function demoUsers(db: Firestore) {
+  const [client, freelancer] = await Promise.all([
+    demoUser(db, DEMO_CLIENT_EMAIL),
+    demoUser(db, DEMO_FREELANCER_EMAIL),
+  ]);
+  return { client, freelancer };
+}
 
+/** Step 1 of Reset demo: deletes the demo accounts' jobs and briefs. */
+export async function clearDemoAccounts(db: Firestore): Promise<{ deleted: number }> {
+  const { client, freelancer } = await demoUsers(db);
   const old = await Promise.all([
     db.collection('jobs').where('clientId', '==', client.uid).get(),
     db.collection('briefs').where('clientId', '==', client.uid).get(),
     db.collection('briefs').where('freelancerId', '==', freelancer.uid).get(),
   ]);
-  const refs = new Map(old.flatMap((s) => s.docs).map((d) => [d.ref.path, d.ref]));
-  await Promise.all([...refs.values()].map(deleteWithChildren));
+  const tops = new Map(old.flatMap((s) => s.docs).map((d) => [d.ref.path, d.ref]));
+  const refs = (await Promise.all([...tops.values()].map(withChildren))).flat();
+  await deleteAll(db, refs);
+  return { deleted: tops.size };
+}
 
-  let now = start;
-  const as = (who: typeof client): Ctx => {
-    now += 1000;
-    return {
-      db,
-      uid: who.uid,
-      email: who.user.email,
-      displayName: who.user.name,
-      user: who.user,
-      now,
+/** Step 2 of Reset demo: seeds the three clean jobs through the real API steps. */
+export async function seedDemoJobs(db: Firestore, start: number) {
+  const { client, freelancer } = await demoUsers(db);
+  // Each job gets its own time window: the ready brief oldest, the open job newest (at the top of
+  // the lists).
+  const clock = (base: number) => {
+    let now = base;
+    return (who: typeof client): Ctx => {
+      now += 1000;
+      return {
+        db,
+        uid: who.uid,
+        email: who.user.email,
+        displayName: who.user.name,
+        user: who.user,
+        now,
+      };
     };
   };
 
-  // Create the jobs oldest first, so the open one shows at the top of the lists.
-  const sendOn = async (job: { title: string; message: string }) => {
+  const sendOn = async (job: { title: string; message: string }, as: ReturnType<typeof clock>) => {
     const { jobId } = await createJob(as(client), job);
     const { briefId } = await takeJob(as(freelancer), { jobId });
     const checked = trustCheck(job.message, basicAnalyze(job.message));
@@ -120,24 +147,54 @@ export async function seedDemoAccounts(db: Firestore, start: number) {
     return briefId;
   };
 
-  const readyId = await sendOn(SEED_JOBS.ready);
-  const qs = await db.collection(`briefs/${readyId}/questions`).orderBy('order').get();
-  for (const q of qs.docs) {
-    const text = sampleAnswer(String(q.get('text')));
-    await answerQuestion(as(client), {
-      briefId: readyId,
-      questionId: q.id,
-      ...(text ? { text } : { notDecided: true }),
-    });
-  }
-  const waitingId = await sendOn(SEED_JOBS.waiting);
-  await createJob(as(client), SEED_JOBS.open);
+  const ready = async () => {
+    const as = clock(start);
+    const readyId = await sendOn(SEED_JOBS.ready, as);
+    const qs = await db.collection(`briefs/${readyId}/questions`).orderBy('order').get();
+    // One brief: its answers go one after another (each is a transaction on the same brief).
+    for (const q of qs.docs) {
+      const text = sampleAnswer(String(q.get('text')));
+      await answerQuestion(as(client), {
+        briefId: readyId,
+        questionId: q.id,
+        ...(text ? { text } : { notDecided: true }),
+      });
+    }
+    return readyId;
+  };
+  // One after another on purpose: transactions that send or answer briefs read the questions
+  // collection, and run side by side they wait on each other (measured: about 60 ms per send alone,
+  // 3 to 5 s each when two run together).
+  const readyId = await ready();
+  const waitingId = await sendOn(SEED_JOBS.waiting, clock(start + 15_000));
+  await createJob(clock(start + 25_000)(client), SEED_JOBS.open);
   return { jobs: 3, waiting: waitingId, ready: readyId };
 }
 
+/** Deletes the demo accounts' jobs and briefs, then seeds the three clean jobs. */
+export async function seedDemoAccounts(db: Firestore, start: number) {
+  await clearDemoAccounts(db);
+  return seedDemoJobs(db, start);
+}
+
+export type ResetPhase = 'clear' | 'seed' | 'all';
+
+type Seeded = Awaited<ReturnType<typeof seedDemoJobs>>;
+
 /** API: only the two demo accounts may reset their shared demo data. */
-export async function resetDemoAccounts(ctx: Ctx) {
+export async function resetDemoAccounts(ctx: Ctx, phase: 'clear'): Promise<{ deleted: number }>;
+export async function resetDemoAccounts(ctx: Ctx, phase?: 'seed' | 'all'): Promise<Seeded>;
+export async function resetDemoAccounts(
+  ctx: Ctx,
+  phase?: ResetPhase,
+): Promise<Seeded | { deleted: number }>;
+export async function resetDemoAccounts(
+  ctx: Ctx,
+  phase: ResetPhase = 'all',
+): Promise<Seeded | { deleted: number }> {
   if (!isDemoAccountEmail(ctx.email))
     throw new ApiError(403, 'Reset demo is only for the two demo accounts.');
+  if (phase === 'clear') return clearDemoAccounts(ctx.db);
+  if (phase === 'seed') return seedDemoJobs(ctx.db, ctx.now);
   return seedDemoAccounts(ctx.db, ctx.now);
 }

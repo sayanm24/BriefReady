@@ -82,6 +82,7 @@ export function buildFinalBrief(
   const add = (category: string, entry: FinalEntry) =>
     byCategory.set(category, [...(byCategory.get(category) ?? []), entry]);
 
+  const openFor = new Set<string>();
   for (const point of points.filter((p) => p.source === 'request')) {
     if (point.status === 'confirmed') {
       add(point.category, {
@@ -115,6 +116,9 @@ export function buildFinalBrief(
     }
     // Only the vague part is undecided: the rest of the point stays, in the client's words.
     const keep = holdsOtherFacts(point);
+    // Two conflicting points under one open question ("10 March", "25 March"): one line.
+    if (!keep && question && openFor.has(question.id)) continue;
+    if (question) openFor.add(question.id);
     const topic = keep
       ? questionTopic(question?.text ?? '', `Exact detail for "${vaguePhrase(point) ?? ''}"`)
       : tbcTopic(point, question);

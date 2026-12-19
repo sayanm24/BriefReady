@@ -1,7 +1,7 @@
 // Answers must never delete facts: a client's answer settles the vague part of a point, and every
 // fact the client stated stays in the final brief with its own quote.
 import { describe, expect, it } from 'vitest';
-import { SEED_JOBS } from '../server/api/judgeDemo';
+import { sampleAnswer, SEED_JOBS } from '../server/api/judgeDemo';
 import { answerToPoint } from '../shared/flow/answerPoint';
 import { compareVersions, settledChange } from '../shared/flow/compareVersions';
 import { buildFinalBrief, type QuestionWithId } from '../shared/flow/finalBrief';
@@ -143,5 +143,21 @@ describe('answers never delete facts', () => {
       from: 'about 60',
       to: '60 products at launch',
     });
+  });
+});
+
+describe('the seeded saree brief reads well end to end', () => {
+  const run = simulate(SEED_JOBS.ready.message, sampleAnswer);
+  const final = briefLines(run.final);
+
+  it('gives each question its own answer and topic', () => {
+    expect(final).toContain('Content updates: My brother Rohan will update products');
+    expect(final).toContain('Final approval: I give final approval, Priya Sharma');
+    expect(final).toContain('Launch date: 25 March 2027');
+    expect(final).toContain('Product count: 60');
+  });
+
+  it('shows one open line for the two conflicting launch dates', () => {
+    expect(briefLines(run.first).filter((l) => l.startsWith('Launch date'))).toHaveLength(1);
   });
 });

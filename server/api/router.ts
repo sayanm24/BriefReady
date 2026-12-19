@@ -57,10 +57,13 @@ const ROUTES: Record<string, Route> = {
     return deleteAccount(ctx);
   }),
   'demo/seed': route(z.object({}), (ctx, _input, token) => seedDemo(ctx, token.anonymous)),
-  'demo/reset-accounts': route(z.object({}), (ctx, _input, token) => {
-    if (token.anonymous) throw new ApiError(400, 'Sign in with a demo account to reset it.');
-    return resetDemoAccounts(ctx);
-  }),
+  'demo/reset-accounts': route(
+    z.object({ phase: z.enum(['clear', 'seed', 'all']).optional() }),
+    (ctx, input, token) => {
+      if (token.anonymous) throw new ApiError(400, 'Sign in with a demo account to reset it.');
+      return resetDemoAccounts(ctx, input.phase ?? 'all');
+    },
+  ),
   'jobs/create': route(
     z.object({
       title: z.string().max(200),
