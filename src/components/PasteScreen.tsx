@@ -20,6 +20,8 @@ import { HowItWorks } from './HowItWorks';
 import { AlertIcon, ArrowRightIcon } from './icons';
 import { ScrollIntro } from './scrollIntro/ScrollIntro';
 import { ClientIntro } from '../home/ClientIntro';
+import { useHomeRole } from '../home/homeSession';
+import { navigate } from '../portal/router';
 import '../styles/scan.css';
 
 /** The other screens/rail look this up; keep it stable. */
@@ -43,6 +45,18 @@ interface PasteScreenProps {
 }
 
 const CLIENT_INTRO_SEEN_KEY = 'briefready.clientIntroSeen';
+/** A message pasted while signed out: kept across sign-in so the visitor does not paste it again. */
+const PENDING_PASTE_KEY = 'briefready.pendingPaste';
+
+function takePendingPaste(): string {
+  try {
+    const text = sessionStorage.getItem(PENDING_PASTE_KEY) ?? '';
+    sessionStorage.removeItem(PENDING_PASTE_KEY);
+    return text;
+  } catch {
+    return '';
+  }
+}
 
 /** True once the client scroll intro has ended, been skipped or left in this browser session. */
 export function clientIntroSeen(): boolean {
@@ -257,7 +271,8 @@ export function PasteScreen({
   showIntro = true,
   showHero = true,
 }: PasteScreenProps) {
-  const [text, setText] = useState(initialText);
+  const role = useHomeRole();
+  const [text, setText] = useState(() => initialText || (role ? takePendingPaste() : ''));
   const [touched, setTouched] = useState(false);
   const [loading, setLoading] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -406,6 +421,16 @@ export function PasteScreen({
       box?.focus();
       return;
     }
+    // Signed out: sign in first. The message is kept and back in the box after sign-in.
+    if (!role) {
+      try {
+        sessionStorage.setItem(PENDING_PASTE_KEY, text);
+      } catch {
+        // Storage blocked: the visitor pastes again after sign-in.
+      }
+      navigate('/signin');
+      return;
+    }
     busy.current = true;
     setScanResult(null);
     let recheck: Promise<AnalyzeResult> | undefined;
@@ -536,6 +561,7 @@ export function PasteScreen({
         </div>
         <p id={ids.privacy} className="privacy-note">
           Remove private details before you paste.
+          {!role && ' You sign in first; your message is kept.'}
         </p>
 
         <div className="paste-actions">

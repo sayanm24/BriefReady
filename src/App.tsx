@@ -49,6 +49,13 @@ type AppState =
   | { view: 'paste'; original: string; result: AnalyzeResult | null }
   | { view: 'workspace'; original: string; result: AnalyzeResult };
 
+/** Jumps (no smooth scroll) to the main heading, below the intro or client hero. */
+function scrollToMainHeading(): void {
+  document
+    .getElementById('paste-main-heading')
+    ?.scrollIntoView({ block: 'start', behavior: 'instant' });
+}
+
 export function App() {
   const [state, setState] = useState<AppState>({ view: 'paste', original: '', result: null });
   const [tab, setTab] = useState<TabId>('review');
@@ -71,13 +78,10 @@ export function App() {
   // First load starts at the top (scroll intro). Coming back from the workspace skips the intro
   // and lands on the main paste screen ("Turn a client message…").
   const prevView = useRef<AppState['view'] | null>(null);
-  const homeRequested = useRef(false);
   useEffect(() => {
     const fromWorkspace = prevView.current === 'workspace';
     prevView.current = state.view;
-    const toHome = homeRequested.current;
-    homeRequested.current = false;
-    if (state.view !== 'paste' || !fromWorkspace || toHome) {
+    if (state.view !== 'paste' || !fromWorkspace) {
       window.scrollTo({ top: 0 });
       return;
     }
@@ -168,24 +172,19 @@ export function App() {
     else if (state.result) enterWorkspace(state.original, state.result, nextTab);
   };
 
+  // Home always lands on the main screen ("Turn a client message…", or My jobs for a client), never
+  // on the animated section above it. A route change first resets the scroll to the top, so the
+  // layout effect below moves to the heading again after that render and before the browser paints:
+  // the animated section is never shown on the way.
+  const homePending = useRef(false);
   const handleHome = () => {
-    // Signed in: Home is the main screen, never the animated landing section at the top.
-    if (role !== null) {
-      if (state.view === 'workspace') handleBackToPaste(); // the effect lands on the heading
-      const toMain = () =>
-        document
-          .getElementById('paste-main-heading')
-          ?.scrollIntoView({ block: 'start', behavior: 'instant' });
-      toMain();
-      window.setTimeout(toMain, 60); // after a route change has rendered and reset the scroll
-      return;
-    }
+    homePending.current = true;
+    window.setTimeout(() => (homePending.current = false), 600);
     if (state.view === 'workspace') {
-      homeRequested.current = true;
-      handleBackToPaste(); // the view-change effect then scrolls to the top (the scroll animation)
+      handleBackToPaste(); // the view change then runs the layout effect below
       return;
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToMainHeading();
   };
 
   // Signed-in home: a flag set by the session decides the rail and which screens show here.
@@ -212,6 +211,18 @@ export function App() {
   }, []);
   // The client hero ("Hire with a brief you both agree on") sits above My jobs.
   const showClientIntro = !path || path === '/my-jobs';
+
+  // After Home: once the route or view change has rendered (and reset the scroll), land on the main
+  // heading before paint, then once more next frame in case the browser restored a position.
+  useLayoutEffect(() => {
+    if (!homePending.current) return;
+    scrollToMainHeading();
+    const raf = requestAnimationFrame(() => {
+      scrollToMainHeading();
+      homePending.current = false;
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [path, state.view, role]);
 
   // A client who navigates inside the workspace skips the intro and lands on its heading.
   useLayoutEffect(() => {

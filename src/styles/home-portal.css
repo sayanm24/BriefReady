@@ -16,8 +16,9 @@
   gap: var(--space-4);
   align-content: start;
 }
-/* Below the scroll intro: at least one screen tall, so the jump to the list is never cut short. */
-.home-portal-body.has-intro {
+/* At least one screen tall, so the jump past the scroll intro or the client hero lands on the list
+   even while the list is still loading (Home would otherwise stop at the animated section). */
+.home-portal-body {
   min-height: 100vh;
   min-height: 100dvh;
 }
