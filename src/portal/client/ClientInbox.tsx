@@ -7,7 +7,15 @@ import { useSession } from '../../firebase/sessionContext';
 import { clientJobsQuery, myBriefsQuery } from '../queries';
 import { formatDate } from '../actions';
 import { useSeenOnMount } from '../useSeen';
-import { AcceptedChip, BriefStatusChip, JobStatusChip, NewChip, Notice, PageHead } from '../ui';
+import {
+  AcceptedChip,
+  BriefStatusChip,
+  EmptyState,
+  JobStatusChip,
+  NewChip,
+  Notice,
+  PageHead,
+} from '../ui';
 import { InboxUpdates } from '../InboxUpdates';
 import { AcceptBrief, canAccept } from './AcceptBrief';
 
@@ -68,10 +76,9 @@ export function ClientInbox() {
       {loading ? (
         <p className="portal-loading">Loading…</p>
       ) : groups.length === 0 ? (
-        <p className="portal-empty">
-          No briefs yet. When a freelancer sends one for your job, it appears here.{' '}
-          <a href="#/post">Post a job</a>
-        </p>
+        <EmptyState href="#/my-jobs" action="See my jobs">
+          No briefs yet. Freelancers' briefs for your jobs appear here.
+        </EmptyState>
       ) : (
         groups.map((g) => (
           <section key={g.key} className="inbox-group" aria-labelledby={`inbox-${g.key}`}>
@@ -83,9 +90,9 @@ export function ClientInbox() {
             </h2>
             <ul className="portal-list">
               {g.items.map((b) => (
-                <li key={b.id} className="portal-item card">
+                <li key={b.id} className="portal-item card is-link">
                   <span className="portal-item-head">
-                    <a className="portal-item-title" href={`#/briefs/${b.id}`}>
+                    <a className="portal-item-title portal-stretch" href={`#/briefs/${b.id}`}>
                       {b.freelancerName}
                       <span className="visually-hidden">: {b.title}</span>
                     </a>
@@ -99,7 +106,9 @@ export function ClientInbox() {
                     {b.title} · sent {formatDate(sentTime(b))}
                   </span>
                   {canAccept(b, g.job) && (
-                    <AcceptBrief briefId={b.id} freelancerName={b.freelancerName} small />
+                    <div className="portal-above">
+                      <AcceptBrief briefId={b.id} freelancerName={b.freelancerName} small />
+                    </div>
                   )}
                 </li>
               ))}

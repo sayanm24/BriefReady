@@ -4,7 +4,7 @@ import { useLiveQuery } from '../../firebase/live';
 import { useSession } from '../../firebase/sessionContext';
 import { clientJobsQuery, myBriefsQuery } from '../queries';
 import { formatDate } from '../actions';
-import { JobStatusChip, Notice, PageHead } from '../ui';
+import { EmptyState, JobStatusChip, Notice, PageHead } from '../ui';
 
 export function MyJobs() {
   const { user, isDemo } = useSession();
@@ -32,16 +32,24 @@ export function MyJobs() {
       {jobs.loading ? (
         <p className="portal-loading">Loading…</p>
       ) : sorted.length === 0 ? (
-        <p className="portal-empty">You have not posted a job yet.</p>
+        <EmptyState href="#/post" action="Post your first job">
+          No jobs yet.
+        </EmptyState>
       ) : (
         <ul className="portal-list">
           {sorted.map((job) => {
             const sent = sentFor(job.id);
             const stages = jobStages({ takenBy: job.takenBy, briefs: sent });
             return (
-              <li key={job.id} className="portal-item card">
+              <li key={job.id} className={`portal-item card${sent.length > 0 ? ' is-link' : ''}`}>
                 <span className="portal-item-head">
-                  <span className="portal-item-title">{job.title}</span>
+                  {sent.length > 0 ? (
+                    <a className="portal-item-title portal-stretch" href="#/inbox">
+                      {job.title}
+                    </a>
+                  ) : (
+                    <span className="portal-item-title">{job.title}</span>
+                  )}
                   {job.status === 'closed' ? (
                     <JobStatusChip status={job.status} />
                   ) : (
@@ -64,9 +72,9 @@ export function MyJobs() {
                 <span className="portal-item-text">{job.message}</span>
                 <span className="portal-item-meta">Posted {formatDate(job.createdAt)}</span>
                 {sent.length > 0 && (
-                  <a className="portal-item-link" href="#/inbox">
+                  <span className="portal-item-link">
                     {job.status === 'taken' ? 'Open in inbox' : 'Compare briefs in inbox'}
-                  </a>
+                  </span>
                 )}
               </li>
             );

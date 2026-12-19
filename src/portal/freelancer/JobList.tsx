@@ -7,7 +7,7 @@ import { filterJobs, type JobFilter } from '../../../shared/flow/filterJobs';
 import { takersOf } from '../../../shared/flow/jobFlow';
 import { freelancerJobsQuery, takenByMeQuery } from '../queries';
 import { formatDate } from '../actions';
-import { JobStatusChip, Notice, PageHead } from '../ui';
+import { EmptyState, JobStatusChip, Notice, PageHead } from '../ui';
 
 export function JobList() {
   const { user, isDemo } = useSession();
@@ -69,9 +69,25 @@ export function JobList() {
       {open.loading ? (
         <p className="portal-loading">Loading jobs…</p>
       ) : shown.length === 0 ? (
-        <p className="portal-empty">
-          {all.length === 0 ? 'No open jobs right now.' : 'No jobs match your search.'}
-        </p>
+        all.length === 0 ? (
+          <EmptyState href="#/briefs" action="Open my jobs">
+            No open jobs right now. Check back soon.
+          </EmptyState>
+        ) : (
+          <div className="portal-empty portal-empty-box">
+            <p>No jobs match your search.</p>
+            <button
+              type="button"
+              className="btn btn-small"
+              onClick={() => {
+                setSearch('');
+                setFilter('all');
+              }}
+            >
+              Clear search
+            </button>
+          </div>
+        )
       ) : (
         <ul className="portal-list">
           {shown.map((job) => (

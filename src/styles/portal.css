@@ -1139,3 +1139,77 @@ a.portal-item:focus-visible {
 .answer-left .text-link {
   text-align: left;
 }
+
+/* Whole-card links (stretched link), empty states, 360px wrapping */
+.portal-item {
+  position: relative;
+  overflow-wrap: anywhere;
+}
+.portal-stretch {
+  color: inherit;
+  text-decoration: none;
+}
+.portal-stretch::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.portal-above {
+  position: relative;
+  z-index: 1;
+}
+.portal-above .accept-brief {
+  max-width: 100%;
+}
+.portal-item.is-link {
+  box-shadow:
+    inset 4px 0 0 var(--color-blue),
+    inset 0 0 0 0 rgba(217, 106, 14, 0),
+    var(--neu-raised);
+  transition:
+    transform var(--duration-base) var(--ease-standard),
+    box-shadow var(--duration-base) var(--ease-standard);
+}
+.portal-item.is-link:hover,
+.portal-item.is-link:focus-within {
+  transform: translateY(-3px);
+  box-shadow:
+    inset 7px 0 0 var(--color-orange),
+    inset 14px 0 18px -10px rgba(217, 106, 14, 0.45),
+    10px 12px 24px var(--neu-dark),
+    -8px -8px 18px var(--neu-light);
+}
+.portal-item.is-link:hover .portal-item-title {
+  color: var(--color-orange-text);
+}
+.portal-item.is-link:has(.portal-stretch:focus-visible) {
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-offset);
+}
+.portal-stretch:focus-visible {
+  outline: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .portal-item.is-link {
+    transition: none;
+  }
+  .portal-item.is-link:hover,
+  .portal-item.is-link:focus-within {
+    transform: none;
+  }
+}
+.portal-empty-box {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+}
+.portal-empty-box p {
+  margin: 0;
+}
+.portal-head-actions,
+.portal-actions,
+.portal-item-chips,
+.portal-stage-chips {
+  flex-wrap: wrap;
+}

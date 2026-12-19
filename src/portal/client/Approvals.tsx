@@ -6,11 +6,23 @@ import { useLiveQuery } from '../../firebase/live';
 import { useSession } from '../../firebase/sessionContext';
 import { myBriefsQuery } from '../queries';
 import { formatDate } from '../actions';
-import { AcceptedChip, BriefStatusChip, Notice, PageHead } from '../ui';
+import { AcceptedChip, BriefStatusChip, EmptyState, Notice, PageHead } from '../ui';
 
-const TABS: { id: ApprovalsTab; label: string; empty: string }[] = [
-  { id: 'approved', label: 'Approved', empty: 'No approved briefs yet.' },
-  { id: 'pending', label: 'Not approved', empty: 'Nothing is waiting for approval.' },
+const TABS: { id: ApprovalsTab; label: string; empty: string; href: string; action: string }[] = [
+  {
+    id: 'approved',
+    label: 'Approved',
+    empty: 'No approved briefs yet.',
+    href: '#/inbox',
+    action: 'Open inbox',
+  },
+  {
+    id: 'pending',
+    label: 'Not approved',
+    empty: 'Nothing is waiting for approval.',
+    href: '#/my-jobs',
+    action: 'See my jobs',
+  },
 ];
 
 export function Approvals() {
@@ -82,7 +94,9 @@ export function Approvals() {
                 tabIndex={0}
               >
                 {items.length === 0 ? (
-                  <p className="portal-empty">{t.empty}</p>
+                  <EmptyState href={t.href} action={t.action}>
+                    {t.empty}
+                  </EmptyState>
                 ) : (
                   <ul className="portal-list">
                     {items.map((b) => (

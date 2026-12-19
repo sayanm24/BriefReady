@@ -10,6 +10,12 @@ import {
   type RailItemId,
   type StepId,
 } from './components/StepRail';
+import {
+  introSeen,
+  markIntroSeen,
+  REPLAY_INTRO_EVENT,
+  replayIntro,
+} from './components/scrollIntro/introSeen';
 import { isHomeRoute, useHomeRole } from './home/homeSession';
 import { goHome, navigate, useHashPath } from './portal/router';
 import { Workspace, type TabId } from './workspace/Workspace';
@@ -163,9 +169,22 @@ export function App() {
   const clientPath = onHomeRoute ? path : '/my-jobs';
   const showJobs = role === 'freelancer' && onHomeRoute;
 
-  // Client scroll intro: plays on the home page every time (rail click, reload). My jobs keeps the
-  // intro above the list but opens on the list itself; scrolling up plays the intro.
-  // Other client screens (Post a job, Inbox, ...) open directly, without it.
+  // The scroll intro plays once per browser and never for a signed-in account. The footer's
+  // "Replay intro" brings it back for a signed-out visitor.
+  const [introOn, setIntroOn] = useState(() => !introSeen());
+  const showIntro = introOn && role === null;
+  useEffect(() => {
+    if (showIntro) markIntroSeen();
+  }, [showIntro]);
+  useEffect(() => {
+    const onReplay = () => {
+      setIntroOn(true);
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    };
+    window.addEventListener(REPLAY_INTRO_EVENT, onReplay);
+    return () => window.removeEventListener(REPLAY_INTRO_EVENT, onReplay);
+  }, []);
+  // The client hero ("Hire with a brief you both agree on") sits above My jobs.
   const showClientIntro = !path || path === '/my-jobs';
 
   // A client who navigates inside the workspace skips the intro and lands on its heading.
@@ -306,7 +325,7 @@ export function App() {
             mode="client"
             onReady={handleReady}
             onPost={() => navigate('/post')}
-            showIntro={showClientIntro}
+            showIntro={false}
             showHero={showClientIntro}
             main={
               <Suspense fallback={<p className="home-portal-loading">Loading…</p>}>
@@ -351,7 +370,17 @@ export function App() {
             />
           </div>
         ) : (
-          <PasteScreen initialText={state.original} onReady={handleReady} />
+          <PasteScreen initialText={state.original} onReady={handleReady} showIntro={showIntro} />
+        )}
+        {role === null && state.view === 'paste' && (
+          <footer className="site-footer container">
+            <p>
+              BriefReady turns a client message into a clear brief.{' '}
+              <button type="button" className="text-link" onClick={replayIntro}>
+                Replay intro
+              </button>
+            </p>
+          </footer>
         )}
       </div>
     </>

@@ -7,14 +7,30 @@ import { useAction } from '../actions';
 import { PageHead } from '../ui';
 
 export function PostJob() {
-  const ids = { title: useId(), message: useId(), hint: useId() };
+  const ids = {
+    title: useId(),
+    message: useId(),
+    hint: useId(),
+    titleErr: useId(),
+    messageErr: useId(),
+  };
   const { actingAs } = useSession();
   const [title, setTitle] = useState('');
   const [message, setMessage] = useState('');
+  const [errors, setErrors] = useState<{ title?: string; message?: string }>({});
   const post = useAction();
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
+    const found: { title?: string; message?: string } = {};
+    if (title.trim().length < 5) found.title = 'Enter a job title of at least 5 characters.';
+    if (message.trim().length < 20)
+      found.message = 'Describe what you need in at least 20 characters.';
+    setErrors(found);
+    if (found.title || found.message) {
+      document.getElementById(found.title ? ids.title : ids.message)?.focus();
+      return;
+    }
     void post.run(async () => {
       await callApi('jobs/create', { title, message, ...actingAs });
       navigate('/my-jobs');
@@ -39,8 +55,15 @@ export function PostJob() {
             onChange={(e) => setTitle(e.target.value)}
             maxLength={120}
             placeholder="For example: Website for my bakery"
+            aria-invalid={errors.title ? true : undefined}
+            aria-describedby={errors.title ? ids.titleErr : undefined}
             required
           />
+          {errors.title && (
+            <p id={ids.titleErr} className="message-error">
+              {errors.title}
+            </p>
+          )}
         </div>
         <div className="portal-field">
           <label className="field-label" htmlFor={ids.message}>
@@ -52,13 +75,19 @@ export function PostJob() {
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             maxLength={MAX_INPUT_CHARS}
-            aria-describedby={ids.hint}
+            aria-invalid={errors.message ? true : undefined}
+            aria-describedby={errors.message ? `${ids.hint} ${ids.messageErr}` : ids.hint}
             rows={8}
             required
           />
           <p id={ids.hint} className="field-hint">
             Mention what to build, your budget and when you need it, if you know.
           </p>
+          {errors.message && (
+            <p id={ids.messageErr} className="message-error">
+              {errors.message}
+            </p>
+          )}
         </div>
         {post.error && (
           <p className="message-error" role="alert">

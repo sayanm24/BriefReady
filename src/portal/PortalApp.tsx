@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import type { Role } from '../../shared/flow/types';
-import { setHomeRole } from '../home/homeSession';
+import { isHomeRoute, setHomeRole } from '../home/homeSession';
 import { Logo } from '../components/Logo';
 import { useSession } from '../firebase/sessionContext';
 import { DemoBar } from './DemoBar';
@@ -48,13 +48,19 @@ function Portal() {
   const isDemo = session.isDemo;
   const screen = view ? screenFor(path, view) : null;
   useEffect(() => {
-    if (!view || screen || startingDemo) return;
+    if (!view || startingDemo) return;
+    // A direct link opened while signed out: after sign-in, stay on that page, now inside the
+    // signed-in home (same hash, so a refresh or Back keeps working).
+    if (screen) {
+      if (!isDemo && session.profile?.role && isHomeRoute(path)) setHomeRole(view);
+      return;
+    }
     if (isDemo) navigate(HOME_FOR[view], { replace: true });
     else {
       setHomeRole(view);
       goHome({ replace: true });
     }
-  }, [view, screen, startingDemo, isDemo]);
+  }, [view, screen, startingDemo, isDemo, path, session.profile?.role]);
 
   // Move focus to the new screen so keyboard and screen reader users start at its top.
   useEffect(() => {

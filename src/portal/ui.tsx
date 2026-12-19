@@ -44,6 +44,26 @@ export function NewChip() {
   return <span className="chip chip-new">New</span>;
 }
 
+/** Friendly empty list: one line and one clear action. */
+export function EmptyState({
+  children,
+  href,
+  action,
+}: {
+  children: ReactNode;
+  href: string;
+  action: string;
+}) {
+  return (
+    <div className="portal-empty portal-empty-box">
+      <p>{children}</p>
+      <a className="btn btn-small" href={href}>
+        {action}
+      </a>
+    </div>
+  );
+}
+
 export function PageHead({
   title,
   lede,

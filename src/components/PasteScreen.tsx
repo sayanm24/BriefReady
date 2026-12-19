@@ -36,7 +36,7 @@ interface PasteScreenProps {
   main?: ReactNode;
   /** Client mode: the hero's "Post a job" button. */
   onPost?: () => void;
-  /** Client mode: play the scroll intro (bare home, first visit this session). */
+  /** Play the scroll intro above the page (first visit in this browser, signed out only). */
   showIntro?: boolean;
   /** Client mode: show the ClientIntro hero (bare home only, not on portal routes). */
   showHero?: boolean;
@@ -487,7 +487,7 @@ export function PasteScreen({
       className={leaving ? 'container paste-main is-leaving' : 'container paste-main'}
       aria-busy={loading || undefined}
     >
-      <ScrollIntro onStep={goToPaste} onEnd={scrollToMain} />
+      {showIntro && <ScrollIntro onStep={goToPaste} onEnd={scrollToMain} />}
       <h1 id={MAIN_HEADING_ID}>Turn a client message into a clear brief</h1>
       <p className="paste-intro">
         Paste what the client sent you. We&rsquo;ll show what is confirmed, what is unclear and what

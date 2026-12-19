@@ -8,7 +8,7 @@ import { InboxUpdates } from '../InboxUpdates';
 import { freelancerJobsQuery, myBriefsQuery } from '../queries';
 import { formatDate } from '../actions';
 import { useSeenOnMount } from '../useSeen';
-import { JobStatusChip, NewChip, Notice, PageHead } from '../ui';
+import { EmptyState, JobStatusChip, NewChip, Notice, PageHead } from '../ui';
 
 export function JobInbox() {
   const { user, isDemo } = useSession();
@@ -45,9 +45,9 @@ export function JobInbox() {
       {jobs.loading ? (
         <p className="portal-loading">Loading jobs…</p>
       ) : open.length === 0 ? (
-        <p className="portal-empty">
+        <EmptyState href="#/briefs" action="Open my jobs">
           No open jobs right now. New ones appear here as clients post them.
-        </p>
+        </EmptyState>
       ) : (
         <ul className="portal-list">
           {open.map((job) => {

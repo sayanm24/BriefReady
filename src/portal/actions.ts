@@ -1,5 +1,5 @@
 // Helpers shared by the portal screens: dates, error text and one-at-a-time API actions.
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ApiCallError } from '../firebase/api';
 
 export const formatDate = (ms: number): string =>
@@ -22,8 +22,10 @@ export function errorText(err: unknown): string {
 export function useAction() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const running = useRef(false); // sync guard: a double click fires before state updates
   async function run<T>(fn: () => Promise<T>): Promise<T | undefined> {
-    if (busy) return undefined;
+    if (running.current) return undefined;
+    running.current = true;
     setBusy(true);
     setError(null);
     try {
@@ -32,6 +34,7 @@ export function useAction() {
       setError(errorText(err));
       return undefined;
     } finally {
+      running.current = false;
       setBusy(false);
     }
   }
