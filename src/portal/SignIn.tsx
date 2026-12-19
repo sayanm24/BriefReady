@@ -113,7 +113,7 @@ export function SignIn() {
         const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
         if (name.trim()) sessionStorage.setItem(`briefready.name.${cred.user.uid}`, name.trim());
         sessionStorage.setItem(termsKey(cred.user.uid), '1');
-        // The account works at once; the banner on the home page reminds them to verify.
+        // The app stays behind the "Verify your email" screen until the link is opened.
         await sendEmailVerification(cred.user, verifyLinkSettings()).catch(() => undefined);
       } catch (err) {
         throw new Error(friendlyAuthError(err));

@@ -885,29 +885,15 @@ a.portal-item:focus-visible {
   font-size: 0.9rem;
 }
 
-/* Reminder to verify an email/password account. */
-.portal-verify {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1rem;
-  margin-bottom: 1.25rem;
-  padding: 0.9rem 1.1rem;
-  border-left: 4px solid var(--color-orange);
-}
-.portal-verify-text {
-  margin: 0;
-  flex: 1 1 18rem;
-}
-.portal-verify-actions {
-  display: flex;
-  align-items: center;
+/* "Verify your email" screen shown before an email/password account can use the app. */
+.portal-verify-gate {
+  display: grid;
   gap: 1rem;
+  border-top: 4px solid var(--color-orange);
 }
-.portal-verify .message-error,
+.portal-verify-gate .portal-lede,
+.portal-verify-gate .message-error,
 .portal-verify-ok {
-  flex-basis: 100%;
   margin: 0;
 }
 

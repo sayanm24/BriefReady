@@ -5,7 +5,7 @@ import { SessionProvider } from '../firebase/session';
 import { useSession } from '../firebase/sessionContext';
 import { HOME_FOR, navigate } from '../portal/router';
 import { screenFor } from '../portal/screens';
-import { VerifyEmailBanner } from '../portal/VerifyEmailBanner';
+import { VerifyEmailGate } from '../portal/VerifyEmailGate';
 import '../styles/portal.css';
 
 export default function HomePortal({ path, role }: { path: string; role: Role }) {
@@ -29,10 +29,5 @@ function HomeScreen({ path, role }: { path: string; role: Role }) {
 
   // No user or a demo account: SessionProvider clears the role flag and home goes anonymous.
   if (!ready || !screen) return <p className="portal-loading">Loading…</p>;
-  return (
-    <>
-      <VerifyEmailBanner />
-      {screen}
-    </>
-  );
+  return <VerifyEmailGate>{screen}</VerifyEmailGate>;
 }

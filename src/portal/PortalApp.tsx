@@ -12,6 +12,7 @@ import { RoleChoice } from './RoleChoice';
 import { screenFor } from './screens';
 import { goHome, HOME_FOR, navigate, useHashPath } from './router';
 import { SignIn } from './SignIn';
+import { VerifyEmailGate } from './VerifyEmailGate';
 import '../styles/portal.css';
 
 const NAV: Record<Role, { path: string; label: string }[]> = {
@@ -74,8 +75,16 @@ function Portal() {
   else if (!user) body = <SignIn />;
   else if (user.isAnonymous && !session.profile)
     body = <p className="portal-loading">Setting up the demo…</p>;
-  else if (!session.profile?.role && !session.isDemo) body = <RoleChoice />;
-  else body = screen ?? <p className="portal-loading">Loading…</p>;
+  else if (!session.profile?.role && !session.isDemo)
+    body = (
+      <VerifyEmailGate>
+        <RoleChoice />
+      </VerifyEmailGate>
+    );
+  else
+    body = (
+      <VerifyEmailGate>{screen ?? <p className="portal-loading">Loading…</p>}</VerifyEmailGate>
+    );
 
   return (
     <div className="portal">
