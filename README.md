@@ -8,21 +8,28 @@ BriefReady helps with that. Paste the client's message (an email, a WhatsApp cha
 
 One rule shaped the whole build: a point is only marked Confirmed if the client's own words back it up. That check is plain code, not the AI, so the AI can't sneak in a requirement the client never asked for.
 
-In Round 3 it became a two-sided app. A client posts a job, a freelancer takes it and sends a brief with questions, the client answers (vague answers get a follow-up), and both approve the same version before it locks.
+In Round 3 it became a two-sided app: a client posts a job, a freelancer takes it and sends a brief with questions, the client answers (vague answers get a follow-up), and both approve the same version before it locks.
 
-Live app: _add the Vercel URL here after deploying_
+Live app: https://briefready-fawn.vercel.app
 
 ![BriefReady intro](docs/screenshots/01-intro.png)
 
 ## Try it
 
-### The demo in 3 clicks
+### The 2-minute judge journey
 
-1. On the home page, click **Try the demo**. You get your own demo client and three sample jobs, with no sign-up. Nobody else sees your clicks.
-2. Open a job and click **Take this job**. Check the review, then click **Send to client**.
-3. Click **Switch to client view** in the orange demo bar, open the brief from the **Inbox** and answer the questions.
+Two demo accounts are ready (both are shown on the sign-in page):
 
-Then keep going: give one vague answer ("soon") and see the follow-up, answer the rest, approve on both sides, compare two versions and download the final brief. **Reset demo** starts again with fresh samples.
+- Client: `client.demo@example.com`
+- Freelancer: `freelancer.demo@example.com`
+- Password for both: `BriefReady@2026`
+
+1. **Sign in as the client**, open the **Inbox**. "Online store for handloom sarees" is ready for approval. Compare versions under **Version history**, then click **Approve version 2**.
+2. Open "Website for a home bakery in Pune" and click **Answer the questions**. Try "around 45k, negotiable". It's vague, so you get a follow-up quoting your words. Then give a clear answer or choose **Not decided yet**.
+3. **Sign out, then sign in as the freelancer**. Open **My jobs** and approve the saree brief. It locks, and you can **Download PDF** or Markdown.
+4. Go to **Client jobs**, take "Website for my Kolkata cafe", then review and send it.
+
+**Request changes** works on any brief before it locks. **Reset demo** (in client **My jobs** or freelancer **Client jobs**) restores three clean jobs: one open, one waiting for answers and one ready for approval.
 
 ### Paste a request (no sign-in)
 
@@ -126,7 +133,7 @@ Browser --POST /api/analyze--> Server handler
 | Find and take      | Freelancer | Search by title and message, filter by status. **Take this job** runs in a transaction, so a second freelancer gets "Another freelancer has already taken this job."                                                                                                                                                                              |
 | Review and send    | Freelancer | The same review screen as paste mode. The rule-based draft shows at once; the AI recheck replaces it when it arrives. **Send to client** saves version 1.                                                                                                                                                                                         |
 | Answer             | Client     | One question at a time, with progress like "3 of 6 clear". A clear answer becomes a Confirmed point tagged **Client's answer**, quoting their exact words. A vague answer ("soon", "flexible", "whatever you think", or no date or number where one is needed) stays Unclear and gets a follow-up question. **Not decided yet** is a valid reply. |
-| Not decided        | Freelancer | **Continue with this as To be confirmed** keeps the point open and lets the brief move on.                                                                                                                                                                                                                                                        |
+| Not decided        | Code       | **Not decided yet** keeps the point as "To be confirmed: <what>" and the brief moves on. The freelancer doesn't need to click anything.                                                                                                                                                                                                           |
 | Ready for approval | Code       | When every question is settled, code builds the final brief from Confirmed points plus clear answers, and saves a new version.                                                                                                                                                                                                                    |
 | Approve            | Both       | Both must approve the same version, and then it locks. Any change after an approval clears it.                                                                                                                                                                                                                                                    |
 | Request changes    | Either     | Creates a new version. The freelancer edits points or adds a question, then sends it back.                                                                                                                                                                                                                                                        |
@@ -134,6 +141,29 @@ Browser --POST /api/analyze--> Server handler
 | Final brief        | Both       | Locked, with "Approved by both on <date>", and downloads as Markdown or PDF.                                                                                                                                                                                                                                                                      |
 
 The trust check runs on answers too: the quote must be in the answer text, and every number, date and amount must appear in the quote.
+
+## The three improvements
+
+**1. A two-sided job board.** Clients post jobs. Freelancers find them, take one and send a brief. Both sides get inbox notifications, and the client accepts one freelancer.
+
+**2. Answer check.** Each client answer is checked against the type of question:
+
+- a date needs a real calendar date
+- a budget needs one amount (ranges and "negotiable" are vague)
+- a count needs a number
+- "who" needs a person or role
+- examples need a named site, brand or link
+- pointers like "check my profile" are vague
+
+A vague answer gets one follow-up that quotes the client's own words. A clear answer is tidied into a short line plus the exact quote, for example: Budget: ₹50,000 (Client's answer: "i can give 50k"). The trust check only allows the client's own numbers. Shared responsibilities ("X will do A, but you should B") become two Responsibility points.
+
+**3. Versioned approval.**
+
+- **Not decided yet** keeps a point as "To be confirmed: <what>" and doesn't block approval.
+- **Request changes** needs a reason. It creates a new version, resets approvals and reopens the chosen answers.
+- **Approve version N** rejects stale versions, and a double click is safe.
+- Once both approve, the brief locks and shows "Approved by both on <date>".
+- PDF and Markdown downloads work in both panels, and you can compare any two versions.
 
 ## Trust check rules
 
@@ -158,6 +188,14 @@ The trust check runs on answers too: the quote must be in the answer text, and e
 | Safety        | If the message tries to give the AI instructions, they're ignored and flagged. Messages that aren't project requests (a recipe, "call me") get one question back instead of a made-up brief. |
 | Intro         | A five-step scroll intro (Paste, Scan, Review, Edit, Ask) that plays by itself and can be skipped.                                                                                           |
 | Accessibility | Works with the keyboard, shows clear focus, uses AA contrast, respects reduced motion and has screen-reader labels.                                                                          |
+
+### Usability and reliability
+
+- The intro plays once per browser and never for signed-in users. **Replay intro** is in the footer.
+- Whole cards are clickable, and empty states offer one clear action.
+- Buttons show a busy state while they work, and the job form checks input in the browser first.
+- Opening a direct link while signed out goes to sign-in, then back to that page.
+- An error boundary and friendly error messages come with a **Try again** button.
 
 ## Decisions we made, and why
 
@@ -216,17 +254,23 @@ We tuned the rules against these 25 messages and used the 10 evaluation cases ab
 
 ### Tests
 
-`npm test` runs 599 tests across 20 files, including the 383 checks above. They cover the trust check, the analyser, the brief and question builders, the vague-word list, the cache, the rate limit and the API handler, plus the Round 3 logic: the vague-answer check (55 answer cases), the final brief build, version compare, approval reset, the AI merge rule and question dedupe. The handler tests fake the AI's replies.
+`npm test` runs 725 tests across 26 files, including the 383 checks above. They cover the trust check, the analyser, the brief and question builders, the vague-word list, the cache, the rate limit and the API handler, plus the Round 3 logic: the vague-answer check, tidy answer lines, shared responsibilities, the final brief build, approval rules, version compare, the AI merge rule and question dedupe. The handler tests fake the AI's replies.
 
-`npm run test:emulator` runs 27 more tests against the Firebase emulators: 18 for the security rules (including attack cases) and 9 for the API flow. See [docs/TESTING.md](docs/TESTING.md).
+`npm run test:emulator` runs 47 more tests in 3 files against the Firebase emulators: the API flow, the Firestore rules attack tests and Reset demo.
+
+`npm run judge` runs the tricky-message set: 383/383 checks pass. `npm run evaluate` in Basic mode (no `OPENROUTER_API_KEY`) matched all 73 expected labels with 0 missed, 100% of quotes valid, 91% agreement and 4 extra points, as in the table above. We also run `npm run lint`, `npm run typecheck`, `npm run build` and `npm run format:check`. See [docs/TESTING.md](docs/TESTING.md).
 
 ## Known limitations
 
-- We've only tested the AI path with fake replies, not with a real API key yet.
-- The analyser runs on rules tuned against 35 messages, so new ways of phrasing things can still slip through. When one does, we add it to `tests/judge/` before fixing it.
-- Mixed Hindi and English (Hinglish) is only partly understood by the rules.
-- The cache, the rate limit and the AI pause are kept in memory, so each Vercel instance has its own copy. Another instance might try the API once before it pauses too, but the user still gets the analyser's result.
+- The AI recheck has no live-key test yet. We've only tested it with fake replies.
+- The cache and rate limit are kept in memory, so each Vercel instance has its own copy. The user still gets the analyser's result.
+- The shared demo accounts can be changed by any judge. **Reset demo** fixes that, but two resets at the same time wipe each other.
+- The vague-answer check is rule-based and English-first. Hinglish and Hindi script are only partly understood.
+- The analyser runs on rules tuned against 35 messages, so new phrasing can still slip through. When one does, we add it to `tests/judge/` before fixing it.
 - The PDF download uses the browser's print window ("Save as PDF").
+- There are no email notifications. Notifications are inbox only.
+- `job.takenBy` shows competing freelancer ids to members of the job.
+- The 360px layout is checked by CSS rules, not yet on many real devices.
 - Demo data expires through Firestore TTL, which only runs on a real Firebase project, not in the emulator.
 
 More in [docs/ROADMAP.md](docs/ROADMAP.md).
@@ -238,7 +282,8 @@ You need Node 20 or newer, and Java 21 for the Firebase emulators.
 ```
 npm install
 cp .env.example .env        # optional: add OPENROUTER_API_KEY
-npm run dev                 # Firebase emulators, API on port 8787, Vite on port 5173
+npm run dev                 # Firebase emulators (auth + firestore, project demo-briefready), API on port 8787, Vite on port 5173
+npm run seed:judges         # seeds the demo accounts and resets their 3 jobs
 ```
 
 Open http://localhost:5173. With no Firebase settings, the app uses the local emulators (Auth on 9099, Firestore on 8085, emulator UI on 4000), so no Firebase project or keys are needed. Google sign-in on the emulator shows a test account picker.
@@ -250,6 +295,7 @@ Without an OpenRouter key everything still works on the analyser alone. `npm run
 | `npm test`              | Runs all tests, including the tricky-message checks    |
 | `npm run test:emulator` | Security rules and API flow tests on the emulators     |
 | `npm run judge`         | Scoreboard for the tricky messages (`T12` for one)     |
+| `npm run seed:judges`   | Seeds the demo accounts and resets their 3 jobs        |
 | `npm run evaluate`      | Runs the 10 evaluation cases, writes `eval/results.md` |
 | `npm run lint`          | ESLint                                                 |
 | `npm run typecheck`     | TypeScript                                             |
@@ -260,10 +306,10 @@ Without an OpenRouter key everything still works on the analyser alone. `npm run
 
 | Name                       | Needed? | Default              | What it's for                                           |
 | -------------------------- | ------- | -------------------- | ------------------------------------------------------- |
-| `OPENROUTER_API_KEY`       | No      | empty                | Turns on the AI recheck. Get one at openrouter.ai/keys  |
+| `OPENROUTER_API_KEY`       | No      | empty                | Turns on the AI recheck. Without it, Basic mode runs    |
 | `OPENROUTER_MODEL`         | No      | `openai/gpt-4o-mini` | Any model ID from openrouter.ai/models                  |
 | `VITE_FIREBASE_*`          | No      | empty (emulators)    | Browser config for a real Firebase project              |
-| `FIREBASE_SERVICE_ACCOUNT` | No      | empty (emulators)    | Service account JSON, base64. Server only, never in git |
+| `FIREBASE_SERVICE_ACCOUNT` | No      | empty (emulators)    | Production: raw JSON or base64. Server only, not in git |
 
 ## Deploying
 
@@ -300,6 +346,9 @@ docs/            architecture, testing, privacy and security, roadmap, screensho
 
 - **Supabase to Firebase.** Free Supabase projects pause when idle, which is risky while judges are testing. Firestore also gives live updates, so the client and freelancer panels update without a reload.
 - **Clients post jobs.** We first planned shared links for sending a brief. Now clients post jobs that freelancers find and take, and both sides sign in, so nothing depends on a link someone could forward.
+- **No extra click for "Not decided yet".** The freelancer used to have to click "Continue as To be confirmed", which left the brief stuck. Now the point becomes "To be confirmed" by itself.
+- **The intro plays once per browser** instead of on every visit.
+- **Demo accounts gained Reset demo**, so a judge can put the three sample jobs back after changing them.
 
 ## A note on AI tools
 

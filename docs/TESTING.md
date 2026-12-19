@@ -1,27 +1,45 @@
 # Testing
 
+## Summary
+
+| Suite                          | Command                                                                      | Result                                                                                 |
+| ------------------------------ | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Unit                           | `npm test`                                                                   | 725 tests in 26 files                                                                  |
+| Emulator                       | `npm run test:emulator`                                                      | 47 tests in 3 files                                                                    |
+| Tricky-message judge set       | `npm run judge`                                                              | 383/383 checks pass                                                                    |
+| Evaluation (Basic mode)        | `npm run evaluate`                                                           | 73 expected labels matched, 0 missed, 100% quotes valid, 91% agreement, 4 extra points |
+| Lint, types, build, formatting | `npm run lint`, `npm run typecheck`, `npm run build`, `npm run format:check` | Run before each commit                                                                 |
+
+The evaluation run uses Basic mode (`OPENROUTER_API_KEY` unset).
+
 ## Unit tests (`npm test`)
 
-599 tests in 20 files, all passing (last run on 15 Dec 2026). They need no network and no emulators.
+725 tests in 26 files. They need no network and no emulators. They cover:
 
-| File                          | Tests | What it covers                                                                                                            |
-| ----------------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------- |
-| `tests/judge.test.ts`         | 383   | Our 25 tricky test messages (Round 2)                                                                                     |
-| `tests/vagueAnswer.test.ts`   | 68    | Vague-answer check: 23 clear answers, 27 vague answers, 5 "Not decided yet" replies, question kinds and follow-up wording |
-| `tests/flow.test.ts`          | 19    | Answer points, final brief build, readiness, approvals (including reset), version compare                                 |
-| `tests/tidyQuestions.test.ts` | 15    | Question dedupe and the conflicting-dates question                                                                        |
-| `tests/mergeDraft.test.ts`    | 8     | The AI merge rule ("pay with UPI or cards" is never dropped)                                                              |
-| `tests/handler.test.ts`       | 8     | API handler with faked AI replies, draft-only mode                                                                        |
-| `tests/finalMarkdown.test.ts` | 4     | Markdown export, file names, job search and filter                                                                        |
-| other Round 2 files           | 94    | Trust check, analyser, builders, cache, rate limit, input checks                                                          |
+- the basic (rule-based) analyser
+- the trust check
+- the vague-answer check, including 76 new answer cases (with the 5 that were reported to us)
+- tidy answer lines (a clear answer turned into a short line plus the exact quote)
+- shared responsibilities ("X will do A, but you should B" becomes two Responsibility points)
+- approval rules: readiness when a point is "Not decided yet", a stale version being rejected, and a double approve
+- the final brief build, version compare, the AI merge rule, question dedupe, Markdown export, the cache, the rate limit and the API handler (with faked AI replies)
+
+The 383 tricky-message checks in `tests/judge/` run as part of this suite.
 
 ## Emulator tests (`npm run test:emulator`)
 
-These start the Auth and Firestore emulators (Java 21 needed), run, and stop them. They also run in GitHub Actions as the `emulator` job.
+47 tests in 3 files. They start the Auth and Firestore emulators (Java 21 needed), run, and stop them. They also run in GitHub Actions as the `emulator` job.
 
-**Status: written, not yet run on our machine.** We will add the result here after the first run.
+They cover:
 
-`tests-emulator/firestoreRules.test.ts` (18 tests) checks `firestore.rules` with `@firebase/rules-unit-testing`. Attack cases:
+- the full story, from posting a job to a locked approval
+- the "Not decided yet" path through to approval
+- Request changes resetting approvals and reopening questions
+- a stale approve and a double approve
+- a non-member trying to request changes (checked through the API and through the rules)
+- Reset demo
+
+`tests-emulator/firestoreRules.test.ts` checks `firestore.rules` with `@firebase/rules-unit-testing`. Attack cases:
 
 | Attack                                                             | Expected |
 | ------------------------------------------------------------------ | -------- |
@@ -38,18 +56,18 @@ These start the Auth and Firestore emulators (Java 21 needed), run, and stop the
 
 It also checks the allowed reads, including the exact queries the app runs.
 
-`tests-emulator/apiFlow.test.ts` (9 tests) runs the API actions against the emulator: two freelancers racing for one job (exactly one wins, the other gets "Another freelancer has already taken this job."), the whole story from send to locked approval, approval reset on a change request, demo seed and reset, one visitor playing both sides, and isolation between demo visitors.
+`tests-emulator/apiFlow.test.ts` runs the API actions against the emulator, including two freelancers racing for one job (exactly one wins, the other gets "Another freelancer has already taken this job.").
 
 ## Manual checks
 
 Each piece was checked with format, lint, type check, tests and build before it was committed.
 
-## Outside-tester log
+## Outside testers
 
-For the team to fill in after real people try the app.
+Filled in by the team with real people only. Rows stay empty until someone outside the team has actually tried the app.
 
-| Date | Tester | Device / browser | Steps tried | What went wrong | Fixed in |
-| ---- | ------ | ---------------- | ----------- | --------------- | -------- |
-|      |        |                  |             |                 |          |
-|      |        |                  |             |                 |          |
-|      |        |                  |             |                 |          |
+| Date | Tester (name or role) | Device/browser | Task | What happened | Fixed? |
+| ---- | --------------------- | -------------- | ---- | ------------- | ------ |
+|      |                       |                |      |               |        |
+|      |                       |                |      |               |        |
+|      |                       |                |      |               |        |
