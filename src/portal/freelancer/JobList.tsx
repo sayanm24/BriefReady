@@ -54,7 +54,8 @@ export function JobList() {
     (j) => filter !== 'mine' || isMine(j),
   );
   const searching = search.trim() !== '';
-  const error = open.error || mine.error;
+  // The "taken by me" listener can be refused by the rules; the briefs fallback covers those jobs.
+  const error = open.error;
 
   return (
     <section aria-labelledby="jobs-title">
