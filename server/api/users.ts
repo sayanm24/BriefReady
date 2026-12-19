@@ -1,4 +1,5 @@
 import { FieldValue } from 'firebase-admin/firestore';
+import { DEMO_ACCOUNT_EMAILS } from '../../shared/flow/demoAccounts';
 import { z } from 'zod';
 import { isValidPhone, isValidUrl, PROFILE_LIMITS as L } from '../../shared/flow/profile';
 import type { Role, UserDoc } from '../../shared/flow/types';
@@ -6,7 +7,7 @@ import { adminAuth } from '../firebase/admin';
 import { ApiError, type Ctx } from './context';
 
 /** Shared judge accounts: anyone can sign in to them, so nobody may delete them. */
-const PROTECTED_EMAILS = ['client.demo@example.com', 'freelancer.demo@example.com'];
+const PROTECTED_EMAILS = DEMO_ACCOUNT_EMAILS;
 
 export const RoleInputSchema = z.object({
   role: z.enum(['freelancer', 'client']),

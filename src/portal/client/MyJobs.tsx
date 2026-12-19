@@ -4,6 +4,7 @@ import { useLiveQuery } from '../../firebase/live';
 import { useSession } from '../../firebase/sessionContext';
 import { clientJobsQuery, myBriefsQuery } from '../queries';
 import { formatDate } from '../actions';
+import { DemoReset } from '../DemoReset';
 import { EmptyState, JobStatusChip, Notice, PageHead } from '../ui';
 
 export function MyJobs() {
@@ -28,6 +29,7 @@ export function MyJobs() {
           Post a job
         </a>
       </PageHead>
+      <DemoReset />
       {jobs.error && <Notice tone="error">{jobs.error}</Notice>}
       {jobs.loading ? (
         <p className="portal-loading">Loading…</p>

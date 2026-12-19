@@ -7,6 +7,7 @@ import { filterJobs, type JobFilter } from '../../../shared/flow/filterJobs';
 import { takersOf } from '../../../shared/flow/jobFlow';
 import { freelancerJobsQuery, takenByMeQuery } from '../queries';
 import { formatDate } from '../actions';
+import { DemoReset } from '../DemoReset';
 import { EmptyState, JobStatusChip, Notice, PageHead } from '../ui';
 
 export function JobList() {
@@ -32,6 +33,7 @@ export function JobList() {
         title="Find jobs"
         lede="Client requests waiting for a freelancer. Take one to turn it into a brief; other freelancers may send one too."
       />
+      <DemoReset />
       <div className="portal-filters">
         <div className="portal-field">
           <label className="field-label" htmlFor={ids.search}>
