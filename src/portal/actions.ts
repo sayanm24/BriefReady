@@ -13,8 +13,18 @@ export const formatDateTime = (ms: number): string =>
     minute: '2-digit',
   });
 
+/** A message a person can act on: the server's own words, or a plain one for anything raw. */
 export function errorText(err: unknown): string {
-  if (err instanceof ApiCallError || err instanceof Error) return err.message;
+  if (err instanceof ApiCallError) {
+    if (err.status >= 500)
+      return 'The server had a problem saving this. Please try again in a moment.';
+    return err.message;
+  }
+  const raw = err instanceof Error ? err.message : '';
+  if (/permission|insufficient|unauthori[sz]ed|unauthenticated/i.test(raw))
+    return 'You do not have access to this any more. Sign in again and try once more.';
+  if (/network|failed to fetch|offline|unavailable|timeout/i.test(raw))
+    return 'Could not reach the server. Check your connection and try again.';
   return 'Something went wrong. Please try again.';
 }
 

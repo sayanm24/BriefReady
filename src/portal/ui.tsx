@@ -3,19 +3,36 @@ import type { ReactNode } from 'react';
 import type { BriefDoc, BriefStatus, JobStatus } from '../../shared/flow/types';
 import { BRIEF_STATUS_LABELS, JOB_STATUS_LABELS } from '../../shared/flow/types';
 
+/** An error notice always offers "Try again" (reloads the live data), unless `retry` is false. */
 export function Notice({
   children,
   tone = 'info',
+  retry,
 }: {
   children: ReactNode;
   tone?: 'info' | 'error';
+  retry?: boolean | (() => void);
 }) {
+  const onRetry =
+    typeof retry === 'function'
+      ? retry
+      : tone === 'error' && retry !== false
+        ? () => window.location.reload()
+        : null;
   return (
     <p
       className={`portal-notice portal-notice-${tone}`}
       role={tone === 'error' ? 'alert' : 'status'}
     >
       {children}
+      {onRetry && (
+        <>
+          {' '}
+          <button type="button" className="text-link notice-retry" onClick={onRetry}>
+            Try again
+          </button>
+        </>
+      )}
     </p>
   );
 }

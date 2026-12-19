@@ -8,7 +8,7 @@ export interface Live<T> {
   error: string | null;
 }
 
-const READ_ERROR = 'Could not load this. Check that you are signed in, then reload the page.';
+const READ_ERROR = 'Could not load this. Check your connection, or sign in again.';
 
 /** Live document data (with its id), or null when it does not exist. `key` restarts the listener. */
 export function useLiveDoc<T>(

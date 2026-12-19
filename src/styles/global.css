@@ -696,3 +696,16 @@ html {
     padding-bottom: 96px;
   }
 }
+
+/* Error boundary: a friendly page instead of a blank screen. */
+.error-page {
+  padding-block: var(--space-6, 3rem);
+}
+.error-card {
+  max-width: 40rem;
+  margin-inline: auto;
+  padding: var(--space-5, 2rem);
+}
+.error-title {
+  margin-top: 0;
+}
