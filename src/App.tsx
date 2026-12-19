@@ -49,13 +49,6 @@ type AppState =
   | { view: 'paste'; original: string; result: AnalyzeResult | null }
   | { view: 'workspace'; original: string; result: AnalyzeResult };
 
-/** Jumps (no smooth scroll) to the main heading, below the intro or client hero. */
-function scrollToMainHeading(): void {
-  document
-    .getElementById('paste-main-heading')
-    ?.scrollIntoView({ block: 'start', behavior: 'instant' });
-}
-
 export function App() {
   const [state, setState] = useState<AppState>({ view: 'paste', original: '', result: null });
   const [tab, setTab] = useState<TabId>('review');

@@ -40,7 +40,7 @@ Two demo accounts are ready (both are shown on the sign-in page):
 
 1. **Sign in as the client**, open the **Inbox**. "Online store for handloom sarees" is ready for approval. Compare versions under **Version history**, then click **Approve version 2**.
 2. Open "Website for a home bakery in Pune" and click **Answer the questions**. Try "around 45k, negotiable". It's vague, so you get a follow-up quoting your words. Then give a clear answer or choose **Not decided yet**.
-3. **Sign out, then sign in as the freelancer**. Open **My jobs** and approve the saree brief. It locks, and you can **Download PDF** or Markdown.
+3. **Sign out, then sign in as the freelancer**. Open **My jobs** and approve the saree brief. It locks, and you can **Print / Save as PDF** or **Download Markdown**.
 4. Go to **Client jobs**, take "Website for my Kolkata cafe", then review and send it.
 
 **Request changes** works on any brief before it locks. **Reset demo** (in client **My jobs** or freelancer **Find jobs**) restores three clean jobs: one open, one waiting for answers and one ready for approval. It takes about 13 to 16 seconds.
@@ -306,7 +306,7 @@ When a client answers a question, code checks whether the answer is clear enough
 | Vague answers caught   | 91.3% (21/23) |
 | Clear answers accepted | 92.0% (23/25) |
 
-The 4 misses are listed in `eval/answers.md`. Two vague answers got through ("I think my nephew bought something once" for hosting, and "Modern, like the big apps"). Two clear ones were sent back for a follow-up ("Within 6 weeks from the advance payment" and "An Android app first, website later"). Before the Round 4 fixes, vague answers caught was 87.0% (20/23). The fix that made "someone from our team" count as vague also catches "Someone from the team" in this set.
+The 4 misses are listed in `eval/answers.md`. Two vague answers got through ("I think my nephew bought something once" for hosting, and "Modern, like the big apps"). Two clear ones were sent back for a follow-up ("Within 6 weeks from the advance payment" and "An Android app first, website later"). Before the final fixes, vague answers caught was 87.0% (20/23). The fix that made "someone from our team" count as vague also catches "Someone from the team" in this set.
 
 ### Tricky test messages
 
@@ -341,12 +341,12 @@ The first attempt that day found a real problem. For the maintenance question, o
 
 #### Test rounds
 
-| Date        | Who tested                        | Device / browser                                                | What was tested                                           | What happened                                                                    | Fixed?      |
-| ----------- | --------------------------------- | --------------------------------------------------------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------- | ----------- |
-| 19 Dec 2026 | Round 4 test report (see BUGS.md) | Desktop and phone widths                                        | Every screen of both roles, the AI path, the answer check | 62 bugs logged (BUGS.md rows 45–55)                                              | Yes, all 62 |
-| 19 Dec 2026 | Team, scripted two-session run    | Chrome 1440 px laptop + Chrome emulating a 360 px Android phone | Full journey on the live site                             | Passed; table above                                                              | n/a         |
-| 19 Dec 2026 | Team, scripted two-session run    | Same                                                            | Full journey on the live site                             | Found that "You will look after it" is marked vague for the maintenance question | Not yet     |
-| 19 Dec 2026 | Team, live-key evaluation         | Node script                                                     | `npm run evaluate` with the AI on                         | 10 of 10 AI calls succeeded; scores same as Basic; table above                   | n/a         |
+| Date        | Who tested                      | Device / browser                                                | What was tested                                           | What happened                                                                    | Fixed?      |
+| ----------- | ------------------------------- | --------------------------------------------------------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------- | ----------- |
+| 19 Dec 2026 | Final test report (see BUGS.md) | Desktop and phone widths                                        | Every screen of both roles, the AI path, the answer check | 62 bugs logged (BUGS.md rows 45–55)                                              | Yes, all 62 |
+| 19 Dec 2026 | Team, scripted two-session run  | Chrome 1440 px laptop + Chrome emulating a 360 px Android phone | Full journey on the live site                             | Passed; table above                                                              | n/a         |
+| 19 Dec 2026 | Team, scripted two-session run  | Same                                                            | Full journey on the live site                             | Found that "You will look after it" is marked vague for the maintenance question | Not yet     |
+| 19 Dec 2026 | Team, live-key evaluation       | Node script                                                     | `npm run evaluate` with the AI on                         | 10 of 10 AI calls succeeded; scores same as Basic; table above                   | n/a         |
 
 #### Outside testers
 
