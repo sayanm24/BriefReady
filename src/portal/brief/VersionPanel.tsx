@@ -55,6 +55,7 @@ function Compare({ versions }: { versions: VersionDoc[] }) {
               {versions.map((v) => (
                 <option key={v.n} value={v.n}>
                   Version {v.n}: {REASON[v.reason]}
+                  {v.approvedAt ? ' (final)' : ''}
                 </option>
               ))}
             </select>
@@ -165,6 +166,13 @@ export function VersionPanel({ versions }: { versions: VersionDoc[] }) {
             <strong>Version {v.n}</strong> · {REASON[v.reason]} by the {who(v)} ·{' '}
             {formatDateTime(v.createdAt)}
             {v.note && <span className="version-note"> · &ldquo;{v.note}&rdquo;</span>}
+            {v.approvedAt ? (
+              <span className="version-final">
+                {' '}
+                · <strong>Final (version {v.n})</strong>, approved by both on{' '}
+                {formatDateTime(v.approvedAt)}
+              </span>
+            ) : null}
           </li>
         ))}
       </ol>

@@ -229,9 +229,20 @@ describe('answers, approvals and versions', () => {
     expect(locked.locked).toBe(true);
     const final = await briefDoc(briefId);
     expect(final.status).toBe('approved');
+    // Both approved version N: the lock, the final version and the sign-off all say N (no N+1).
+    expect(final.currentVersion).toBe(ready.currentVersion);
+    expect(final.approvals.client?.version).toBe(ready.currentVersion);
+    expect(final.approvals.freelancer?.version).toBe(ready.currentVersion);
     const versions = await versionDocs(briefId);
-    expect(versions.at(-1)?.reason).toBe('approved');
+    expect(versions.map((v) => v.n)).toEqual(versions.map((_, k) => k + 1));
+    expect(versions.at(-1)?.n).toBe(ready.currentVersion);
+    expect(versions.filter((v) => v.approvedAt).map((v) => v.n)).toEqual([ready.currentVersion]);
     expect(versions[0]?.reason).toBe('sent');
+    // Version history: every version shows its date and who made it, the final one included.
+    for (const v of versions) {
+      expect(v.createdAt).toBeGreaterThan(0);
+      expect(['client', 'freelancer']).toContain(v.createdBy);
+    }
 
     await expect(
       answerQuestion(await client(), { briefId, questionId: first.id, text: '1 March 2027' }),
@@ -310,6 +321,14 @@ describe('answers, approvals and versions', () => {
     ]);
     await finishChanges(await ctxFor('free-1', user('freelancer')), { briefId });
     expect((await briefDoc(briefId)).status).toBe('answering');
+    // Versions made after an approval (the change request) also show their date and author.
+    const versions = await versionDocs(briefId);
+    const afterApproval = versions.filter((v) => v.reason === 'changes_requested');
+    expect(afterApproval.length).toBeGreaterThan(0);
+    for (const v of afterApproval) {
+      expect(v.createdAt).toBeGreaterThan(0);
+      expect(['client', 'freelancer']).toContain(v.createdBy);
+    }
   });
 
   it('ATTACK: someone outside the brief cannot request changes on it', async () => {

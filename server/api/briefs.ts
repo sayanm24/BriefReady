@@ -306,24 +306,18 @@ export async function approveBrief(
       });
       return { locked: false };
     }
-    // Both approved the same version: store the final snapshot and lock.
-    const n = l.brief.currentVersion + 1;
-    const brief: BriefDoc = { ...l.brief, status: 'approved' };
-    writeVersion(
-      tx,
-      l,
-      actor,
-      versionDoc(brief, l.questions, n, 'approved', actor.role, ctx.now),
-      ctx.now,
-    );
-    const final = {
-      freelancer: { version: n, at: approvals.freelancer?.at ?? ctx.now },
-      client: { version: n, at: approvals.client?.at ?? ctx.now },
-    };
+    // Both approved version v: that same version becomes the final one ("Final (version v)"), so
+    // the lock, the final page and the sign-off all name the version both sides approved.
+    const snapshot = versionDoc(l.brief, l.questions, v, 'approved', actor.role, ctx.now);
+    tx.update(l.ref.collection('versions').doc(String(v)), {
+      points: snapshot.points,
+      final: snapshot.final,
+      questions: snapshot.questions,
+      approvedAt: ctx.now,
+    });
     tx.update(l.ref, {
       status: 'approved',
-      approvals: final,
-      currentVersion: n,
+      approvals,
       lockedAt: ctx.now,
       changeRequest: null,
       updatedAt: ctx.now,

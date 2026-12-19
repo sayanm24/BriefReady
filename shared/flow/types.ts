@@ -171,6 +171,15 @@ export interface VersionDoc {
   note: string | null;
   createdBy: Role;
   createdAt: number;
+  /** Set when both sides approved this version: it is the final brief ("Final (version n)"). */
+  approvedAt?: number | null;
+}
+
+/** The version both sides approved: marked approvedAt, or (older briefs) the "approved" snapshot. */
+export function approvedVersion<T extends Pick<VersionDoc, 'n' | 'reason' | 'approvedAt'>>(
+  versions: T[],
+): T | undefined {
+  return versions.find((v) => v.approvedAt) ?? versions.find((v) => v.reason === 'approved');
 }
 
 export const BRIEF_STATUS_LABELS: Record<BriefStatus, string> = {

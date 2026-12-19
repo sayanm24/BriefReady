@@ -8,7 +8,14 @@ import {
   type QuestionWithId,
 } from '../../../shared/flow/finalBrief';
 import { briefFileName, finalBriefMarkdown } from '../../../shared/flow/finalMarkdown';
-import type { BriefDoc, FinalBrief, JobDoc, Role, VersionDoc } from '../../../shared/flow/types';
+import {
+  approvedVersion,
+  type BriefDoc,
+  type FinalBrief,
+  type JobDoc,
+  type Role,
+  type VersionDoc,
+} from '../../../shared/flow/types';
 import { callApi } from '../../firebase/api';
 import { useLiveDoc } from '../../firebase/live';
 import { useSession } from '../../firebase/sessionContext';
@@ -152,7 +159,7 @@ function FinalDownloads({
   brief: BriefDoc;
   versions: (VersionDoc & { id: string })[];
 }) {
-  const finalVersion = versions.find((v) => v.reason === 'approved');
+  const finalVersion = approvedVersion(versions);
   const finalHref = `#/briefs/${briefId}/final`;
   const markdown = () => {
     if (!finalVersion) return;

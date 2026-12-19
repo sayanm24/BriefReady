@@ -1,6 +1,7 @@
 // The locked final brief, shown in both panels, with Markdown and PDF downloads.
 import { useEffect } from 'react';
 import { briefFileName, finalBriefMarkdown } from '../../../shared/flow/finalMarkdown';
+import { approvedVersion } from '../../../shared/flow/types';
 import { useSession } from '../../firebase/sessionContext';
 import { formatDate } from '../actions';
 import { Notice, PageHead } from '../ui';
@@ -14,7 +15,7 @@ export function FinalBriefPage({ briefId }: { briefId: string }) {
   const { view } = useSession();
   const { brief, versions, loading, error } = useBrief(briefId);
   // The approved snapshot is the record of what both sides approved.
-  const finalVersion = versions.find((v) => v.reason === 'approved');
+  const finalVersion = approvedVersion(versions);
   const ready = brief?.status === 'approved' && !!finalVersion;
   useEffect(() => {
     if (!ready) return;
