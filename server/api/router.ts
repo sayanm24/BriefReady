@@ -100,9 +100,21 @@ const ROUTES: Record<string, Route> = {
     answerQuestion,
   ),
   'briefs/continue-tbc': route(z.object({ ...BriefRef, questionId: id }), continueAsTbc),
-  'briefs/approve': route(z.object({ ...BriefRef, as: RoleSchema.optional() }), approveBrief),
+  'briefs/approve': route(
+    z.object({
+      ...BriefRef,
+      version: z.number().int().positive().optional(),
+      as: RoleSchema.optional(),
+    }),
+    approveBrief,
+  ),
   'briefs/request-changes': route(
-    z.object({ ...BriefRef, note: z.string().max(1000), as: RoleSchema.optional() }),
+    z.object({
+      ...BriefRef,
+      note: z.string().max(1000),
+      reopen: z.array(id).max(50).optional(),
+      as: RoleSchema.optional(),
+    }),
     requestChanges,
   ),
   'briefs/edit-point': route(

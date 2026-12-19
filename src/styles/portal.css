@@ -1087,3 +1087,55 @@ a.portal-item:focus-visible {
 .inbox-update-locked {
   border-left-color: #1f8a4c;
 }
+
+/* Request changes: reason box plus optional answers to reopen. */
+.request-changes-start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.request-changes-start .field-hint {
+  margin: 0;
+}
+.request-changes-reopen {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.check-row {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  line-height: var(--leading-normal, 1.5);
+}
+.check-row input {
+  margin-top: 0.25em;
+  flex: none;
+}
+.field-required {
+  font-weight: 400;
+  color: var(--color-muted);
+}
+
+/* Answer screen: the questions still to answer. */
+.answer-left {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-page);
+  box-shadow: var(--neu-inset);
+}
+.answer-left p {
+  margin: 0 0 var(--space-2);
+}
+.answer-left ul {
+  margin: 0;
+  padding-left: var(--space-4);
+  display: grid;
+  gap: var(--space-1);
+}
+.answer-left .text-link {
+  text-align: left;
+}

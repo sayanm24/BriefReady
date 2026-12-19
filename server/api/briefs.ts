@@ -267,10 +267,19 @@ export async function continueAsTbc(ctx: Ctx, input: { briefId: string; question
   });
 }
 
-export async function approveBrief(ctx: Ctx, input: { briefId: string; as?: Role }) {
+export async function approveBrief(
+  ctx: Ctx,
+  input: { briefId: string; version?: number; as?: Role },
+) {
   const actor = actorFor(ctx, input.as);
   return inBrief(ctx, actor, input.briefId, async (tx, l) => {
-    const { approvals, locked } = applyApproval(l.brief, actor.role, ctx.now);
+    const { approvals, locked, unchanged } = applyApproval(
+      l.brief,
+      actor.role,
+      ctx.now,
+      input.version,
+    );
+    if (unchanged) return { locked };
     // Approving a job brief that was not accepted yet accepts it first (reads before writes).
     const accept =
       actor.role === 'client' && l.brief.jobId && !l.brief.acceptedAt
@@ -326,19 +335,35 @@ export async function approveBrief(ctx: Ctx, input: { briefId: string; as?: Role
 
 export async function requestChanges(
   ctx: Ctx,
-  input: { briefId: string; note: string; as?: Role },
+  input: { briefId: string; note: string; reopen?: string[]; as?: Role },
 ) {
   const actor = actorFor(ctx, input.as);
   const note = input.note.trim();
-  if (!note) throw new ApiError(400, 'Say what should change.');
   return inBrief(ctx, actor, input.briefId, (tx, l) => {
     assertNotLocked(l.brief);
     if (l.brief.status === 'draft') throw new ApiError(400, 'This brief has not been sent yet.');
+    if (note.length < 3)
+      throw new ApiError(400, 'Say what should change, so the other side knows.');
+    // Questions the reason is about open again for a new answer; their old answers stay listed.
+    const reopen = new Set(input.reopen ?? []);
+    for (const id of reopen)
+      if (!l.questions.some((q) => q.id === id))
+        throw new ApiError(400, 'One of the chosen questions was not found.');
+    const questions = l.questions.map((q) =>
+      reopen.has(q.id) ? { ...q, status: 'open' as const, acceptedAsTbc: false } : q,
+    );
+    for (const q of questions)
+      if (reopen.has(q.id))
+        tx.update(l.ref.collection('questions').doc(q.id), {
+          status: 'open',
+          acceptedAsTbc: false,
+        });
+    const points = l.brief.points.filter((p) => !p.questionId || !reopen.has(p.questionId));
     const n = l.brief.currentVersion + 1;
-    const brief: BriefDoc = { ...l.brief, status: 'changes_requested' };
+    const brief: BriefDoc = { ...l.brief, points, status: 'changes_requested' };
     const v = versionDoc(
       brief,
-      l.questions,
+      questions,
       n,
       'changes_requested',
       actor.role,
@@ -346,9 +371,18 @@ export async function requestChanges(
       note.slice(0, 500),
     );
     writeVersion(tx, l, actor, v, ctx.now);
+    const other: Role = actor.role === 'client' ? 'freelancer' : 'client';
+    const who = actor.role === 'client' ? 'The client' : l.brief.freelancerName;
     tx.update(l.ref, {
+      points,
       status: 'changes_requested',
       currentVersion: n,
+      activity: addActivity(l.brief.activity, {
+        kind: 'changes',
+        for: other,
+        text: `${who} requested changes: "${note.slice(0, 160)}"`,
+        at: ctx.now,
+      }),
       approvals: approvalsAfterChange(),
       changeRequest: { by: actor.role, note: note.slice(0, 500), at: ctx.now },
       updatedAt: ctx.now,

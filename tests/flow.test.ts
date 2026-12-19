@@ -12,6 +12,7 @@ import {
 import { compareVersions, hasDifferences } from '../shared/flow/compareVersions';
 import {
   allQuestionsSettled,
+  questionsLeft,
   buildFinalBrief,
   TO_BE_CONFIRMED,
   type QuestionWithId,
@@ -88,7 +89,7 @@ describe('buildFinalBrief', () => {
     expect(brief.sections.map((s) => s.label)).toEqual(['Features', 'Dates']);
     expect(brief.sections[1]?.entries[0]).toEqual({
       key: 'i2',
-      text: TO_BE_CONFIRMED,
+      text: `${TO_BE_CONFIRMED}: Point i2`,
       source: 'tbc',
       topic: 'Point i2',
     });
@@ -162,18 +163,54 @@ describe('buildFinalBrief', () => {
 
   it('never includes Missing request points as facts', () => {
     const brief = buildFinalBrief('T', [requestPoint('m1', { status: 'missing', quotes: [] })], []);
-    expect(brief.sections[0]?.entries[0]?.text).toBe(TO_BE_CONFIRMED);
+    expect(brief.sections[0]?.entries[0]?.text).toBe(`${TO_BE_CONFIRMED}: Point m1`);
+  });
+
+  it('never writes a bare "To be confirmed": it names the undecided point', () => {
+    const brief = buildFinalBrief(
+      'T',
+      [requestPoint('f1', { status: 'unclear', category: 'features', text: 'Features' })],
+      [question('q1', { pointId: 'f1', status: 'not_decided', text: 'Which pages do you need?' })],
+    );
+    expect(brief.sections[0]?.entries[0]).toMatchObject({
+      source: 'tbc',
+      text: `${TO_BE_CONFIRMED}: Which pages do you need?`,
+    });
+  });
+
+  it('keeps a "Not decided yet" gap question as To be confirmed', () => {
+    const brief = buildFinalBrief(
+      'T',
+      [],
+      [question('q9', { text: 'Who hosts the site?', status: 'not_decided' })],
+    );
+    expect(brief.sections[0]).toMatchObject({ id: 'open_decisions' });
+    expect(brief.sections[0]?.entries[0]).toMatchObject({
+      key: 'q:q9',
+      source: 'tbc',
+      text: `${TO_BE_CONFIRMED}: Who hosts the site?`,
+    });
   });
 });
 
 describe('readiness', () => {
-  it('is ready only when every question is clear or accepted as To be confirmed', () => {
+  it('is ready when every question is clear or "Not decided yet"', () => {
     expect(allQuestionsSettled([question('a', { status: 'clear' })])).toBe(true);
     expect(allQuestionsSettled([question('a', { status: 'vague' })])).toBe(false);
-    expect(allQuestionsSettled([question('a', { status: 'not_decided' })])).toBe(false);
+    expect(allQuestionsSettled([question('a', { status: 'open' })])).toBe(false);
+    // "Not decided yet" no longer blocks approval: the point stays To be confirmed.
+    expect(allQuestionsSettled([question('a', { status: 'not_decided' })])).toBe(true);
     expect(
-      allQuestionsSettled([question('a', { status: 'not_decided', acceptedAsTbc: true })]),
-    ).toBe(true);
+      statusAfterAnswers([
+        question('a', { status: 'clear' }),
+        question('b', { status: 'not_decided' }),
+      ]),
+    ).toBe('ready');
+    expect(
+      questionsLeft([question('a', { status: 'clear' }), question('b', { status: 'vague' })]).map(
+        (q) => q.id,
+      ),
+    ).toEqual(['b']);
     expect(statusAfterAnswers([question('a', { status: 'open' })])).toBe('answering');
     expect(statusAfterAnswers([question('a', { status: 'clear' })])).toBe('ready');
   });
@@ -204,9 +241,23 @@ describe('approvals', () => {
     expect(applyApproval(brief('ready', old), 'client', 2).locked).toBe(false);
   });
 
-  it('refuses approval before the brief is ready, and after it is locked', () => {
+  it('refuses approval before the brief is ready, and on a closed brief', () => {
     expect(() => applyApproval(brief('answering'), 'client', 1)).toThrow(FlowError);
-    expect(() => applyApproval(brief('approved'), 'client', 1)).toThrow(/locked/);
+    expect(() => applyApproval(brief('declined'), 'client', 1)).toThrow(FlowError);
+  });
+
+  it('rejects approving a stale version', () => {
+    expect(() => applyApproval(brief('ready'), 'client', 1, 1)).toThrow(/now version 2/);
+    expect(applyApproval(brief('ready'), 'client', 1, 2).approvals.client?.version).toBe(2);
+  });
+
+  it('treats a double approve as no change', () => {
+    const first = applyApproval(brief('ready'), 'client', 1, 2);
+    const again = applyApproval(brief('ready', first.approvals), 'client', 5, 2);
+    expect(again.unchanged).toBe(true);
+    expect(again.approvals.client).toEqual({ version: 2, at: 1 });
+    const locked = applyApproval(brief('approved', first.approvals), 'client', 9, 2);
+    expect(locked).toMatchObject({ locked: true, unchanged: true });
   });
 
   it('clears every approval after a change', () => {
@@ -250,7 +301,7 @@ describe('compareVersions', () => {
     expect(diff.added.map((d) => d.entry.key)).toEqual(['i4']);
     expect(diff.removed.map((d) => d.entry.key)).toEqual(['i3']);
     expect(diff.changed).toHaveLength(1);
-    expect(diff.changed[0]?.before.entry.text).toBe(TO_BE_CONFIRMED);
+    expect(diff.changed[0]?.before.entry.text).toBe(`${TO_BE_CONFIRMED}: Point i2`);
     expect(diff.changed[0]?.after.entry.text).toBe('14 March');
     expect(diff.unchanged).toBe(1);
     expect(diff.titleChanged).toEqual({ before: 'Bakery site', after: 'Bakery website' });

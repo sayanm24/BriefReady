@@ -3,6 +3,7 @@ import { useEffect, useId, useState, type FormEvent } from 'react';
 import type { QuestionStatus } from '../../../shared/flow/types';
 import { callApi } from '../../firebase/api';
 import { useSession } from '../../firebase/sessionContext';
+import { questionsLeft } from '../../../shared/flow/finalBrief';
 import { clearCount, isSettled, useBrief } from '../brief/useBrief';
 import { QuestionStatusTag } from '../brief/QuestionStatusTag';
 import { useAction } from '../actions';
@@ -25,7 +26,7 @@ export function AnswerScreen({ briefId }: { briefId: string }) {
   // Start at the first question that still needs an answer.
   useEffect(() => {
     if (index === null && questions.length > 0) {
-      const first = questions.findIndex((q) => !isSettled(q) && q.status !== 'not_decided');
+      const first = questions.findIndex((q) => !isSettled(q));
       setIndex(first === -1 ? 0 : first);
     }
   }, [questions, index]);
@@ -35,9 +36,8 @@ export function AnswerScreen({ briefId }: { briefId: string }) {
   if (brief.status === 'draft') return <Notice>This brief has not been sent to you yet.</Notice>;
   const locked = brief.status === 'approved';
   const current = index === null ? undefined : questions[index];
-  const allDone =
-    questions.length > 0 &&
-    questions.every((q) => q.status === 'clear' || q.status === 'not_decided');
+  const left = questionsLeft(questions);
+  const allDone = questions.length > 0 && left.length === 0;
 
   const go = (next: number) => {
     setIndex(next);
@@ -49,7 +49,7 @@ export function AnswerScreen({ briefId }: { briefId: string }) {
     for (let i = 1; i <= questions.length; i += 1) {
       const at = (from + i) % questions.length;
       const q = questions[at];
-      if (q && q.status !== 'clear' && q.status !== 'not_decided') return at;
+      if (q && !isSettled(q)) return at;
     }
     return null;
   };
@@ -74,7 +74,7 @@ export function AnswerScreen({ briefId }: { briefId: string }) {
     setFeedback(
       res.questionStatus === 'clear'
         ? 'Thanks, that answer is clear and was added to the brief.'
-        : 'Saved as "Not decided yet". The freelancer will keep this point To be confirmed for now.',
+        : 'Saved as "Not decided yet". It stays "To be confirmed" in the brief, and you can still approve.',
     );
     if (next !== null) setIndex(next);
   };
@@ -150,6 +150,29 @@ export function AnswerScreen({ briefId }: { briefId: string }) {
           Every question has an answer. <a href={`#/briefs/${briefId}`}>Open the brief</a> to review
           and approve it.
         </Notice>
+      )}
+      {!allDone && !locked && questions.length > 0 && (
+        <div className="answer-left">
+          <p>
+            {left.length === 1
+              ? '1 question still needs an answer:'
+              : `${left.length} questions still need an answer:`}
+          </p>
+          <ul>
+            {left.map((q) => (
+              <li key={q.id}>
+                <button
+                  type="button"
+                  className="text-link"
+                  onClick={() => go(questions.indexOf(q))}
+                >
+                  Question {questions.indexOf(q) + 1}: {q.text}
+                </button>
+                {q.status === 'vague' ? ' (needs a clearer answer)' : ''}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
       {current && index !== null && (

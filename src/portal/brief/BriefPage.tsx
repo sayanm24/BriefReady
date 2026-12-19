@@ -7,7 +7,8 @@ import {
   buildFinalBrief,
   type QuestionWithId,
 } from '../../../shared/flow/finalBrief';
-import type { BriefDoc, FinalBrief, JobDoc, Role } from '../../../shared/flow/types';
+import { briefFileName, finalBriefMarkdown } from '../../../shared/flow/finalMarkdown';
+import type { BriefDoc, FinalBrief, JobDoc, Role, VersionDoc } from '../../../shared/flow/types';
 import { callApi } from '../../firebase/api';
 import { useLiveDoc } from '../../firebase/live';
 import { useSession } from '../../firebase/sessionContext';
@@ -16,6 +17,7 @@ import { jobRef } from '../queries';
 import { formatDate, formatDateTime, useAction } from '../actions';
 import { AcceptedChip, BriefStatusChip, Notice, PageHead } from '../ui';
 import { ChangesEditor } from './ChangesEditor';
+import { download, PRINT_ON_OPEN_KEY } from './finalDownload';
 import { ApprovalChecklist, DetailsStage, StageHead } from './BriefStages';
 import { QuestionStatusTag } from './QuestionStatusTag';
 import { clearCount, useBrief } from './useBrief';
@@ -28,11 +30,13 @@ function StatusBanner({
   brief,
   view,
   clear,
+  versions,
 }: {
   briefId: string;
   brief: BriefDoc;
   view: Role;
   clear: string;
+  versions: (VersionDoc & { id: string })[];
 }) {
   const { actingAs } = useSession();
   const approve = useAction();
@@ -80,7 +84,13 @@ function StatusBanner({
               className="btn"
               disabled={approve.busy}
               onClick={() =>
-                void approve.run(() => callApi('briefs/approve', { briefId, ...actingAs }))
+                void approve.run(() =>
+                  callApi('briefs/approve', {
+                    briefId,
+                    version: brief.currentVersion,
+                    ...actingAs,
+                  }),
+                )
               }
             >
               {approve.busy ? 'Approving…' : `Approve version ${brief.currentVersion}`}
@@ -123,61 +133,162 @@ function StatusBanner({
             <strong>Approved by both on {formatDate(brief.lockedAt ?? brief.updatedAt)}.</strong>{' '}
             This brief is locked.
           </p>
-          <a className="btn" href={`#/briefs/${briefId}/final`}>
-            Open the final brief
-          </a>
+          <FinalDownloads briefId={briefId} brief={brief} versions={versions} />
         </div>
       );
   }
 }
 
-function RequestChanges({ briefId }: { briefId: string }) {
+/** Approved brief: open it, or download it straight from the brief page (both panels). */
+function FinalDownloads({
+  briefId,
+  brief,
+  versions,
+}: {
+  briefId: string;
+  brief: BriefDoc;
+  versions: (VersionDoc & { id: string })[];
+}) {
+  const finalVersion = versions.find((v) => v.reason === 'approved');
+  const finalHref = `#/briefs/${briefId}/final`;
+  const markdown = () => {
+    if (!finalVersion) return;
+    download(
+      briefFileName(finalVersion.final.title, 'md'),
+      finalBriefMarkdown(finalVersion.final, {
+        freelancer: brief.freelancerName,
+        client: brief.clientName,
+        approvedOn: formatDate(brief.lockedAt ?? finalVersion.createdAt),
+        version: finalVersion.n,
+      }),
+      'text/markdown',
+    );
+  };
+  const pdf = () => {
+    try {
+      sessionStorage.setItem(PRINT_ON_OPEN_KEY, briefId);
+    } catch {
+      // Storage blocked: the final page still has its own Download PDF button.
+    }
+    window.location.hash = finalHref.slice(1);
+  };
+  return (
+    <div className="portal-actions">
+      <a className="btn" href={finalHref}>
+        Open the final brief
+      </a>
+      <button type="button" className="btn" onClick={pdf}>
+        Download PDF
+      </button>
+      <button type="button" className="btn" onClick={markdown} disabled={!finalVersion}>
+        Download Markdown
+      </button>
+    </div>
+  );
+}
+
+/**
+ * Either side asks for changes with a reason. It makes a new version, clears approvals, and can
+ * reopen the questions the reason is about so the client answers them again.
+ */
+function RequestChanges({
+  briefId,
+  view,
+  questions,
+}: {
+  briefId: string;
+  view: Role;
+  questions: QuestionWithId[];
+}) {
   const { actingAs } = useSession();
   const [note, setNote] = useState('');
+  const [reopen, setReopen] = useState<string[]>([]);
   const [open, setOpen] = useState(false);
   const action = useAction();
   const id = useId();
+  const answered = questions.filter((q) => q.status === 'clear' || q.status === 'not_decided');
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
+    if (note.trim().length < 3) {
+      action.setError('Write the reason for the change, so the other side knows what to update.');
+      return;
+    }
     void action.run(async () => {
-      await callApi('briefs/request-changes', { briefId, note, ...actingAs });
+      await callApi('briefs/request-changes', { briefId, note, reopen, ...actingAs });
       setNote('');
+      setReopen([]);
       setOpen(false);
     });
   };
 
   if (!open)
     return (
-      <button type="button" className="btn" onClick={() => setOpen(true)}>
-        Request changes
-      </button>
+      <div className="request-changes-start">
+        <button type="button" className="btn" onClick={() => setOpen(true)}>
+          Request changes
+        </button>
+        <p className="field-hint">
+          Something is wrong or missing? Ask for a change. Approvals reset and a new version starts.
+        </p>
+      </div>
     );
   return (
-    <form onSubmit={submit} className="portal-form request-changes">
+    <form onSubmit={submit} className="portal-form request-changes" noValidate>
       <div className="portal-field">
         <label className="field-label" htmlFor={id}>
-          What should change?
+          What should change? <span className="field-required">(required)</span>
         </label>
         <textarea
           id={id}
           className="textarea portal-textarea"
           rows={3}
           value={note}
-          onChange={(e) => setNote(e.target.value)}
+          onChange={(e) => {
+            setNote(e.target.value);
+            if (action.error) action.setError(null);
+          }}
           maxLength={500}
+          required
+          aria-invalid={action.error ? true : undefined}
         />
       </div>
+      {answered.length > 0 && (
+        <fieldset className="portal-field request-changes-reopen">
+          <legend className="field-label">
+            {view === 'client'
+              ? 'Which of your answers do you want to change? (optional)'
+              : 'Which answers should the client give again? (optional)'}
+          </legend>
+          {answered.map((q) => (
+            <label key={q.id} className="check-row">
+              <input
+                type="checkbox"
+                checked={reopen.includes(q.id)}
+                onChange={(e) =>
+                  setReopen((r) => (e.target.checked ? [...r, q.id] : r.filter((x) => x !== q.id)))
+                }
+              />{' '}
+              {q.text}
+            </label>
+          ))}
+        </fieldset>
+      )}
+      {view === 'freelancer' && (
+        <p className="field-hint">
+          After you send this you can also add a new question for the client.
+        </p>
+      )}
       {action.error && (
         <p className="message-error" role="alert">
           {action.error}
         </p>
       )}
       <div className="portal-actions">
-        <button type="submit" className="btn" disabled={action.busy || !note.trim()}>
-          Send change request
+        <button type="submit" className="btn" disabled={action.busy}>
+          {action.busy ? 'Sending…' : 'Send change request'}
         </button>
-        <button type="button" className="btn" onClick={() => setOpen(false)}>
+        <button type="button" className="btn" onClick={() => setOpen(false)} disabled={action.busy}>
           Cancel
         </button>
       </div>
@@ -288,7 +399,6 @@ interface QuestionsPanelProps {
 }
 
 function QuestionsPanel({ briefId, questions, view, locked }: QuestionsPanelProps) {
-  const tbc = useAction();
   if (questions.length === 0) return null;
   return (
     <section className="card portal-panel brief-stage" aria-labelledby="qa-title">
@@ -306,8 +416,8 @@ function QuestionsPanel({ briefId, questions, view, locked }: QuestionsPanelProp
             )}
             <p className="qa-question">
               {q.text} <QuestionStatusTag status={q.status} />
-              {q.status === 'not_decided' && q.acceptedAsTbc && (
-                <span className="tag tag-tbc">Kept as To be confirmed</span>
+              {q.status === 'not_decided' && (
+                <span className="tag tag-tbc">To be confirmed in the final brief</span>
               )}
             </p>
             {q.answers.length > 0 && (
@@ -331,29 +441,12 @@ function QuestionsPanel({ briefId, questions, view, locked }: QuestionsPanelProp
                 ))}
               </ul>
             )}
-            {view === 'freelancer' && q.status === 'not_decided' && !q.acceptedAsTbc && !locked && (
-              <button
-                type="button"
-                className="btn btn-small"
-                disabled={tbc.busy}
-                onClick={() =>
-                  void tbc.run(() => callApi('briefs/continue-tbc', { briefId, questionId: q.id }))
-                }
-              >
-                Continue with this as To be confirmed
-              </button>
-            )}
             {view === 'freelancer' && q.answers.length > 0 && !locked && (
               <FollowUpForm briefId={briefId} questionId={q.id} />
             )}
           </li>
         ))}
       </ol>
-      {tbc.error && (
-        <p className="message-error" role="alert">
-          {tbc.error}
-        </p>
-      )}
     </section>
   );
 }
@@ -387,7 +480,13 @@ export function BriefPage({ briefId }: { briefId: string }) {
         <AcceptedChip brief={brief} />
       </PageHead>
       <div aria-live="polite">
-        <StatusBanner briefId={briefId} brief={brief} view={view} clear={clearCount(questions)} />
+        <StatusBanner
+          briefId={briefId}
+          brief={brief}
+          view={view}
+          clear={clearCount(questions)}
+          versions={versions}
+        />
         {brief.acceptedAt && brief.status !== 'approved' && (
           <Notice>
             {view === 'client'
@@ -406,6 +505,11 @@ export function BriefPage({ briefId }: { briefId: string }) {
         </div>
       )}
 
+      {/* Near the top, next to Approve, so either side finds it without scrolling. */}
+      {!locked && brief.status !== 'draft' && brief.status !== 'changes_requested' && (
+        <RequestChanges briefId={briefId} view={view} questions={questions} />
+      )}
+
       {view === 'freelancer' && brief.status === 'changes_requested' && (
         <ChangesEditor briefId={briefId} brief={brief} />
       )}
@@ -415,12 +519,6 @@ export function BriefPage({ briefId }: { briefId: string }) {
           <DetailsStage brief={brief} view={view} />
           <QuestionsPanel briefId={briefId} questions={questions} view={view} locked={locked} />
           <ChecklistStage brief={brief} questions={questions} final={final} />
-        </div>
-      )}
-
-      {!locked && brief.status !== 'draft' && (
-        <div className="portal-actions">
-          <RequestChanges briefId={briefId} />
         </div>
       )}
 

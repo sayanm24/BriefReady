@@ -1,4 +1,5 @@
 // The locked final brief, shown in both panels, with Markdown and PDF downloads.
+import { useEffect } from 'react';
 import { briefFileName, finalBriefMarkdown } from '../../../shared/flow/finalMarkdown';
 import { useSession } from '../../firebase/sessionContext';
 import { formatDate } from '../actions';
@@ -6,22 +7,28 @@ import { Notice, PageHead } from '../ui';
 import { ApprovalChecklist, DetailsStage, StageHead } from './BriefStages';
 import { FinalBriefView } from './FinalBriefView';
 import { QuestionStatusTag } from './QuestionStatusTag';
+import { download, PRINT_ON_OPEN_KEY } from './finalDownload';
 import { useBrief } from './useBrief';
-
-function download(name: string, text: string, type: string) {
-  const url = URL.createObjectURL(new Blob([text], { type }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  a.click();
-  URL.revokeObjectURL(url);
-}
 
 export function FinalBriefPage({ briefId }: { briefId: string }) {
   const { view } = useSession();
   const { brief, versions, loading, error } = useBrief(briefId);
   // The approved snapshot is the record of what both sides approved.
   const finalVersion = versions.find((v) => v.reason === 'approved');
+  const ready = brief?.status === 'approved' && !!finalVersion;
+  useEffect(() => {
+    if (!ready) return;
+    let wanted = false;
+    try {
+      wanted = sessionStorage.getItem(PRINT_ON_OPEN_KEY) === briefId;
+      sessionStorage.removeItem(PRINT_ON_OPEN_KEY);
+    } catch {
+      // Storage blocked: the person uses the Download PDF button on this page instead.
+    }
+    if (!wanted) return;
+    const t = window.setTimeout(() => window.print(), 300);
+    return () => window.clearTimeout(t);
+  }, [ready, briefId]);
 
   if (loading) return <p className="portal-loading">Loading…</p>;
   if (!brief) return <Notice tone="error">{error ?? 'That brief was not found.'}</Notice>;

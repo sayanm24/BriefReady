@@ -265,6 +265,85 @@ describe('answers, approvals and versions', () => {
     expect((await briefDoc(briefId)).status).toBe('ready');
   });
 
+  it('"Not decided yet" alone makes the brief ready, and both can approve it', async () => {
+    const { briefId } = await sendFromJob('free-1', false);
+    const client = () => ctxFor('client-1', user('client'));
+    const free = () => ctxFor('free-1', user('freelancer'));
+    for (const q of await questionDocs(briefId))
+      await answerQuestion(await client(), { briefId, questionId: q.id, notDecided: true });
+    const ready = await briefDoc(briefId);
+    expect(ready.status).toBe('ready');
+    await approveBrief(await client(), { briefId, version: ready.currentVersion });
+    const locked = await approveBrief(await free(), { briefId, version: ready.currentVersion });
+    expect(locked.locked).toBe(true);
+    const final = (await versionDocs(briefId)).at(-1);
+    const tbc = final?.final.sections.flatMap((s) => s.entries).filter((e) => e.source === 'tbc');
+    expect(tbc?.length).toBeGreaterThan(0);
+    for (const e of tbc ?? []) expect(e.text).toMatch(/^To be confirmed: \S/);
+  });
+
+  it('Request changes resets approvals and reopens the chosen questions', async () => {
+    const { briefId } = await sendFromJob('free-1', false);
+    const client = () => ctxFor('client-1', user('client'));
+    const qs = await questionDocs(briefId);
+    for (const q of qs)
+      await answerQuestion(await client(), { briefId, questionId: q.id, notDecided: true });
+    await approveBrief(await client(), { briefId });
+    const target = qs[0] as QuestionDoc & { id: string };
+    await expect(
+      requestChanges(await client(), { briefId, note: ' ', reopen: [target.id] }),
+    ).rejects.toBeInstanceOf(ApiError);
+    await requestChanges(await client(), {
+      briefId,
+      note: 'I have decided the launch date now.',
+      reopen: [target.id],
+    });
+    const changed = await briefDoc(briefId);
+    expect(changed.approvals).toEqual({ freelancer: null, client: null });
+    expect(changed.status).toBe('changes_requested');
+    const reopened = (await questionDocs(briefId)).find((q) => q.id === target.id);
+    expect(reopened?.status).toBe('open');
+    expect(reopened?.answers.length).toBe(1);
+    expect((changed.activity ?? []).map((a) => [a.kind, a.for])).toContainEqual([
+      'changes',
+      'freelancer',
+    ]);
+    await finishChanges(await ctxFor('free-1', user('freelancer')), { briefId });
+    expect((await briefDoc(briefId)).status).toBe('answering');
+  });
+
+  it('ATTACK: someone outside the brief cannot request changes on it', async () => {
+    const { briefId } = await sendFromJob('free-1', false);
+    await expect(
+      requestChanges(await ctxFor('client-2', user('client')), {
+        briefId,
+        note: 'Make it cheaper.',
+      }),
+    ).rejects.toBeInstanceOf(ApiError);
+    await expect(
+      requestChanges(await ctxFor('free-2', user('freelancer')), { briefId, note: 'Mine now.' }),
+    ).rejects.toBeInstanceOf(ApiError);
+    expect((await briefDoc(briefId)).status).toBe('sent');
+  });
+
+  it('rejects approving a stale version, and a double approve changes nothing', async () => {
+    const { briefId } = await sendFromJob('free-1', false);
+    const client = () => ctxFor('client-1', user('client'));
+    for (const q of await questionDocs(briefId))
+      await answerQuestion(await client(), { briefId, questionId: q.id, notDecided: true });
+    const v = (await briefDoc(briefId)).currentVersion;
+    await expect(approveBrief(await client(), { briefId, version: v - 1 })).rejects.toThrow(
+      /now version/,
+    );
+    await approveBrief(await client(), { briefId, version: v });
+    const once = await briefDoc(briefId);
+    await approveBrief(await client(), { briefId, version: v });
+    const twice = await briefDoc(briefId);
+    expect(twice.approvals).toEqual(once.approvals);
+    expect(twice.activity).toEqual(once.activity);
+    expect(twice.status).toBe('ready');
+  });
+
   it('a follow-up after an answer reopens a ready brief and clears approvals', async () => {
     const { briefId } = await sendFromJob('free-1', false);
     const client = () => ctxFor('client-1', user('client'));

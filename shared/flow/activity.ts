@@ -2,7 +2,7 @@
 // Each one is for one side; the inbox of that side lists them as Updates.
 import type { BriefDoc, Role } from './types';
 
-export type ActivityKind = 'answered' | 'follow_up' | 'approved' | 'locked';
+export type ActivityKind = 'answered' | 'follow_up' | 'approved' | 'locked' | 'changes';
 
 export interface Activity {
   kind: ActivityKind;

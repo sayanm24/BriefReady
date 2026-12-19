@@ -111,6 +111,21 @@ describe('briefs', () => {
     await assertFails(setDoc(doc(as('client-a'), 'briefs/brief-a/versions/2'), { n: 2 }));
   });
 
+  it('ATTACK: a non-member cannot request changes on a brief', async () => {
+    await assertFails(
+      updateDoc(doc(as('client-b'), 'briefs/brief-a'), {
+        status: 'changes_requested',
+        changeRequest: { by: 'client', note: 'Change it', at: 1 },
+      }),
+    );
+    // Not even a member can write it from the browser: it goes through the API.
+    await assertFails(
+      updateDoc(doc(as('client-a'), 'briefs/brief-a'), {
+        changeRequest: { by: 'client', note: 'Change it', at: 1 },
+      }),
+    );
+  });
+
   it('ATTACK: nobody can create a brief from the browser', async () => {
     await assertFails(setDoc(doc(as('freelancer-a'), 'briefs/new'), brief()));
   });
