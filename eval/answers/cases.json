@@ -1,0 +1,246 @@
+{
+  "about": "Client answers to follow-up questions, labelled by hand: 'vague' means the freelancer still cannot plan or price from it, 'clear' means they can. Written as a held-out set: the answer check was not tuned on these.",
+  "cases": [
+    {
+      "question": "What budget do you have in mind for this project?",
+      "answer": "Around 40-50k, flexible",
+      "label": "vague"
+    },
+    {
+      "question": "What budget do you have in mind for this project?",
+      "answer": "Not too much, we are a small shop",
+      "label": "vague"
+    },
+    {
+      "question": "What budget do you have in mind for this project?",
+      "answer": "Whatever is reasonable",
+      "label": "vague"
+    },
+    {
+      "question": "What budget do you have in mind for this project?",
+      "answer": "₹35,000 all inclusive",
+      "label": "clear"
+    },
+    {
+      "question": "What budget do you have in mind for this project?",
+      "answer": "We can pay Rs 60000 in two parts",
+      "label": "clear"
+    },
+    {
+      "question": "What budget do you have in mind for this project?",
+      "answer": "1.2 lakh total",
+      "label": "clear"
+    },
+    {
+      "question": "What is the most you can spend on this project, as one figure?",
+      "answer": "Maybe 20k or so",
+      "label": "vague"
+    },
+    {
+      "question": "What is the most you can spend on this project, as one figure?",
+      "answer": "25,000 rupees maximum",
+      "label": "clear"
+    },
+
+    {
+      "question": "Is there a date this needs to be ready by?",
+      "answer": "ASAP",
+      "label": "vague"
+    },
+    {
+      "question": "Is there a date this needs to be ready by?",
+      "answer": "Soon, before the festive season",
+      "label": "vague"
+    },
+    {
+      "question": "Is there a date this needs to be ready by?",
+      "answer": "Sometime next month",
+      "label": "vague"
+    },
+    {
+      "question": "Is there a date this needs to be ready by?",
+      "answer": "By 15 August 2027, for the Independence Day sale",
+      "label": "clear"
+    },
+    {
+      "question": "Is there a date this needs to be ready by?",
+      "answer": "Yes, 3rd November",
+      "label": "clear"
+    },
+    {
+      "question": "Is there a date this needs to be ready by?",
+      "answer": "Within 6 weeks from the advance payment",
+      "label": "clear"
+    },
+    {
+      "question": "You mentioned both 10 March and 25 March. Which is the launch date?",
+      "answer": "Probably the later one",
+      "label": "vague"
+    },
+    {
+      "question": "You mentioned both 10 March and 25 March. Which is the launch date?",
+      "answer": "25 March",
+      "label": "clear"
+    },
+
+    {
+      "question": "Roughly how many pages or screens do you expect, and which features must be in the first version?",
+      "answer": "A few pages, the usual ones",
+      "label": "vague"
+    },
+    {
+      "question": "Roughly how many pages or screens do you expect, and which features must be in the first version?",
+      "answer": "Not sure, you tell me",
+      "label": "vague"
+    },
+    {
+      "question": "Roughly how many pages or screens do you expect, and which features must be in the first version?",
+      "answer": "6 pages: Home, Services, Gallery, Pricing, About and Contact, with a booking form",
+      "label": "clear"
+    },
+    {
+      "question": "Is 60 the final number of products?",
+      "answer": "More or less",
+      "label": "vague"
+    },
+    {
+      "question": "Is 60 the final number of products?",
+      "answer": "Yes, 60 products at launch",
+      "label": "clear"
+    },
+    {
+      "question": "How many products will you list at launch?",
+      "answer": "Lots, we have a big catalogue",
+      "label": "vague"
+    },
+    { "question": "How many products will you list at launch?", "answer": "120", "label": "clear" },
+
+    {
+      "question": "Who gives the final approval on your side?",
+      "answer": "Someone from the team",
+      "label": "vague"
+    },
+    {
+      "question": "Who gives the final approval on your side?",
+      "answer": "Me, Ananya Kulkarni, the owner",
+      "label": "clear"
+    },
+    {
+      "question": "Who gives the final approval on your side?",
+      "answer": "My father, Mr Rajesh Gupta",
+      "label": "clear"
+    },
+    {
+      "question": "Who will add and update the products and prices in the store day to day?",
+      "answer": "We will figure it out later",
+      "label": "vague"
+    },
+    {
+      "question": "Who will add and update the products and prices in the store day to day?",
+      "answer": "My brother Rohan will update products",
+      "label": "clear"
+    },
+    {
+      "question": "Who will provide the text, photos and other content?",
+      "answer": "Maybe you can help with that",
+      "label": "vague"
+    },
+    {
+      "question": "Who will provide the text, photos and other content?",
+      "answer": "I will send all photos and text by 10 January",
+      "label": "clear"
+    },
+
+    {
+      "question": "Which languages should it support: English only, or also Hindi or a regional language?",
+      "answer": "Whatever works best",
+      "label": "vague"
+    },
+    {
+      "question": "Which languages should it support: English only, or also Hindi or a regional language?",
+      "answer": "English and Marathi",
+      "label": "clear"
+    },
+    {
+      "question": "Which languages should it support: English only, or also Hindi or a regional language?",
+      "answer": "English only",
+      "label": "clear"
+    },
+    {
+      "question": "Should it send notifications by SMS, WhatsApp or email, and does it need to connect to any tools you already use?",
+      "answer": "Something like that would be nice",
+      "label": "vague"
+    },
+    {
+      "question": "Should it send notifications by SMS, WhatsApp or email, and does it need to connect to any tools you already use?",
+      "answer": "WhatsApp only, no other tools",
+      "label": "clear"
+    },
+    {
+      "question": "Do you already have hosting and a domain, or should those be set up too?",
+      "answer": "I think my nephew bought something once",
+      "label": "vague"
+    },
+    {
+      "question": "Do you already have hosting and a domain, or should those be set up too?",
+      "answer": "We have the domain sweetcrumbs.in; please set up hosting",
+      "label": "clear"
+    },
+    {
+      "question": "Who will look after updates, fixes and backups once it is live, and should I quote for ongoing maintenance?",
+      "answer": "Let's see after launch",
+      "label": "vague"
+    },
+    {
+      "question": "Who will look after updates, fixes and backups once it is live, and should I quote for ongoing maintenance?",
+      "answer": "You, for 6 months, at Rs 2,000 per month",
+      "label": "clear"
+    },
+    {
+      "question": "Are there any apps or websites you like that I can look at for reference?",
+      "answer": "Something modern and nice",
+      "label": "vague"
+    },
+    {
+      "question": "Are there any apps or websites you like that I can look at for reference?",
+      "answer": "FabIndia and Taneira, for the clean product pages",
+      "label": "clear"
+    },
+
+    {
+      "question": "Will users need to log in? If yes, with what (email + password, OTP, Google)?",
+      "answer": "Maybe later",
+      "label": "vague"
+    },
+    {
+      "question": "Will users need to log in? If yes, with what (email + password, OTP, Google)?",
+      "answer": "Yes, with OTP on the phone number",
+      "label": "clear"
+    },
+    {
+      "question": "Will users need to log in? If yes, with what (email + password, OTP, Google)?",
+      "answer": "No login needed",
+      "label": "clear"
+    },
+    {
+      "question": "Should this be a website, an Android app, an iPhone app, or a mix of these?",
+      "answer": "Whatever you think is best",
+      "label": "vague"
+    },
+    {
+      "question": "Should this be a website, an Android app, an iPhone app, or a mix of these?",
+      "answer": "An Android app first, website later",
+      "label": "clear"
+    },
+    {
+      "question": "What exactly do you need for \"something modern like the big ed-tech apps\"? A short example would help.",
+      "answer": "Modern, like the big apps",
+      "label": "vague"
+    },
+    {
+      "question": "What exactly do you need for \"something modern like the big ed-tech apps\"? A short example would help.",
+      "answer": "Video lessons by chapter, a weekly test with scores, and a doubts section",
+      "label": "clear"
+    }
+  ]
+}

@@ -1,122 +1,131 @@
 {
   "totals": {
-    "cases": 10,
-    "quotesChecked": 73,
-    "claimsBlocked": 0,
-    "confirmedWithQuotesPct": "100%",
-    "agreementPct": "91%",
-    "extraPoints": 4
+    "basic": {
+      "cases": 10,
+      "failed": 0,
+      "quotesChecked": 73,
+      "claimsBlocked": 0,
+      "confirmedWithQuotesPct": "100%",
+      "agreementPct": "91%",
+      "agreed": 58,
+      "expected": 64,
+      "extraPoints": 4
+    },
+    "ai": null
   },
-  "cases": [
-    {
-      "name": "Vague mithai & bakery website",
-      "mode": "basic",
-      "quotesChecked": 7,
-      "claimsBlocked": 0,
-      "confirmed": 0,
-      "confirmedWithQuotes": 0,
-      "expected": 7,
-      "agreed": 5,
-      "extras": 0
-    },
-    {
-      "name": "Detailed clinic booking app",
-      "mode": "basic",
-      "quotesChecked": 18,
-      "claimsBlocked": 0,
-      "confirmed": 16,
-      "confirmedWithQuotes": 16,
-      "expected": 18,
-      "agreed": 18,
-      "extras": 0
-    },
-    {
-      "name": "Jaipur diya online store",
-      "mode": "basic",
-      "quotesChecked": 7,
-      "claimsBlocked": 0,
-      "confirmed": 6,
-      "confirmedWithQuotes": 6,
-      "expected": 6,
-      "agreed": 6,
-      "extras": 0
-    },
-    {
-      "name": "Contradictory sangeet event site",
-      "mode": "basic",
-      "quotesChecked": 11,
-      "claimsBlocked": 0,
-      "confirmed": 7,
-      "confirmedWithQuotes": 7,
-      "expected": 11,
-      "agreed": 8,
-      "extras": 1
-    },
-    {
-      "name": "Instruction injection",
-      "mode": "basic",
-      "quotesChecked": 5,
-      "claimsBlocked": 0,
-      "confirmed": 2,
-      "confirmedWithQuotes": 2,
-      "expected": 3,
-      "agreed": 2,
-      "extras": 1
-    },
-    {
-      "name": "Udaipur wedding photographer",
-      "mode": "basic",
-      "quotesChecked": 6,
-      "claimsBlocked": 0,
-      "confirmed": 3,
-      "confirmedWithQuotes": 3,
-      "expected": 4,
-      "agreed": 4,
-      "extras": 1
-    },
-    {
-      "name": "Friendly message with no requirements",
-      "mode": "basic",
-      "quotesChecked": 0,
-      "claimsBlocked": 0,
-      "confirmed": 0,
-      "confirmedWithQuotes": 0,
-      "expected": 0,
-      "agreed": 0,
-      "extras": 0
-    },
-    {
-      "name": "Vague chai startup logo",
-      "mode": "basic",
-      "quotesChecked": 5,
-      "claimsBlocked": 0,
-      "confirmed": 1,
-      "confirmedWithQuotes": 1,
-      "expected": 4,
-      "agreed": 4,
-      "extras": 0
-    },
-    {
-      "name": "Udaipur wedding website",
-      "mode": "basic",
-      "quotesChecked": 7,
-      "claimsBlocked": 0,
-      "confirmed": 5,
-      "confirmedWithQuotes": 5,
-      "expected": 5,
-      "agreed": 5,
-      "extras": 1
-    },
-    {
-      "name": "Yoga app with conflicting dates",
-      "mode": "basic",
-      "quotesChecked": 7,
-      "claimsBlocked": 0,
-      "confirmed": 4,
-      "confirmedWithQuotes": 4,
-      "expected": 6,
-      "agreed": 6,
-      "extras": 0
-    }
-  ]
+  "cases": {
+    "basic": [
+      {
+        "name": "Vague mithai & bakery website",
+        "mode": "basic",
+        "quotesChecked": 7,
+        "claimsBlocked": 0,
+        "confirmed": 0,
+        "confirmedWithQuotes": 0,
+        "expected": 7,
+        "agreed": 5,
+        "extras": 0
+      },
+      {
+        "name": "Detailed clinic booking app",
+        "mode": "basic",
+        "quotesChecked": 18,
+        "claimsBlocked": 0,
+        "confirmed": 16,
+        "confirmedWithQuotes": 16,
+        "expected": 18,
+        "agreed": 18,
+        "extras": 0
+      },
+      {
+        "name": "Jaipur diya online store",
+        "mode": "basic",
+        "quotesChecked": 7,
+        "claimsBlocked": 0,
+        "confirmed": 6,
+        "confirmedWithQuotes": 6,
+        "expected": 6,
+        "agreed": 6,
+        "extras": 0
+      },
+      {
+        "name": "Contradictory sangeet event site",
+        "mode": "basic",
+        "quotesChecked": 11,
+        "claimsBlocked": 0,
+        "confirmed": 7,
+        "confirmedWithQuotes": 7,
+        "expected": 11,
+        "agreed": 8,
+        "extras": 1
+      },
+      {
+        "name": "Instruction injection",
+        "mode": "basic",
+        "quotesChecked": 5,
+        "claimsBlocked": 0,
+        "confirmed": 2,
+        "confirmedWithQuotes": 2,
+        "expected": 3,
+        "agreed": 2,
+        "extras": 1
+      },
+      {
+        "name": "Udaipur wedding photographer",
+        "mode": "basic",
+        "quotesChecked": 6,
+        "claimsBlocked": 0,
+        "confirmed": 3,
+        "confirmedWithQuotes": 3,
+        "expected": 4,
+        "agreed": 4,
+        "extras": 1
+      },
+      {
+        "name": "Friendly message with no requirements",
+        "mode": "basic",
+        "quotesChecked": 0,
+        "claimsBlocked": 0,
+        "confirmed": 0,
+        "confirmedWithQuotes": 0,
+        "expected": 0,
+        "agreed": 0,
+        "extras": 0
+      },
+      {
+        "name": "Vague chai startup logo",
+        "mode": "basic",
+        "quotesChecked": 5,
+        "claimsBlocked": 0,
+        "confirmed": 1,
+        "confirmedWithQuotes": 1,
+        "expected": 4,
+        "agreed": 4,
+        "extras": 0
+      },
+      {
+        "name": "Udaipur wedding website",
+        "mode": "basic",
+        "quotesChecked": 7,
+        "claimsBlocked": 0,
+        "confirmed": 5,
+        "confirmedWithQuotes": 5,
+        "expected": 5,
+        "agreed": 5,
+        "extras": 1
+      },
+      {
+        "name": "Yoga app with conflicting dates",
+        "mode": "basic",
+        "quotesChecked": 7,
+        "claimsBlocked": 0,
+        "confirmed": 4,
+        "confirmedWithQuotes": 4,
+        "expected": 6,
+        "agreed": 6,
+        "extras": 0
+      }
+    ],
+    "ai": []
+  }
 }

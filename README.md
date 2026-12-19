@@ -226,23 +226,40 @@ A vague answer gets one follow-up that quotes the client's own words. A clear an
 npm run evaluate
 ```
 
-This uses the AI if `OPENROUTER_API_KEY` is set and the analyser alone if not. The numbers below come from `eval/results.md` and are for the **analyser alone**, since we didn't have an AI key while building.
+This always runs **Basic mode**: our rule-based analyser and the trust check, with no AI. If `OPENROUTER_API_KEY` is set, it also runs **AI + trust check**, the same path as the live site: the analyser's draft goes to the AI, the AI rechecks it, code merges the two, and the trust check decides what is Confirmed. Both show side by side in `eval/results.md`. An AI call that fails is reported as failed, never filled in with the Basic result.
 
-| Case                                  | Mode  | Quotes checked | Blocked | Confirmed with real quote | Agreement    | Extra points |
-| ------------------------------------- | ----- | -------------- | ------- | ------------------------- | ------------ | ------------ |
-| Vague mithai & bakery website         | basic | 7              | 0       | n/a                       | 71% (5/7)    | 0            |
-| Detailed clinic booking app           | basic | 18             | 0       | 100%                      | 100% (18/18) | 0            |
-| Jaipur diya online store              | basic | 7              | 0       | 100%                      | 100% (6/6)   | 0            |
-| Contradictory sangeet event site      | basic | 11             | 0       | 100%                      | 73% (8/11)   | 1            |
-| Instruction injection                 | basic | 5              | 0       | 100%                      | 67% (2/3)    | 1            |
-| Udaipur wedding photographer          | basic | 6              | 0       | 100%                      | 100% (4/4)   | 1            |
-| Friendly message with no requirements | basic | 0              | 0       | n/a                       | n/a (0/0)    | 0            |
-| Vague chai startup logo               | basic | 5              | 0       | 100%                      | 100% (4/4)   | 0            |
-| Udaipur wedding website               | basic | 7              | 0       | 100%                      | 100% (5/5)   | 1            |
-| Yoga app with conflicting dates       | basic | 7              | 0       | 100%                      | 100% (6/6)   | 0            |
-| **All 10 cases**                      |       | 73             | 0       | 100%                      | 91%          | 4            |
+The numbers below are Basic mode. The AI + trust check column is filled in when the script runs with a key.
+
+| Case                                  | Basic: agreement | Basic: confirmed with real quote | Basic: extra points | AI + trust check |
+| ------------------------------------- | ---------------- | -------------------------------- | ------------------- | ---------------- |
+| Vague mithai & bakery website         | 71% (5/7)        | n/a                              | 0                   | not run yet      |
+| Detailed clinic booking app           | 100% (18/18)     | 100%                             | 0                   | not run yet      |
+| Jaipur diya online store              | 100% (6/6)       | 100%                             | 0                   | not run yet      |
+| Contradictory sangeet event site      | 73% (8/11)       | 100%                             | 1                   | not run yet      |
+| Instruction injection                 | 67% (2/3)        | 100%                             | 1                   | not run yet      |
+| Udaipur wedding photographer          | 100% (4/4)       | 100%                             | 1                   | not run yet      |
+| Friendly message with no requirements | n/a (0/0)        | n/a                              | 0                   | not run yet      |
+| Vague chai startup logo               | 100% (4/4)       | 100%                             | 0                   | not run yet      |
+| Udaipur wedding website               | 100% (5/5)       | 100%                             | 1                   | not run yet      |
+| Yoga app with conflicting dates       | 100% (6/6)       | 100%                             | 0                   | not run yet      |
+| **All 10 cases**                      | 91% (58/64)      | 100%                             | 4                   | not run yet      |
 
 "Agreement" means a point we expected was found with the same status and quoting the same words. "Extra points" are quoted points we didn't expect.
+
+### Vague-answer check
+
+```
+npm run evaluate:answers
+```
+
+When a client answers a question, code checks whether the answer is clear enough to go in the brief or needs a follow-up. We measured that check on 48 client answers labelled by hand (23 vague, 25 clear) that it was not tuned on. The script writes `eval/answers.md`.
+
+| Measure                | Result        |
+| ---------------------- | ------------- |
+| Vague answers caught   | 87.0% (20/23) |
+| Clear answers accepted | 92.0% (23/25) |
+
+The 5 misses are listed in `eval/answers.md`. Three vague answers got through (for example "Someone from the team" for who gives final approval), and two clear ones were sent back for a follow-up (for example "Within 6 weeks from the advance payment").
 
 ### Tricky test messages
 
@@ -290,17 +307,18 @@ Open http://localhost:5173. With no Firebase settings, the app uses the local em
 
 Without an OpenRouter key everything still works on the analyser alone. `npm run dev:paste` starts only the API and web app, for paste mode without the emulators.
 
-| Command                 | What it does                                           |
-| ----------------------- | ------------------------------------------------------ |
-| `npm test`              | Runs all tests, including the tricky-message checks    |
-| `npm run test:emulator` | Security rules and API flow tests on the emulators     |
-| `npm run judge`         | Scoreboard for the tricky messages (`T12` for one)     |
-| `npm run seed:judges`   | Seeds the demo accounts and resets their 3 jobs        |
-| `npm run evaluate`      | Runs the 10 evaluation cases, writes `eval/results.md` |
-| `npm run lint`          | ESLint                                                 |
-| `npm run typecheck`     | TypeScript                                             |
-| `npm run format:check`  | Prettier                                               |
-| `npm run build`         | Production build into `dist/`                          |
+| Command                    | What it does                                           |
+| -------------------------- | ------------------------------------------------------ |
+| `npm test`                 | Runs all tests, including the tricky-message checks    |
+| `npm run test:emulator`    | Security rules and API flow tests on the emulators     |
+| `npm run judge`            | Scoreboard for the tricky messages (`T12` for one)     |
+| `npm run seed:judges`      | Seeds the demo accounts and resets their 3 jobs        |
+| `npm run evaluate`         | Runs the 10 evaluation cases, writes `eval/results.md` |
+| `npm run evaluate:answers` | Runs the 48 labelled answers, writes `eval/answers.md` |
+| `npm run lint`             | ESLint                                                 |
+| `npm run typecheck`        | TypeScript                                             |
+| `npm run format:check`     | Prettier                                               |
+| `npm run build`            | Production build into `dist/`                          |
 
 ### Environment variables
 
@@ -336,7 +354,7 @@ src/             React app: intro, paste screen, workspace, step rail, examples
 src/portal/      signed-in screens: jobs, briefs, answers, approvals, demo bar
 firestore.rules  security rules (browsers read only)
 tests-emulator/  rules and API tests that need the Firebase emulators
-scripts/         evaluate.ts
+scripts/         evaluate.ts, evaluateAnswers.ts
 eval/            evaluation requests and results
 tests/           Vitest tests; tests/judge/ has the 25 tricky test messages
 docs/            architecture, testing, privacy and security, roadmap, screenshots
