@@ -133,7 +133,7 @@ Browser --POST /api/analyze--> Server handler
 | Find and take      | Freelancer | Search by title and message, filter by status. **Take this job** runs in a transaction, so a second freelancer gets "Another freelancer has already taken this job."                                                                                                                                                                              |
 | Review and send    | Freelancer | The same review screen as paste mode. The rule-based draft shows at once; the AI recheck replaces it when it arrives. **Send to client** saves version 1.                                                                                                                                                                                         |
 | Answer             | Client     | One question at a time, with progress like "3 of 6 clear". A clear answer becomes a Confirmed point tagged **Client's answer**, quoting their exact words. A vague answer ("soon", "flexible", "whatever you think", or no date or number where one is needed) stays Unclear and gets a follow-up question. **Not decided yet** is a valid reply. |
-| Not decided        | Code       | **Not decided yet** keeps the point as "To be confirmed: <what>" and the brief moves on. The freelancer doesn't need to click anything.                                                                                                                                                                                                           |
+| Not decided        | Code       | **Not decided yet** keeps the point as "<topic>: To be confirmed" and the brief moves on. The freelancer doesn't need to click anything.                                                                                                                                                                                                          |
 | Ready for approval | Code       | When every question is settled, code builds the final brief from Confirmed points plus clear answers, and saves a new version.                                                                                                                                                                                                                    |
 | Approve            | Both       | Both must approve the same version, and then it locks. Any change after an approval clears it.                                                                                                                                                                                                                                                    |
 | Request changes    | Either     | Creates a new version. The freelancer edits points or adds a question, then sends it back.                                                                                                                                                                                                                                                        |
@@ -159,7 +159,7 @@ A vague answer gets one follow-up that quotes the client's own words. A clear an
 
 **3. Versioned approval.**
 
-- **Not decided yet** keeps a point as "To be confirmed: <what>" and doesn't block approval.
+- **Not decided yet** keeps a point as "<topic>: To be confirmed" (for example "Hosting and domain: To be confirmed") and doesn't block approval.
 - **Request changes** needs a reason. It creates a new version, resets approvals and reopens the chosen answers.
 - **Approve version N** rejects stale versions, and a double click is safe.
 - Once both approve, the brief locks and shows "Approved by both on <date>".
@@ -271,11 +271,11 @@ We tuned the rules against these 25 messages and used the 10 evaluation cases ab
 
 ### Tests
 
-`npm test` runs 725 tests across 26 files, including the 383 checks above. They cover the trust check, the analyser, the brief and question builders, the vague-word list, the cache, the rate limit and the API handler, plus the Round 3 logic: the vague-answer check, tidy answer lines, shared responsibilities, the final brief build, approval rules, version compare, the AI merge rule and question dedupe. The handler tests fake the AI's replies.
+`npm test` runs 748 tests across 28 files, including the 383 checks above. They cover the trust check, the analyser, the brief and question builders, the vague-word list, the cache, the rate limit and the API handler, plus the Round 3 logic: the vague-answer check, tidy answer lines, shared responsibilities, the final brief build (answers never delete a stated fact, and every line keeps its topic), approval rules, version compare, the AI merge rule and question dedupe. The handler tests fake the AI's replies.
 
-`npm run test:emulator` runs 47 more tests in 3 files against the Firebase emulators: the API flow, the Firestore rules attack tests and Reset demo.
+`npm run test:emulator` runs 49 more tests in 3 files against the Firebase emulators: the API flow (including matching version numbers on approval and the version history), the Firestore rules attack tests and Reset demo.
 
-`npm run judge` runs the tricky-message set: 383/383 checks pass. `npm run evaluate` in Basic mode (no `OPENROUTER_API_KEY`) matched all 73 expected labels with 0 missed, 100% of quotes valid, 91% agreement and 4 extra points, as in the table above. We also run `npm run lint`, `npm run typecheck`, `npm run build` and `npm run format:check`. See [docs/TESTING.md](docs/TESTING.md).
+`npm run judge` runs the tricky-message set: 383/383 checks pass. `npm run evaluate` in Basic mode gives 91% agreement (58/64 expected labels), 100% of Confirmed points with a real quote and 4 extra points, as in the table above. `npm run evaluate:answers` gives 87.0% of vague answers caught and 92.0% of clear answers accepted. We also run `npm run lint`, `npm run typecheck`, `npm run build` and `npm run format:check`. See [docs/TESTING.md](docs/TESTING.md).
 
 ## Known limitations
 
@@ -367,6 +367,7 @@ docs/            architecture, testing, privacy and security, roadmap, screensho
 - **No extra click for "Not decided yet".** The freelancer used to have to click "Continue as To be confirmed", which left the brief stuck. Now the point becomes "To be confirmed" by itself.
 - **The intro plays once per browser** instead of on every visit.
 - **Demo accounts gained Reset demo**, so a judge can put the three sample jobs back after changing them.
+- **Send works on the whole brief, not on single points.** Clients answer all questions in one place and see their progress. We chose this because one question can settle several points (two conflicting launch dates are one question), and both sides approve the brief as a whole, so sending point by point would split one decision across several screens.
 
 ## A note on AI tools
 
