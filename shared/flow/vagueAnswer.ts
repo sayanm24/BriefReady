@@ -1,6 +1,7 @@
 // Checks a client's answer to one question: is it clear enough to confirm, or does it need a follow-up?
 
-export type QuestionKind = 'date' | 'money' | 'count' | 'yesno' | 'choice' | 'other';
+export type QuestionKind =
+  'date' | 'money' | 'count' | 'who' | 'examples' | 'yesno' | 'choice' | 'other';
 
 export interface AnswerCheck {
   clear: boolean;
@@ -12,7 +13,11 @@ export interface AnswerCheck {
 const DATE_Q = /\b(when|date|deadline|launch|go live|go-live|ready by|by when|timeline|start)\b/i;
 const MONEY_Q =
   /\b(budget|cost|price|pay|payment amount|amount|rate|fee|fees|spend|₹|rs\.?|rupees?)\b/i;
-const COUNT_Q = /\bhow many\b|\bnumber of\b/i;
+const COUNT_Q = /\bhow many\b|\bnumber of\b|\bhow long\b/i;
+const WHO_Q =
+  /^who\b|\bwho (?:will|is|should|would|can|handles?|writes?|approves?|provides?|owns?)\b|\bwhose\b/i;
+const EXAMPLES_Q =
+  /\b(?:examples?|references?|inspiration|(?:sites?|websites?|apps?|brands?|pages?) (?:that )?you like|similar to|look like)\b/i;
 const YESNO_Q = /^(do|does|did|is|are|was|were|should|will|would|can|could|have|has|shall|need)\b/i;
 
 /** What kind of answer the question needs, read from its wording. */
@@ -21,6 +26,8 @@ export function questionKind(question: string): QuestionKind {
   if (COUNT_Q.test(q)) return 'count';
   if (MONEY_Q.test(q)) return 'money';
   if (DATE_Q.test(q)) return 'date';
+  if (WHO_Q.test(q)) return 'who';
+  if (EXAMPLES_Q.test(q)) return 'examples';
   if (/\bor\b/i.test(q)) return 'choice';
   if (YESNO_Q.test(q)) return 'yesno';
   return 'other';
@@ -51,6 +58,66 @@ const HAS_COUNT = new RegExp(`\\b(?:\\d+|${NUMBER_WORDS})\\b`, 'i');
 export function hasDate(text: string): boolean {
   return HAS_DATE.test(text);
 }
+
+const MONTH_DAYS: [RegExp, number][] = [
+  [/^jan/i, 31],
+  [/^feb/i, 29],
+  [/^mar/i, 31],
+  [/^apr/i, 30],
+  [/^may/i, 31],
+  [/^jun/i, 30],
+  [/^jul/i, 31],
+  [/^aug/i, 31],
+  [/^sep/i, 30],
+  [/^oct/i, 31],
+  [/^nov/i, 30],
+  [/^dec/i, 31],
+];
+const daysIn = (month: string) => MONTH_DAYS.find(([re]) => re.test(month))?.[1] ?? 0;
+const DAY_MONTH = new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?(${MONTH})\\b`, 'gi');
+const MONTH_DAY = new RegExp(`\\b(${MONTH})\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b`, 'gi');
+const NUMERIC_DATE = /\b(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{2,4}))?\b|\b\d{4}-(\d{2})-(\d{2})\b/g;
+
+/**
+ * A real calendar date: a day and a month that exist ("14 March", "March 14", "15/08/2027").
+ * "End of March", "in 6 weeks" or "next Friday" are not one.
+ */
+export function hasCalendarDate(text: string): boolean {
+  for (const m of text.matchAll(DAY_MONTH)) {
+    const d = Number(m[1]);
+    if (d >= 1 && d <= daysIn(m[2] ?? '')) return true;
+  }
+  for (const m of text.matchAll(MONTH_DAY)) {
+    const d = Number(m[2]);
+    if (d >= 1 && d <= daysIn(m[1] ?? '')) return true;
+  }
+  for (const m of text.matchAll(NUMERIC_DATE)) {
+    const d = Number(m[1] ?? m[5]);
+    const mo = Number(m[2] ?? m[4]);
+    if (d >= 1 && d <= 31 && mo >= 1 && mo <= 12) return true;
+  }
+  return false;
+}
+
+const AMOUNT_RANGE =
+  /\d[\d,.]*\s*(?:k|lakhs?|lac)?\s*(?:-|–|to|or)\s*(?:₹|rs\.?\s*)?\d[\d,.]*\s*(?:k|lakhs?|lac)?\b|\bbetween\b[^.]*\d[^.]*\band\b[^.]*\d/i;
+
+/** "40-50k", "₹40,000 to ₹50,000", "between 1 and 2 lakh": a range, not one amount. */
+export function hasAmountRange(text: string): boolean {
+  return AMOUNT_RANGE.test(text);
+}
+
+const COUNT_RANGE = /\b(\d+)\s*(?:-|–|to|or)\s*(\d+)\b/;
+const OPEN_COUNT =
+  /\b(?:at least|atleast|minimum|min\.?|up ?to|upto|max(?:imum)?|more than|less than|over|under)\s+\d+|\b\d+\s*\+|\b\d+\s+or (?:more|less|so)\b/i;
+
+/** A count given as a reversed range ("6 to 5") or an open one ("5+", "at least 5"). */
+export function countRangeProblem(text: string): string | null {
+  const range = COUNT_RANGE.exec(text);
+  if (range && Number(range[1]) > Number(range[2])) return range[0];
+  const open = OPEN_COUNT.exec(text);
+  return open ? open[0] : null;
+}
 export function hasAmount(text: string): boolean {
   return HAS_AMOUNT.test(text);
 }
@@ -66,7 +133,7 @@ export function isNotDecided(text: string): boolean {
   return NOT_DECIDED.test(text.trim());
 }
 
-type VagueGroup = 'urgency' | 'approx' | 'hedge' | 'delegate' | 'filler';
+type VagueGroup = 'urgency' | 'approx' | 'hedge' | 'delegate' | 'filler' | 'pointer';
 
 // Each entry is a phrase that leaves the answer open. Urgency words only count when no date is given.
 const VAGUE: { group: VagueGroup; re: RegExp }[] = [
@@ -84,7 +151,14 @@ const VAGUE: { group: VagueGroup; re: RegExp }[] = [
   },
   {
     group: 'approx',
-    re: /\b(flexible|negotiable|depends|depending|it varies|reasonable|affordable|cheap|not too (?:expensive|costly|much))\b/i,
+    re: /\b(flexible|negotiable|negotiate|negotiation|can be negotiated|depends|depending|it varies|reasonable|affordable|cheap|not too (?:expensive|costly|much))\b/i,
+  },
+  // "like 6", "like ₹40k": a guess, not a figure.
+  { group: 'approx', re: /\blike\s+(?=₹|rs\b|\d)/i },
+  {
+    // Points somewhere else instead of answering here.
+    group: 'pointer',
+    re: /\b((?:check|see|look at|refer to|visit|find (?:it|them)?)\s+(?:it\s+)?(?:on|in|at)?\s*(?:my|our)\s+(?:profile|website|site|page|instagram|insta|facebook|whatsapp|email|mail|account|bio|old site|previous (?:site|work|message|messages))|(?:on|in) my (?:profile|bio)|like before|same as (?:before|last time|the old one|my old|our old)|same as\b|as (?:discussed|i (?:said|told you|mentioned)|told before|mentioned (?:before|earlier))|already (?:told|said|shared|sent)|you (?:already )?know|(?:that|this|the same|my|our)\s+(?:\w+\s+)?(?:type|kind|sort) ?(?:of)?(?: one| thing)?$|that type|that kind|like that|something like that)/i,
   },
   {
     group: 'hedge',
@@ -127,26 +201,108 @@ export function findVagueTerms(
 }
 
 const YES_NO = /^(yes|yeah|yep|yup|no|nope|haan|nahi|sure|correct|right)\b/i;
+// "I don't have hosting", "we already have a logo": a yes or no in other words.
+const YES_NO_SIGNAL =
+  /\b(?:don'?t|do not|doesn'?t|didn'?t|not|no|never|already|have|has|need|want|will|won'?t)\b/i;
 
-function followUpFor(kind: QuestionKind, term: string | null, group: VagueGroup | null): string {
-  const said = term ? `You said "${term}". ` : '';
+// Words that carry no answer on their own (pronouns, helpers, fillers, chat shorthand).
+const STOP = new Set(
+  (
+    'i u you we me us my our your it its this that these those he she they them a an the to of ' +
+    'for and or but if so as at by on in with from is are am was were be been being do does did ' +
+    "dont don't doesnt doesn't have has had get got give given set up also just like will would can " +
+    'could should shall may might must want wish need please thanks thank ok okay fine sure good ' +
+    'nice yes no yeah yep nope there here then than what which who whom whose how when where why ' +
+    'all any some one thing things something anything nothing everything same type kind sort ' +
+    "whenever really very much more most only too im i'm we're it's its"
+  ).split(' '),
+);
+
+const wordsOf = (text: string) => text.toLowerCase().match(/[a-z']+/g) ?? [];
+const meaningful = (text: string) => wordsOf(text).filter((w) => w.length > 1 && !STOP.has(w));
+
+/** A name: a capitalised word that is not "I" and not a plain word at the start of the answer. */
+function hasName(text: string): boolean {
+  const tokens = text.match(/[A-Za-z][A-Za-z'&.-]*/g) ?? [];
+  return tokens.some(
+    (t, i) =>
+      /^[A-Z]/.test(t) &&
+      t !== 'I' &&
+      !STOP.has(t.toLowerCase()) &&
+      (i > 0 || t.length > 2) &&
+      !/^(?:I'?m|I'?ll|I'?d|I'?ve)$/.test(t),
+  );
+}
+
+const PERSON =
+  /\b(?:i|me|myself|we|us|you|yourself|our (?:team|staff|manager|designer|developer|writer|partner|owner|founder|accountant|office)|my (?:sister|brother|wife|husband|son|daughter|father|mother|dad|mom|mum|friend|partner|team|staff|manager|assistant|cousin|colleague|accountant|designer|developer|writer|vendor|printer|photographer)|designer|developer|writer|copywriter|owner|manager|founder|co-?founder|partner|vendor|agency|staff|team|accountant|photographer|printer|freelancer|ceo|admin|assistant|marketing|chef)\b/i;
+
+const LINK =
+  /\bhttps?:\/\/\S+|\bwww\.\S+|\b[a-z0-9-]+\.(?:com|in|org|co|io|net|app|shop|store|cafe)\b/i;
+const NAMED_SITE =
+  /\b([a-z][a-z0-9&'-]{2,})(?:'s)?\s+(?:website|site|app|page|instagram|store|menu)\b/gi;
+
+function hasNamedExample(text: string): boolean {
+  if (LINK.test(text) || hasName(text)) return true;
+  for (const m of text.matchAll(NAMED_SITE))
+    if (
+      !STOP.has((m[1] ?? '').toLowerCase()) &&
+      !/^(?:cafe|shop|business|old|new|own)$/i.test(m[1] ?? '')
+    )
+      return true;
+  return false;
+}
+
+/** For "A or B?" questions: the answer names one of the options. */
+function picksOption(question: string, text: string): boolean {
+  const options = meaningful(question.replace(/^.*?\b(?:use|be|choose|prefer|want|like)\b/i, ''));
+  const said = new Set(meaningful(text));
+  return options.some((o) => said.has(o));
+}
+
+const quoteOf = (text: string) => (text.length > 80 ? `${text.slice(0, 77).trimEnd()}…` : text);
+
+function followUpFor(
+  kind: QuestionKind,
+  said: string,
+  group: VagueGroup | 'range' | 'pointer' | null,
+): string {
+  const you = `You said "${said}". `;
   if (group === 'delegate')
-    return `${said}Please name the option you want, so the brief records your own decision.`;
+    return `${you}Please name the option you want, so the brief records your own decision.`;
+  if (group === 'pointer')
+    return `${you}Please write the detail here, so it goes into the brief in your own words.`;
   switch (kind) {
     case 'date':
-      return `${said}What exact date should this be ready by (for example 14 March)?`;
+      return `${you}What exact date should this be ready by (for example 14 March)?`;
     case 'money':
-      return group === 'approx' && term
-        ? `${said}What is the exact budget, or the most you can pay, in ₹ (for example ₹40,000)?`
-        : `${said}What is the budget as an amount in ₹ (for example ₹40,000)?`;
+      return group === 'approx' || group === 'range'
+        ? `${you}What is the one exact budget, or the most you can pay, in ₹ (for example ₹40,000)?`
+        : `${you}What is the budget as an amount in ₹ (for example ₹40,000)?`;
     case 'count':
-      return `${said}How many exactly? A number helps (for example 5 pages).`;
+      return `${you}How many exactly? One number helps (for example 5 pages).`;
+    case 'who':
+      return `${you}Who exactly will do this? A name or a role helps (for example "my sister Anjali" or "you").`;
+    case 'examples':
+      return `${you}Could you name one or two sites or brands you like, or paste a link?`;
     case 'yesno':
-      return `${said}Could you answer yes or no, so we can confirm it?`;
+      return `${you}Could you answer yes or no, so we can confirm it?`;
     default:
-      return `${said}Could you pick one clear option, so we can write it into the brief?`;
+      return `${you}Could you add the exact detail, so we can write it into the brief?`;
   }
 }
+
+const vague = (
+  kind: QuestionKind,
+  said: string,
+  group: Parameters<typeof followUpFor>[2],
+  terms: string[],
+): AnswerCheck => ({
+  clear: false,
+  notDecided: false,
+  vagueTerms: terms,
+  followUp: followUpFor(kind, said, group),
+});
 
 /** Decides whether an answer is clear, and writes the follow-up question when it is not. */
 export function checkAnswer(question: string, answer: string): AnswerCheck {
@@ -154,26 +310,51 @@ export function checkAnswer(question: string, answer: string): AnswerCheck {
   if (isNotDecided(text)) return { clear: false, notDecided: true, vagueTerms: [], followUp: null };
 
   const kind = questionKind(question);
-  const vague = findVagueTerms(text, kind);
-  const first = vague[0] ?? null;
-  const vagueTerms = vague.map((v) => v.term);
+  const found = findVagueTerms(text, kind);
+  const terms = found.map((v) => v.term);
+  const first = found[0];
+  if (first) return vague(kind, first.term, first.group, terms);
 
-  const missingFact =
-    (kind === 'date' && !hasDate(text)) ||
-    (kind === 'money' && !hasAmount(text)) ||
-    (kind === 'count' && !hasCount(text));
-  const words = text.split(/\s+/).filter(Boolean);
-  const tooShort =
-    kind !== 'yesno' && kind !== 'choice' && words.length < 2 && !hasDate(text) && !hasAmount(text);
-  const bareYesNo = kind !== 'yesno' && YES_NO.test(text) && words.length <= 2;
+  // The answer must give what the question asks for.
+  if (kind === 'date' && !hasCalendarDate(text)) return vague(kind, quoteOf(text), null, terms);
+  if (kind === 'money') {
+    const range = AMOUNT_RANGE.exec(text);
+    if (range) return vague(kind, range[0].trim(), 'range', [range[0].trim()]);
+    if (!hasAmount(text)) return vague(kind, quoteOf(text), null, terms);
+  }
+  if (kind === 'count') {
+    const problem = countRangeProblem(text);
+    if (problem) return vague(kind, problem, 'range', [problem]);
+    if (!hasCount(text)) return vague(kind, quoteOf(text), null, terms);
+  }
+  if (kind === 'who' && !PERSON.test(text) && !hasName(text))
+    return vague(kind, quoteOf(text), null, terms);
+  if (kind === 'examples' && !hasNamedExample(text)) return vague(kind, quoteOf(text), null, terms);
 
-  if (vague.length === 0 && !missingFact && !tooShort && !bareYesNo)
-    return { clear: true, notDecided: false, vagueTerms: [], followUp: null };
+  const words = meaningful(text);
+  const factual = /\d/.test(text) || hasCount(text) || hasName(text);
+  const yesNoStart = YES_NO.test(text);
+  if (kind !== 'yesno' && yesNoStart && wordsOf(text).length <= 2)
+    return vague(kind, quoteOf(text), null, terms);
 
-  return {
-    clear: false,
-    notDecided: false,
-    vagueTerms,
-    followUp: followUpFor(kind, first?.term ?? null, first?.group ?? null),
-  };
+  // What answers a short reply on its own, per kind.
+  const settledShort =
+    (kind === 'yesno' && (yesNoStart || (YES_NO_SIGNAL.test(text) && words.length >= 1))) ||
+    (kind === 'choice' && picksOption(question, text)) ||
+    (kind === 'who' && PERSON.test(text)) ||
+    kind === 'date' ||
+    kind === 'money' ||
+    kind === 'count' ||
+    kind === 'examples';
+  if (words.length < 3 && !factual && !settledShort) return vague(kind, quoteOf(text), null, terms);
+
+  // Only repeats the question back.
+  const asked = new Set(meaningful(question));
+  const repeats = words.length > 0 && words.every((w) => asked.has(w)) && !factual && !yesNoStart;
+  if (repeats && !(kind === 'choice' && picksOption(question, text)) && kind !== 'yesno')
+    return vague(kind, quoteOf(text), null, terms);
+  if (kind === 'yesno' && !yesNoStart && words.length === 0)
+    return vague(kind, quoteOf(text), null, terms);
+
+  return { clear: true, notDecided: false, vagueTerms: [], followUp: null };
 }

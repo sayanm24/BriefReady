@@ -66,7 +66,10 @@ export function AnswerScreen({ briefId }: { briefId: string }) {
     );
     if (!res) return;
     if (res.questionStatus === 'vague') {
+      // The vague answer moves up to "Your last answer"; the box is empty for the new one.
+      setText('');
       setFeedback(`This answer is not clear yet. ${res.followUp ?? ''}`);
+      requestAnimationFrame(() => document.getElementById(ids.answer)?.focus());
       return;
     }
     const next = nextOpen(index);

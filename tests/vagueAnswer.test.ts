@@ -7,6 +7,11 @@ const COUNT_Q = 'How many pages do you need?';
 const YESNO_Q = 'Do you need a login for customers?';
 const CHOICE_Q = 'Should payments use Razorpay or PayU?';
 const OTHER_Q = 'Who will write the text for each page?';
+const EXAMPLES_Q = 'Can you share examples of websites you like?';
+const STYLE_Q = 'What look and colours do you want for the site?';
+const CONTACT_Q = 'What phone number should the contact page show?';
+const HOSTING_Q = 'Do you already have a domain and hosting set up?';
+const HOURS_Q = 'What are the cafe opening hours?';
 
 describe('questionKind', () => {
   it.each([
@@ -17,7 +22,9 @@ describe('questionKind', () => {
     [COUNT_Q, 'count'],
     [YESNO_Q, 'yesno'],
     [CHOICE_Q, 'choice'],
-    [OTHER_Q, 'other'],
+    [OTHER_Q, 'who'],
+    [EXAMPLES_Q, 'examples'],
+    [STYLE_Q, 'other'],
   ])('%s -> %s', (q, kind) => {
     expect(questionKind(q)).toBe(kind);
   });
@@ -29,7 +36,6 @@ describe('clear answers', () => {
     [DATE_Q, 'By 10th February, before the Holi sale.'],
     [DATE_Q, 'End of March is fine, latest 31 March.'],
     [DATE_Q, 'ASAP, but latest 5 Jan.'],
-    [DATE_Q, 'Within 6 weeks of the kickoff call.'],
     [DATE_Q, 'The date is not flexible: 1 April.'],
     [DATE_Q, '15/08/2027'],
     [MONEY_Q, '₹40,000'],
@@ -133,5 +139,109 @@ describe('"Not decided yet"', () => {
 
   it('a longer answer that mentions deciding is not treated as not decided', () => {
     expect(isNotDecided('Not decided on colours, but the date is 4 May')).toBe(false);
+  });
+});
+
+// The answers the judges found accepted as clear, plus the rules behind them (item 2 of the fix list).
+describe('stricter check: answers that must come back vague', () => {
+  it.each([
+    // The five reported answers.
+    [EXAMPLES_Q, 'i wish my cafe type'],
+    [STYLE_Q, 'i wish my cafe type'],
+    [CONTACT_Q, 'i will give you can check my number on my profile'],
+    [MONEY_Q, 'i can give 50k for the website you can negotiate also'],
+    [COUNT_Q, 'like 6 to 5'],
+    [HOURS_Q, 'like 6 to 5'],
+    [HOSTING_Q, 'i dont have u set up'],
+    // Dates: only a real calendar date is clear.
+    [DATE_Q, 'Within 6 weeks of the kickoff call.'],
+    [DATE_Q, 'end of March'],
+    [DATE_Q, 'next Friday'],
+    [DATE_Q, 'after Diwali'],
+    [DATE_Q, '31 February'],
+    [DATE_Q, 'in 2 weeks'],
+    [DATE_Q, 'same as the old site launch'],
+    [DATE_Q, 'check my profile for the dates'],
+    [DATE_Q, 'mid April'],
+    // Budget: one amount, not a range or a negotiation.
+    [MONEY_Q, '40-50k'],
+    [MONEY_Q, '₹40,000 to ₹50,000'],
+    [MONEY_Q, 'between 1 and 2 lakh'],
+    [MONEY_Q, 'negotiable'],
+    [MONEY_Q, '50k or so'],
+    [MONEY_Q, 'like 50k'],
+    [MONEY_Q, 'see my previous message'],
+    [MONEY_Q, 'same as last time'],
+    [MONEY_Q, 'we can negotiate'],
+    [MONEY_Q, '30k or 40k'],
+    // Counts: a number; reversed or open ranges are vague.
+    [COUNT_Q, '6 to 5'],
+    [COUNT_Q, '5+'],
+    [COUNT_Q, 'at least 5 pages'],
+    [COUNT_Q, 'more than 3'],
+    [COUNT_Q, 'many pages'],
+    [COUNT_Q, 'the usual pages'],
+    [COUNT_Q, 'same as before'],
+    // Who: a person or a role.
+    [OTHER_Q, 'someone'],
+    [OTHER_Q, 'whoever is free'],
+    [OTHER_Q, 'as discussed'],
+    [OTHER_Q, 'the usual'],
+    // Examples: at least one named site, brand or link.
+    [EXAMPLES_Q, 'that type'],
+    [EXAMPLES_Q, 'something modern'],
+    [EXAMPLES_Q, 'nice and clean ones'],
+    [EXAMPLES_Q, 'like my old site'],
+    // Pointers elsewhere, hand-overs and too-short replies.
+    [CONTACT_Q, 'see my website'],
+    [CONTACT_Q, 'like before'],
+    [CONTACT_Q, 'already shared'],
+    [STYLE_Q, 'that type'],
+    [STYLE_Q, 'same as my cafe'],
+    [STYLE_Q, 'you decide'],
+    [STYLE_Q, 'nice'],
+    [STYLE_Q, 'as i said before'],
+    [HOSTING_Q, 'maybe later'],
+    [HOSTING_Q, 'hmm'],
+    [HOSTING_Q, 'u know'],
+    [CHOICE_Q, 'any'],
+    [CHOICE_Q, 'both are fine'],
+    [CHOICE_Q, 'whichever'],
+    // Only repeats the question.
+    [STYLE_Q, 'look and colours'],
+    [HOURS_Q, 'opening hours'],
+  ])('%s / "%s" is vague, with a follow-up that quotes the client', (q, a) => {
+    const out = checkAnswer(q, a);
+    expect(out.clear).toBe(false);
+    expect(out.notDecided).toBe(false);
+    expect(out.followUp).toMatch(/^You said "[^"]+"\. /);
+    // The quoted words are the client's own.
+    const quoted = /^You said "([^"]+)"/.exec(out.followUp ?? '')?.[1] ?? '';
+    expect(a.toLowerCase()).toContain(quoted.replace(/…$/, '').toLowerCase());
+  });
+});
+
+describe('stricter check: real clear answers still pass', () => {
+  it.each([
+    [DATE_Q, 'March 14'],
+    [DATE_Q, 'Launch on 1 April please.'],
+    [MONEY_Q, 'i can give 50k'],
+    [MONEY_Q, 'Rs 75,000 including hosting'],
+    [MONEY_Q, 'up to ₹40,000'],
+    [COUNT_Q, 'exactly 4'],
+    [COUNT_Q, 'Seven pages: home, menu, about, gallery, contact, blog, careers'],
+    [OTHER_Q, 'You'],
+    [OTHER_Q, 'our designer Ravi'],
+    [EXAMPLES_Q, 'Chaayos and Blue Tokai'],
+    [EXAMPLES_Q, 'www.thirdwavecoffee.in'],
+    [EXAMPLES_Q, 'the starbucks website'],
+    [HOSTING_Q, "I don't have hosting set up yet."],
+    [HOSTING_Q, 'Yes, on GoDaddy.'],
+    [CHOICE_Q, 'PayU please'],
+    [CONTACT_Q, '98765 43210'],
+    [STYLE_Q, 'Dark green and cream, with big food photos.'],
+    [HOURS_Q, '8 am to 10 pm every day'],
+  ])('%s / "%s" is clear', (q, a) => {
+    expect(checkAnswer(q, a).clear).toBe(true);
   });
 });
