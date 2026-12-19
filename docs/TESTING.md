@@ -2,16 +2,30 @@
 
 ## Summary
 
-| Suite                          | Command                                                                      | Result                                                                              |
-| ------------------------------ | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| Unit                           | `npm test`                                                                   | 748 tests in 28 files                                                               |
-| Emulator                       | `npm run test:emulator`                                                      | 49 tests in 3 files                                                                 |
-| Tricky-message judge set       | `npm run judge`                                                              | 383/383 checks pass                                                                 |
-| Evaluation (Basic mode)        | `npm run evaluate`                                                           | 91% agreement (58/64), 100% of Confirmed points with a real quote, 4 extra points   |
-| Vague-answer check             | `npm run evaluate:answers`                                                   | 48 labelled answers: 87.0% of vague caught (20/23), 92.0% of clear accepted (23/25) |
-| Lint, types, build, formatting | `npm run lint`, `npm run typecheck`, `npm run build`, `npm run format:check` | Run before each commit                                                              |
+| Suite                                                | Command | Result |
+| ---------------------------------------------------- | ------- | ------ |
+| All results below were measured on 19 December 2026. |
 
-The evaluation numbers above are Basic mode (`OPENROUTER_API_KEY` unset). With a key, `npm run evaluate` also fills an "AI + trust check" column in `eval/results.md`; that run has not been done yet.
+| Suite                          | Command                                                                      | Result                                                                                     |
+| ------------------------------ | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Unit                           | `npm test`                                                                   | 773 tests in 32 files                                                                      |
+| Emulator                       | `npm run test:emulator`                                                      | 49 tests in 3 files                                                                        |
+| Tricky-message judge set       | `npm run judge`                                                              | 383/383 checks pass                                                                        |
+| Evaluation, Basic mode         | `npm run evaluate`                                                           | 91% agreement (58/64), 100% of Confirmed points with a real quote, 4 extra points          |
+| Evaluation, AI + trust check   | `npm run evaluate` with `OPENROUTER_API_KEY` set                             | 91% agreement (58/64), 100% with a real quote, 4 extra points; 10 of 10 AI calls succeeded |
+| Vague-answer check             | `npm run evaluate:answers`                                                   | 48 labelled answers: 91.3% of vague caught (21/23), 92.0% of clear accepted (23/25)        |
+| Two-session live test          | Playwright script, laptop and phone sessions at once                         | Posted job to locked brief, every live update under 1.5 s (see below)                      |
+| Lint, types, build, formatting | `npm run lint`, `npm run typecheck`, `npm run build`, `npm run format:check` | Run before each commit                                                                     |
+
+## AI evaluation (`npm run evaluate` with a key)
+
+Run with a live OpenRouter key and `openai/gpt-4o-mini`. The AI path is the same as on the live site: the analyser's draft goes to the AI, the AI rechecks it, code merges the two, and the trust check decides what is Confirmed. All 10 calls succeeded, so no case fell back to Basic.
+
+- Scores were identical to Basic mode on every case: 91% agreement (58/64), 100% of Confirmed points with a real quote, 4 extra points, 0 claims blocked.
+- Compared with the analyser's draft, the AI changed two points in all. In the sangeet case it moved "who looks after it after launch" from Responsibilities to Open decisions. In the injection case it dropped a correct rule-based point, which the server put back.
+- One AI call took between 2.2 s (the friendly message with no requirements) and 20.2 s (the detailed clinic app), 11.8 s on average.
+
+The per-case table is in the README under "How well it works", and the raw output is in `eval/results.md`.
 
 ## Vague-answer check (`npm run evaluate:answers`)
 
@@ -20,14 +34,14 @@ The evaluation numbers above are Basic mode (`OPENROUTER_API_KEY` unset). With a
 | Measure                | Result                  |
 | ---------------------- | ----------------------- |
 | Total cases            | 48 (23 vague, 25 clear) |
-| Vague answers caught   | 87.0% (20/23)           |
+| Vague answers caught   | 91.3% (21/23)           |
 | Clear answers accepted | 92.0% (23/25)           |
 
-Misses: "Someone from the team" (final approval), "I think my nephew bought something once" (hosting) and "Modern, like the big apps" were accepted as clear; "Within 6 weeks from the advance payment" (date) and "An Android app first, website later" (platform) were sent back for a follow-up.
+Misses: "I think my nephew bought something once" (hosting) and "Modern, like the big apps" were accepted as clear. "Within 6 weeks from the advance payment" (date) and "An Android app first, website later" (platform) were sent back for a follow-up. Before the Round 4 fixes, "Someone from the team" (final approval) also got through, and vague answers caught was 87.0% (20/23).
 
 ## Unit tests (`npm test`)
 
-748 tests in 28 files. They need no network and no emulators. They cover:
+773 tests in 32 files. They need no network and no emulators. They cover:
 
 - the basic (rule-based) analyser
 - the trust check
@@ -81,19 +95,43 @@ Each piece was checked with format, lint, type check, tests and build before it 
 
 ## Two-device test
 
-The team fills this in: one person signs in as the client on one device and another as the freelancer on a second device, and they go from posting a job to an approved brief.
+The client and the freelancer each sign in on their own screen and go from posting a job to an approved brief, at the same time, on the live site.
 
-| Date | Devices | Result |
-| ---- | ------- | ------ |
-|      |         |        |
-|      |         |        |
+| Date        | Devices                                                                                                                                                                          | Result                                                                                                                                                                                               |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 19 Dec 2026 | Two separate browser sessions on one laptop, driven by a Playwright script. Client: Chrome at 1440 × 900. Freelancer: Chrome emulating an Android phone at 360 × 780 with touch. | Passed. Posted job to locked brief (version 2, 4 of 5 answers clear, 1 not decided). Every change showed on the other side in 0.0–0.8 s with no reload. "Rechecked by AI" shown. Step timings below. |
+| 19 Dec 2026 | Same                                                                                                                                                                             | First attempt. Found that "You will look after updates, fixes and backups" is marked vague for the maintenance question. Not fixed yet (see ROADMAP).                                                |
+|             | Two real devices (for example a laptop and an Android phone), two people                                                                                                         | Not run yet                                                                                                                                                                                          |
+
+Step timings from the passing run:
+
+| Step                                                | Who, where        | Time   |
+| --------------------------------------------------- | ----------------- | ------ |
+| Reset demo                                          | Client, laptop    | 13.6 s |
+| Post a job                                          | Client, laptop    | 0.9 s  |
+| Job appears in Find jobs, no reload                 | Freelancer, phone | 0.1 s  |
+| Take this job, review ready (AI recheck already in) | Freelancer, phone | 7.1 s  |
+| Send to client                                      | Freelancer, phone | 0.6 s  |
+| Brief appears in the Inbox, no reload               | Client, laptop    | 0.8 s  |
+| Vague answer, follow-up shown                       | Client, laptop    | 3.6 s  |
+| Approve version 2                                   | Client, laptop    | 1.8 s  |
+| Approve version 2, brief locks                      | Freelancer, phone | 1.4 s  |
+| "Approved by both" shows on the laptop, no reload   | Client, laptop    | 0.0 s  |
+
+The screenshots `docs/screenshots/12-…` to `14-…` come from this run. After it, Reset demo (16.2 s) put the demo accounts back to their three clean jobs.
+
+## Test rounds
+
+| Date        | Who tested                        | What was tested                                                        | What happened                                     | Fixed?      |
+| ----------- | --------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------- | ----------- |
+| 19 Dec 2026 | Round 4 test report (see BUGS.md) | Every screen of both roles, the AI path, the answer check, phone width | 62 bugs logged (BUGS.md rows 45–55)               | Yes, all 62 |
+| 19 Dec 2026 | Team, scripted two-session run    | Full journey on the live site                                          | Passed; see the two-device test above             | n/a         |
+| 19 Dec 2026 | Team, live-key evaluation         | `npm run evaluate` with the AI on                                      | 10 of 10 AI calls succeeded, same scores as Basic | n/a         |
 
 ## Outside testers
 
-Filled in by the team with real people only. Rows stay empty until someone outside the team has actually tried the app.
+Filled in with real people only. A row is added only after someone outside the team has actually tried the app, so the table starts empty.
 
 | Date | Tester (name or role) | Device/browser | Task | What happened | Fixed? |
 | ---- | --------------------- | -------------- | ---- | ------------- | ------ |
-|      |                       |                |      |               |        |
-|      |                       |                |      |               |        |
 |      |                       |                |      |               |        |

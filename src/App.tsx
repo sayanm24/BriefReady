@@ -169,6 +169,17 @@ export function App() {
   };
 
   const handleHome = () => {
+    // Signed in: Home is the main screen, never the animated landing section at the top.
+    if (role !== null) {
+      if (state.view === 'workspace') handleBackToPaste(); // the effect lands on the heading
+      const toMain = () =>
+        document
+          .getElementById('paste-main-heading')
+          ?.scrollIntoView({ block: 'start', behavior: 'instant' });
+      toMain();
+      window.setTimeout(toMain, 60); // after a route change has rendered and reset the scroll
+      return;
+    }
     if (state.view === 'workspace') {
       homeRequested.current = true;
       handleBackToPaste(); // the view-change effect then scrolls to the top (the scroll animation)
