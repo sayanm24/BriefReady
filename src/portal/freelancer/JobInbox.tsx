@@ -23,7 +23,36 @@ export function JobInbox() {
     () => jobs.data.filter((j) => j.status === 'open').sort((a, b) => b.createdAt - a.createdAt),
     [jobs.data],
   );
-  const newCount = open.filter((j) => isUnreadJob(j, uid, seenBefore)).length;
+  // Open jobs you haven't taken are "new"; the rest (taken by you, or assigned) list separately.
+  const fresh = open.filter((j) => !takersOf(j).includes(uid));
+  const took = useMemo(
+    () =>
+      jobs.data
+        .filter((j) => takersOf(j).includes(uid) || j.freelancerId === uid)
+        .sort((a, b) => b.createdAt - a.createdAt),
+    [jobs.data, uid],
+  );
+  const newCount = fresh.filter((j) => isUnreadJob(j, uid, seenBefore)).length;
+  const renderJob = (job: JobDoc & { id: string }) => {
+    const mine = takersOf(job).includes(uid) || job.freelancerId === uid;
+    return (
+      <li key={job.id}>
+        <a className="portal-item card" href={`#/jobs/${job.id}`}>
+          <span className="portal-item-head">
+            <span className="portal-item-title">{job.title}</span>
+            <span className="portal-item-chips">
+              {!mine && isUnreadJob(job, uid, seenBefore) && <NewChip />}
+              <JobStatusChip status={job.status} mine={mine} />
+            </span>
+          </span>
+          <span className="portal-item-text">{job.message}</span>
+          <span className="portal-item-meta">
+            {job.clientName} · posted {formatDate(job.createdAt)}
+          </span>
+        </a>
+      </li>
+    );
+  };
 
   return (
     <section aria-label="Inbox">
@@ -44,33 +73,35 @@ export function JobInbox() {
       </p>
       {jobs.loading ? (
         <p className="portal-loading">Loading jobs…</p>
-      ) : open.length === 0 ? (
+      ) : fresh.length === 0 && took.length === 0 ? (
         <EmptyState href="#/briefs" action="Open my jobs">
           No open jobs right now. New ones appear here as clients post them.
         </EmptyState>
       ) : (
-        <ul className="portal-list">
-          {open.map((job) => {
-            const mine = takersOf(job).includes(uid);
-            return (
-              <li key={job.id}>
-                <a className="portal-item card" href={`#/jobs/${job.id}`}>
-                  <span className="portal-item-head">
-                    <span className="portal-item-title">{job.title}</span>
-                    <span className="portal-item-chips">
-                      {isUnreadJob(job, uid, seenBefore) && <NewChip />}
-                      <JobStatusChip status={job.status} mine={mine} />
-                    </span>
-                  </span>
-                  <span className="portal-item-text">{job.message}</span>
-                  <span className="portal-item-meta">
-                    {job.clientName} · posted {formatDate(job.createdAt)}
-                  </span>
-                </a>
-              </li>
-            );
-          })}
-        </ul>
+        <>
+          <h2 id="inbox-new-jobs" className="portal-subtitle inbox-group-title">
+            New jobs ({fresh.length})
+          </h2>
+          {fresh.length === 0 ? (
+            <p className="portal-empty">
+              No new jobs right now. New ones appear here as clients post them.
+            </p>
+          ) : (
+            <ul className="portal-list" aria-labelledby="inbox-new-jobs">
+              {fresh.map(renderJob)}
+            </ul>
+          )}
+          {took.length > 0 && (
+            <>
+              <h2 id="inbox-took-jobs" className="portal-subtitle inbox-group-title">
+                Jobs you took ({took.length})
+              </h2>
+              <ul className="portal-list" aria-labelledby="inbox-took-jobs">
+                {took.map(renderJob)}
+              </ul>
+            </>
+          )}
+        </>
       )}
     </section>
   );

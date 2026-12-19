@@ -157,7 +157,8 @@ describe('buildFinalBrief', () => {
       [answer],
       [question('q9', { text: 'Who hosts it?', status: 'clear' })],
     );
-    expect(brief.sections[0]).toMatchObject({ id: 'open_decisions' });
+    // An answered open decision is filed where it belongs: hosting is a responsibility.
+    expect(brief.sections[0]).toMatchObject({ id: 'responsibilities' });
     expect(brief.sections[0]?.entries[0]).toMatchObject({ key: 'q:q9', source: 'answer' });
   });
 

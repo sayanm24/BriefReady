@@ -73,6 +73,15 @@ export function loadLastSession(): Session | null {
   }
 }
 
+/** Forget the last pasted message and brief (on sign-out, so the next person on this device can't see it). */
+export function clearSession(): void {
+  try {
+    window.localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Storage blocked: nothing was saved.
+  }
+}
+
 export function saveSession(session: Session): void {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(session));

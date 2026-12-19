@@ -66,6 +66,8 @@ const ORG_RES: RegExp[] = [
   /\b(?:we(?:'re| are)|this is)\s+((?:[A-Z][\w'’.-]*)(?:\s+[A-Z][\w'’.-]*){0,3})/,
   /\b(?:building|launching)\s+([A-Z][a-z]+[A-Z][\w]*)/,
   /\(([A-Z][a-zA-Z]+(?:\s+(?:&\s+)?[A-Z][a-zA-Z]+){0,2})\)/,
+  // "we run FitZone gym in Baner": the business name plus what kind of business it is.
+  /\b(?:[Ww]e|I)\s+(?:run|own|manage)\s+([A-Z][a-z]*[A-Z][\w'’-]*(?:\s+(?:gym|caf[eé]|restaurant|salon|studio|clinic|bakery|school|academy|boutique|spa|hotel))?)\b/,
   /(?:^|,\s*)((?:[A-Z][\w'’.-]*)(?:\s+[A-Z][\w'’.-]*){1,3})\s*$/,
 ];
 const NOT_ORG =
@@ -924,6 +926,8 @@ function tidyText(t: string, kind: Draft['kind']): string {
   if (kind === 'date' && moved)
     out = `${cap((moved[1] ?? '').replace(/\s+(?:target|date)$/i, ''))}: ${moved[2]} (changed from ${moved[3]})`;
   out = cap(out.replace(/^(?:though|but|and|also|so)\s+/i, ''));
+  // "have a WhatsApp button for bookings" (split from "... and have a ...") -> "A WhatsApp button ...".
+  if (kind === 'feature') out = cap(out.replace(/^(?:also\s+)?have\s+(?=(?:a|an)\s)/i, ''));
   return out;
 }
 

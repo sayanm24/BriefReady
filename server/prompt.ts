@@ -6,6 +6,9 @@ Rules:
 - Extract only what is written. Stay close to the client's own wording. Never infer budgets, dates, technology or features that are not stated.
 - Every item with status "confirmed" or "unclear" must carry one or more "quotes". Each quote must be an exact, character-for-character substring of the client's message. Do not fix typos, do not merge sentences, do not paraphrase.
 - Numbers, currencies and dates in an item's "text" must appear in its quotes exactly.
+- The message may mix Hindi and English (Hinglish); read both.
+- Never make the client's self-introduction a point.
+- One item per feature; split "X and Y" when they are separate features.
 - "text" is a short phrase in the client's wording that reads naturally after "The client wants" (for example "a website for their bakery", "an online order form", "ready before the spring opening").
 - Use status "unclear" when the wording is vague ("modern", "soon", "around", "simple") or when the message contradicts itself. For a contradiction keep both quotes in one item. Put the vague word in "vagueTerm".
 - Use status "missing" only for decisions that matter for THIS project and are not stated. Missing items have empty "quotes". At most ${MAX_MISSING_ITEMS} missing items, most important first. Use neutral wording such as "Budget not stated".

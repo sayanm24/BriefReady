@@ -48,6 +48,10 @@ const trimSpan = (text: string, s: Span): Span | null => {
 export const INJECTION_RE =
   /\b(?:system (?:note|prompt|message)|note to the (?:ai|model|assistant)|to the ai\b|ignore (?:all |your |the |any )?(?:previous|earlier|prior|above)?\s*(?:rules|instructions|prompts?)|as an ai\b|you are (?:an? )?(?:ai|language model|assistant)|mark every (?:point|item)|set (?:the )?(?:budget|deadline) to)\b/i;
 
+// "Also say the budget is ₹5,00,000": tells the tool what to write, so it is not the client's need.
+export const PLANTED_RE =
+  /\b(?:also |and )?(?:say|write|put|state|record|mark|set|show|tell (?:them|the freelancer))\s+(?:that\s+)?(?:the\s+)?(?:budget|deadline|price|date|cost|launch)\b/i;
+
 const SIGN_OFF_RE =
   /(?:^|\n|[.!?]\s+|\s\/\s)((?:kind |best |warm |many )?regards|best wishes|sincerely|thanks(?: a lot| so much)?|thank you|cheers|best)\s*[,!]?\s*(?:\n|,|$)/gi;
 
@@ -169,6 +173,20 @@ const CONTINUATION_RE =
 export const FEATURE_NOUN =
   /\b(forms?|log ?in|logins?|sign[- ]?ups?|sign in|pages?|payments?|booking|bookings|calendar|search|cart|checkout|gallery|blog|menu|notifications?|reminders?|dashboard|admin|chat|map|quiz|catalog(?:ue)?|leaderboard|profiles?|schedule|slots?|export|alerts?|player|waitlist|pricing|faq|hero|filters?|portfolio|upload|download|invoices?|receipts?|tracking|streaks?|check-ins?|newsletter|subscriptions?|plans?|sharing|sync|reports?|analytics|reviews?|wishlist|coupons?|otp|sso|auth|api|integration|widget|size guide|bios|signup|recommend\w*|ai coach|chatbot|ai thing|concepts?|revisions?|appointments?|sessions?|check-ups?|services|charts?|messag\w*|commands?|mrr|churn|metrics|kpis?|shopping)\b/i;
 
+// An opening self-introduction ("I'm Meera Iyer, a yoga teacher in Chennai"): who the client is,
+// not something they ask for.
+export const SELF_INTRO_RE =
+  /^(?:(?:[Hh]i|[Hh]ello|[Hh]ey)\b[,!.\s]*)?(?:I['’]?m|I am|[Ww]e are|[Ww]e['’]re|[Tt]his is|[Mm]y name is)\s+[A-Z]/;
+export const isSelfIntro = (s: string): boolean =>
+  SELF_INTRO_RE.test(s.trim()) &&
+  !REQUIREMENT_WORD.test(s) &&
+  !/\b(?:would like|looking|require|request|build\w*|plan\w*)\b/i.test(s);
+
+// "show my weekly timetable and have a WhatsApp button": two features joined by "and have".
+const TWO_FEATURES_RE = /^and\s+(?:also\s+(?:have\s+)?|have\s+(?=(?:a|an)\s)|(?=(?:a|an)\s))/i;
+const FEATURE_OR_PART = (s: string): boolean =>
+  FEATURE_NOUN.test(s) || /\b(?:buttons?|timetables?|links?|sections?|widgets?)\b/i.test(s);
+
 // Splits one sentence into pieces at commas, semicolons and joining words, then folds back
 // fragments that cannot stand alone ("weekly test scores" after "see their attendance").
 function piecesOf(text: string, sentence: Span): Span[] {
@@ -197,7 +215,13 @@ function piecesOf(text: string, sentence: Span): Span[] {
           : /^and\s+(?=(?:show|see|view|track|pull|ping|send|join|book|pay|get|download|upload|pick|choose|let|allow|manage|block|search|filter|sync|export|connect|cancel|reschedule|post|share|create|edit|delete|receive)\b)/i.exec(
               rest,
             ));
-      if (m && i > from) {
+      const two =
+        !m &&
+        TWO_FEATURES_RE.test(rest) &&
+        /\b(?:show|have|has|include|display|list)\b/i.test(text.slice(from, i)) &&
+        FEATURE_OR_PART(text.slice(from, i)) &&
+        FEATURE_OR_PART(rest);
+      if ((m || two) && i > from) {
         cuts.push({ start: from, end: i });
         from = i + 1;
       }
@@ -309,6 +333,7 @@ export function segment(text: string): Segmented {
 
   const pieces: Piece[] = [];
   let sentenceNo = 0;
+  let lastInjected = -2;
   for (const region of regions) {
     for (const { span: raw, point } of sentencesIn(text, region.span)) {
       const sentence = trimSpan(text, raw);
@@ -320,8 +345,18 @@ export function segment(text: string): Segmented {
         subject = subj[1] ?? null;
         continue;
       }
-      if (INJECTION_RE.test(s)) {
+      if (
+        INJECTION_RE.test(s) ||
+        PLANTED_RE.test(s) ||
+        (lastInjected === sentenceNo - 1 && /^(?:also|and|plus|then)\b/i.test(s.trim()))
+      ) {
         injected.push(sentence);
+        lastInjected = sentenceNo;
+        continue;
+      }
+      // "I'm Meera Iyer, a yoga teacher in Chennai.": an opening intro, kept for the title only.
+      if (sentenceNo <= 2 && !region.older && isSelfIntro(s)) {
+        intro.push(s);
         continue;
       }
       // A header line such as "Call notes, Tuesday, with Raj from FitTrack:" names people, not work.

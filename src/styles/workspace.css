@@ -729,3 +729,30 @@ select.ws-priority {
   padding: 2px var(--space-2);
   text-align: center;
 }
+
+/* Round 4 fixes. Phone: rows stack, so text gets the full width (Brief tab "To be confirmed"
+   entries no longer break one word per line; questions are no longer squeezed to half width). */
+@media (max-width: 719.98px) {
+  .ws-row {
+    flex-wrap: wrap;
+  }
+  .ws-row > .ws-editable,
+  .ws-row > .ws-edit-form,
+  .ws-question-body {
+    flex: 1 1 100%;
+  }
+  .ws-tbc-topic {
+    flex-basis: 100%;
+  }
+  .ws-row-controls {
+    flex: 1 1 100%;
+    justify-content: flex-end;
+  }
+}
+/* Any width: the "Add a question" boxes take a full line each instead of ~170 px side by side. */
+.ws-questions .ws-add-form {
+  flex-wrap: wrap;
+}
+.ws-questions .ws-add-form .ws-input {
+  flex-basis: 100%;
+}

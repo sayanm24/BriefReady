@@ -368,7 +368,48 @@
     height: 3px;
   }
   .rail-shell {
-    padding-bottom: 84px;
+    padding-bottom: 104px;
+  }
+  /* Portal pages (freelancer): same top space as client .portal-main. */
+  .rail-shell > main.home-portal {
+    padding-top: var(--space-6);
+  }
+  /* Phone: icon with its label underneath; the orange circle stays behind the icon. */
+  .rail-glide {
+    --glide-inset: 0px;
+  }
+  .rail-item,
+  .rail-account {
+    height: auto;
+    place-items: start center;
+  }
+  .rail-btn {
+    height: calc(var(--rail-btn) + 18px);
+    overflow: visible;
+  }
+  .rail-pill {
+    left: 50%;
+    right: auto;
+    width: calc(var(--rail-w) / var(--rail-count, 5));
+    height: auto;
+    padding: 0;
+    flex-direction: column;
+    align-items: center;
+    transform: translateX(-50%);
+    clip-path: none;
+    background-color: transparent !important;
+  }
+  .rail-label {
+    display: block;
+    max-width: 100%;
+    margin-top: 1px;
+    font-size: 10px;
+    font-weight: var(--weight-semibold);
+    line-height: 1.1;
+    text-align: center;
+    opacity: 1;
+    transform: none;
+    overflow-wrap: anywhere;
   }
 }
 

@@ -1,5 +1,6 @@
 // Who is signed in, their saved role, and (in demo mode) which side they are viewing.
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { clearSession } from '../state/persistence';
 import { onAuthStateChanged, signInAnonymously, signOut, type User } from 'firebase/auth';
 import { doc } from 'firebase/firestore';
 import type { Role, UserDoc } from '../../shared/flow/types';
@@ -23,6 +24,9 @@ export async function signOutFromHome(): Promise<void> {
     sessionStorage.removeItem(VIEW_KEY);
     stopAllListeners();
     await signOut(auth);
+    // Medium i53: the last pasted client message and brief must not stay for the next person.
+    clearSession();
+    window.dispatchEvent(new CustomEvent('briefready:signed-out'));
     setHomeRole(null);
     // Leave any signed-in screen path, so the signed-out home shows instead of the portal sign-in.
     if (currentPath()) goHome({ replace: true });

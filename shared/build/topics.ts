@@ -153,7 +153,8 @@ export const TOPICS: readonly Topic[] = [
       /\broles?\b|permissions?|access levels?|\b(?:staff|admins?|teachers?|managers?|doctors?|front-desk staff) can\b|\badmin panel where\b|\bonly (?:the )?(?:\w+ )?(?:admins?|owners?|partners?|managers?|staff|teachers?|doctors?) (?:can|will|may)\b|\b(?:can|cannot|can't) (?:add|edit|delete|see|view|approve)\b/i,
     asks: /who should be able|roles?\b|permission/i,
     missing: 'Who can add, edit or delete records not stated',
-    question: 'Who should be able to add, edit or delete records: everyone, or only certain roles?',
+    question:
+      'Who on your side should be able to change things in the system (menu, prices, orders): everyone, or only certain people?',
     why: 'User roles change the screens and the security rules.',
   },
   {
@@ -163,7 +164,7 @@ export const TOPICS: readonly Topic[] = [
     relevant:
       /\b(apps?|website|site|portal|platform|store|shop|menu|catalogue|listings?|blog|products?|marketplace)\b/i,
     present:
-      /\badmin|dashboard|\bcms\b|back[- ]?end|\bmanage\b|(?:add|edit|delete|update|upload|change)(?: or \w+)? (?:the |our |new )?(?:products?|items?|menu|prices?|listings?|content|videos?|posts?|photos?|clients?|records?)|(?:update|change) (?:it )?(?:ourselves|myself|themselves)/i,
+      /\badmin|dashboard|\bcms\b|back[- ]?end|\bmanage\b|(?:add|edit|delete|update|upload|change)(?: or \w+)? (?:the |our |new )?(?:products?|items?|menu|prices?|listings?|content|videos?|posts?|photos?|clients?|records?)|(?:update|change) (?:it )?(?:ourselves|myself|themselves)|\b(?:staff|managers?|admins?|owners?|team|we|i|they)\s+(?:must|can|will|should|'ll)\s+(?:be able to\s+)?(?:edit|update|change)\b/i,
     asks: /admin|who will (?:add|update)|manage (?:the )?(?:content|products)/i,
     missing: 'Who manages the content day to day not stated',
     question:
@@ -187,7 +188,7 @@ export const TOPICS: readonly Topic[] = [
     category: 'responsibilities',
     priority: 'medium',
     present:
-      /signs?[- ]?off|approv\w*|decides?|project owner|product owner|final say|signs the contract|point of contact|in charge|(?:i|we)(?:'ll| will) (?:review|test)/i,
+      /signs?[- ]?off|approv\w*|decides?|project owner|product owner|final say|signs the contract|point of contact|in charge|(?:i|we)(?:'ll| will) (?:review|test)|\b(?:is|as|am) (?:the )?(?:\w+ )?owner\b|\(owner\)|\bowner:|final (?:call|decision)/i,
     asks: /approv|sign[- ]?off|final say|decision/i,
     missing: 'Who gives final approval not stated',
     question: 'Who gives the final approval on your side?',
@@ -454,6 +455,14 @@ const PLATFORM_RE = /\b(?:shopify|squarespace|wix|bigcommerce)\b/i;
 // Covered when the client wrote about it, or enough confirmed points show it is settled.
 export function isCovered(topic: Topic, text: string, items: readonly TopicItem[] = []): boolean {
   if (topic.present.test(text)) return true;
+  // "Neha will update the menu": a named person keeps the content up to date.
+  if (
+    topic.id === 'admin' &&
+    /\b(?!(?:It|This|That|The|App|Site|Page|Menu|Website)\b)[A-Z][a-z]+ (?:will|can|must|'ll) (?:update|edit|change|manage)\b/.test(
+      text,
+    )
+  )
+    return true;
   const confirmed = items.filter((i) => i.status === 'confirmed');
   if (confirmed.some((i) => topic.present.test(i.text))) return true;
   if (

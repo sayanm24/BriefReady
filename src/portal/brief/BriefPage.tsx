@@ -20,6 +20,7 @@ import { callApi } from '../../firebase/api';
 import { useLiveDoc } from '../../firebase/live';
 import { useSession } from '../../firebase/sessionContext';
 import { AcceptBrief, canAccept } from '../client/AcceptBrief';
+import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { jobRef } from '../queries';
 import { formatDate, formatDateTime, useAction } from '../actions';
 import { AcceptedChip, BriefStatusChip, Notice, PageHead } from '../ui';
@@ -47,6 +48,13 @@ function StatusBanner({
 }) {
   const { actingAs } = useSession();
   const approve = useAction();
+  const [confirmApprove, setConfirmApprove] = useState(false);
+  // A client approving a job brief that is not accepted yet also accepts this freelancer (server).
+  const alsoAccepts = view === 'client' && Boolean(brief.jobId) && !brief.acceptedAt;
+  const runApprove = () =>
+    void approve.run(() =>
+      callApi('briefs/approve', { briefId, version: brief.currentVersion, ...actingAs }),
+    );
   const mineApproved = brief.approvals[view]?.version === brief.currentVersion;
   const otherApproved = brief.approvals[OTHER[view]]?.version === brief.currentVersion;
 
@@ -93,19 +101,23 @@ function StatusBanner({
               type="button"
               className="btn"
               disabled={approve.busy}
-              onClick={() =>
-                void approve.run(() =>
-                  callApi('briefs/approve', {
-                    briefId,
-                    version: brief.currentVersion,
-                    ...actingAs,
-                  }),
-                )
-              }
+              onClick={() => (alsoAccepts ? setConfirmApprove(true) : runApprove())}
             >
               {approve.busy ? 'Approving…' : `Approve version ${brief.currentVersion}`}
             </button>
           )}
+          <ConfirmDialog
+            open={confirmApprove}
+            title={`Approve and accept ${brief.freelancerName}?`}
+            message={`Approving version ${brief.currentVersion} also gives ${brief.freelancerName} this job. Every other brief for the job will be closed. This cannot be undone.`}
+            confirmLabel="Yes, approve and accept"
+            cancelLabel="No"
+            onConfirm={() => {
+              setConfirmApprove(false);
+              runApprove();
+            }}
+            onCancel={() => setConfirmApprove(false)}
+          />
           {approve.error && (
             <p className="message-error" role="alert">
               {approve.error}
@@ -178,7 +190,7 @@ function FinalDownloads({
     try {
       sessionStorage.setItem(PRINT_ON_OPEN_KEY, briefId);
     } catch {
-      // Storage blocked: the final page still has its own Download PDF button.
+      // Storage blocked: the final page still has its own Print / Save as PDF button.
     }
     window.location.hash = finalHref.slice(1);
   };
@@ -188,7 +200,7 @@ function FinalDownloads({
         Open the final brief
       </a>
       <button type="button" className="btn" onClick={pdf}>
-        Download PDF
+        Print / Save as PDF
       </button>
       <button type="button" className="btn" onClick={markdown} disabled={!finalVersion}>
         Download Markdown
@@ -436,10 +448,12 @@ function QuestionsPanel({ briefId, questions, view, locked }: QuestionsPanelProp
                   <li key={`${q.id}-${i}`} className="qa-answer">
                     <span className="qa-answer-meta">{formatDateTime(a.at)}</span>{' '}
                     <span className="client-words">{a.text}</span>
-                    {a.vagueTerms.length > 0 && (
+                    {(a.vagueTerms.length > 0 || Boolean(a.followUp)) && (
                       <span className="qa-vague">
                         {' '}
-                        · vague: {a.vagueTerms.map((t) => `“${t}”`).join(', ')}
+                        · vague
+                        {a.vagueTerms.length > 0 &&
+                          `: ${a.vagueTerms.map((t) => `“${t}”`).join(', ')}`}
                       </span>
                     )}
                     {a.followUp && i === q.answers.length - 1 && q.status === 'vague' && (
@@ -521,7 +535,7 @@ export function BriefPage({ briefId }: { briefId: string }) {
       )}
 
       {view === 'freelancer' && brief.status === 'changes_requested' && (
-        <ChangesEditor briefId={briefId} brief={brief} />
+        <ChangesEditor briefId={briefId} brief={brief} final={final} questions={questions} />
       )}
 
       {brief.status !== 'draft' && (

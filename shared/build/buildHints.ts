@@ -68,8 +68,31 @@ const STOP = new Set([
   'ourselves',
   'like',
   'maybe',
+  // A trailing clause ("without calling me", "so that ...") is not part of what they edit.
+  'without',
+  'so',
+  'because',
+  'since',
+  'when',
+  'whenever',
+  'if',
+  'but',
+  'instead',
 ]);
-const FILLER = new Set(['the', 'their', 'his', 'her', 'our', 'my', 'its', 'own']);
+const FILLER = new Set([
+  'the',
+  'their',
+  'his',
+  'her',
+  'our',
+  'my',
+  'its',
+  'own',
+  'easily',
+  'quickly',
+  'directly',
+  'also',
+]);
 
 function adminHint(s: string): string | null {
   const m = new RegExp(`(?:\\b${NUM}\\s+)?\\b${ROLE}\\b[^.;]*?\\b${VERB}\\b([^.;]*)`, 'i').exec(s);
@@ -260,6 +283,15 @@ const RULES: Rule[] = [
   (s) =>
     /\bwidget\b/i.test(s) && /\b(book\w*|appointments?)\b/i.test(s)
       ? 'Embed the existing booking widget on the site; no custom booking system'
+      : null,
+  (s) =>
+    /\bwhatsapp\b/i.test(s) && /\bbook\w*/i.test(s)
+      ? 'WhatsApp button that opens a chat with the owner for bookings; no booking system'
+      : null,
+  (s) =>
+    /\bbook\w*/i.test(s) &&
+    !/\b(?:slots?|availab\w*|calendar|appointments?|reschedul\w*)\b/i.test(s)
+      ? 'Simple booking request form (name, date, time, number of guests) sent to the owner'
       : null,
   (s) =>
     /\b(book(ing|ings)?|appointments?|slots?|reschedul\w*)\b/i.test(s)

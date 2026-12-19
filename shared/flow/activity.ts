@@ -12,6 +12,8 @@ export interface Activity {
   at: number;
   /** For merged answer notices: how many answers it covers. */
   count?: number;
+  /** For answer notices: the questions answered, so a merged notice counts each one once. */
+  questionIds?: string[];
 }
 
 /** Keep the log short: the newest entries are enough for an inbox. */
@@ -29,11 +31,14 @@ export function addActivity(list: Activity[] | undefined, entry: Activity): Acti
     last.for === entry.for &&
     entry.at - last.at < MERGE_ANSWERS_MS
   ) {
-    const count = (last.count ?? 1) + 1;
+    const ids = [...new Set([...(last.questionIds ?? []), ...(entry.questionIds ?? [])])];
+    // Older notices carry no ids: fall back to counting notices.
+    const count = last.questionIds && entry.questionIds ? ids.length : (last.count ?? 1) + 1;
     log[log.length - 1] = {
       ...entry,
       count,
-      text: `The client answered ${count} questions.`,
+      questionIds: ids,
+      text: count === 1 ? entry.text : `The client answered ${count} questions.`,
     };
   } else {
     log.push(entry);

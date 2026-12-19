@@ -143,7 +143,8 @@ export async function sendBrief(ctx: Ctx, input: SendInput) {
       answers: [],
       acceptedAsTbc: false,
     }));
-    const title = input.title.trim().slice(0, 120) || l.brief.title;
+    // A brief for a posted job keeps the client's job title; the AI title is for pasted requests.
+    const title = l.brief.jobId ? l.brief.title : input.title.trim().slice(0, 120) || l.brief.title;
     const status = questions.length === 0 ? 'ready' : 'sent';
     const brief: BriefDoc = {
       ...l.brief,
@@ -242,12 +243,25 @@ export async function answerQuestion(
     const points = l.brief.points.filter((p) => p.questionId !== q.id);
     if (point) points.push(point);
     const questions = l.questions.map((x) => (x.id === q.id ? updated : x));
-    const status = afterQuestionChange(tx, l, actor, questions, points, ctx.now, {
-      kind: 'answered',
-      for: 'freelancer',
-      text: `The client answered: "${q.text.slice(0, 160)}"`,
-      at: ctx.now,
-    });
+    // Only a settled answer is news for the freelancer; a vague try that gets a follow-up is not.
+    const settled = updated.status === 'clear' || updated.status === 'not_decided';
+    const status = afterQuestionChange(
+      tx,
+      l,
+      actor,
+      questions,
+      points,
+      ctx.now,
+      settled
+        ? {
+            kind: 'answered',
+            for: 'freelancer',
+            text: `The client answered: "${q.text.slice(0, 160)}"`,
+            at: ctx.now,
+            questionIds: [q.id],
+          }
+        : undefined,
+    );
     return { questionStatus: updated.status, followUp: answer.followUp, status };
   });
 }

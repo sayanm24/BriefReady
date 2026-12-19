@@ -52,6 +52,21 @@ type AppState =
 export function App() {
   const [state, setState] = useState<AppState>({ view: 'paste', original: '', result: null });
   const [tab, setTab] = useState<TabId>('review');
+  const [isPhone, setIsPhone] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 719.98px)').matches,
+  );
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 719.98px)');
+    const on = () => setIsPhone(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  // Sign-out clears the pasted message and its brief from the screen (Medium i53).
+  useEffect(() => {
+    const clear = () => setState({ view: 'paste', original: '', result: null });
+    window.addEventListener('briefready:signed-out', clear);
+    return () => window.removeEventListener('briefready:signed-out', clear);
+  }, []);
 
   // First load starts at the top (scroll intro). Coming back from the workspace skips the intro
   // and lands on the main paste screen ("Turn a client message…").
@@ -222,6 +237,9 @@ export function App() {
   let current: RailItemId = state.view === 'paste' ? 'paste' : STEP_FOR_TAB_ID[tab];
   if (role === 'freelancer') {
     items = FREELANCER_ITEMS;
+    // On a phone, Review, Edit and Ask are greyed out until a brief is analysed: hide them then.
+    if (state.view === 'paste' && isPhone)
+      items = items.filter((s) => s.id !== 'review' && s.id !== 'edit' && s.id !== 'ask');
     if (showJobs)
       current = path.startsWith('/briefs')
         ? 'myJobs'

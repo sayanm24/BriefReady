@@ -34,6 +34,29 @@ function rupees(answer: string): string | null {
   return `₹${Math.round(n * scale).toLocaleString('en-IN')}`;
 }
 
+const NAME = "[A-Z][a-zA-Z'.-]*(?:\\s+[A-Z][a-zA-Z'.-]*){0,3}";
+// "I give final approval, Priya Sharma" / "I will, Priya Sharma" / "Me (Priya Sharma)": the name.
+const FIRST_PERSON_NAMED = new RegExp(
+  `^(?:i|me|myself)\\b[^,()]{0,60}(?:,|\\(|-|–)\\s*(${NAME})\\s*\\)?\\.?$`,
+  'i',
+);
+
+/**
+ * A who-question answered in one word, said from the client's side: "You" → "The freelancer",
+ * "I" / "me" → "The client", "I give final approval, Priya Sharma" → "Priya Sharma".
+ */
+function whoAnswer(answer: string): string | null {
+  const a = answer.trim().replace(/[.!]+$/, '');
+  if (/^(?:you|yourself|you will|you can|you do(?: it)?|you'll do it)$/i.test(a))
+    return 'The freelancer';
+  if (/^(?:i|me|myself|i will|i do|i can|i'll do it|me only|only me)$/i.test(a))
+    return 'The client';
+  const named = FIRST_PERSON_NAMED.exec(a)?.[1];
+  // The name must start with a capital in the client's own words ("Priya", not "maybe").
+  if (named && /^[A-Z]/.test(named)) return named;
+  return null;
+}
+
 /**
  * A short line for a clear answer, for example "Budget: ₹50,000" for "i can give 50k".
  * Returns null when there is no fact to tidy, or when the line would say anything the answer
@@ -42,7 +65,9 @@ function rupees(answer: string): string | null {
 export function tidyAnswer(question: string, answer: string): string | null {
   const kind = questionKind(question);
   let value: string | null = null;
-  if (kind === 'money') {
+  if (kind === 'who') {
+    value = whoAnswer(answer);
+  } else if (kind === 'money') {
     value = rupees(answer);
   } else if (kind === 'date' && hasCalendarDate(answer)) {
     const date = DATE_IN_TEXT.exec(answer)?.[0];
@@ -61,7 +86,7 @@ export function tidyAnswer(question: string, answer: string): string | null {
 /** "Why we ask", for the client, in plain words (the freelancer's own note stays on their side). */
 export function clientWhy(question: string): string {
   const q = question.toLowerCase();
-  if (/\b(?:look|style|colou?rs?|design|theme|logo|font|feel)\b/.test(q))
+  if (/\b(?:look(?! after)|style|colou?rs?|design|theme|logo|font|feel)\b/.test(q))
     return 'This helps the designer match the look you want.';
   switch (questionKind(question)) {
     case 'date':

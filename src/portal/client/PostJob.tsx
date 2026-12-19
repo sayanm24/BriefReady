@@ -5,6 +5,7 @@ import { useSession } from '../../firebase/sessionContext';
 import { navigate } from '../router';
 import { useAction } from '../actions';
 import { PageHead } from '../ui';
+import { savePendingJob } from './pendingJob';
 
 export function PostJob() {
   const ids = {
@@ -32,7 +33,8 @@ export function PostJob() {
       return;
     }
     void post.run(async () => {
-      await callApi('jobs/create', { title, message, ...actingAs });
+      const res = await callApi<{ jobId: string }>('jobs/create', { title, message, ...actingAs });
+      if (res?.jobId) savePendingJob({ id: res.jobId, title, message, at: Date.now() });
       navigate('/my-jobs');
     });
   };
@@ -52,7 +54,11 @@ export function PostJob() {
             id={ids.title}
             className="portal-input"
             value={title}
-            onChange={(e) => setTitle(e.target.value)}
+            onChange={(e) => {
+              setTitle(e.target.value);
+              if (errors.title && e.target.value.trim().length >= 5)
+                setErrors({ ...errors, title: undefined });
+            }}
             maxLength={120}
             placeholder="For example: Website for my bakery"
             aria-invalid={errors.title ? true : undefined}
@@ -73,7 +79,11 @@ export function PostJob() {
             id={ids.message}
             className="textarea portal-textarea"
             value={message}
-            onChange={(e) => setMessage(e.target.value)}
+            onChange={(e) => {
+              setMessage(e.target.value);
+              if (errors.message && e.target.value.trim().length >= 20)
+                setErrors({ ...errors, message: undefined });
+            }}
             maxLength={MAX_INPUT_CHARS}
             aria-invalid={errors.message ? true : undefined}
             aria-describedby={errors.message ? `${ids.hint} ${ids.messageErr}` : ids.hint}

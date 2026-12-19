@@ -1,6 +1,6 @@
 // Builds the final brief by code: Confirmed request points plus clear client answers.
 // Anything still open stays "To be confirmed".
-import { CATEGORY_IDS, CATEGORY_LABELS } from '../categories';
+import { CATEGORY_IDS, CATEGORY_LABELS, type CategoryId } from '../categories';
 import { questionTopic } from './answerTopic';
 import type { FinalBrief, FinalEntry, Point, QuestionDoc } from './types';
 
@@ -56,9 +56,15 @@ export function vaguePhrase(point: Pick<Point, 'quotes' | 'text' | 'vagueTerm'>)
  * True when a point holds more than its vague words, for example "A Shopify store with about 60
  * products, in Hindi and English": an answer to "about 60" must not replace the rest.
  */
+// A hedge ("probably Android and iPhone", "maybe through Paytm") makes the whole point open, so
+// nothing in it is listed as Agreed. An approximation ("about 60 products") leaves the rest agreed.
+const HEDGE =
+  /^(?:maybe|perhaps|probably|possibly|might|not sure|some(?: kind of)?|or something|let'?s see|-?ish)$/i;
+
 function holdsOtherFacts(point: Point): boolean {
   const phrase = vaguePhrase(point);
   if (!phrase) return false;
+  if (HEDGE.test(point.vagueTerm?.trim() ?? '')) return false;
   const rest = point.text
     .toLowerCase()
     .replace(phrase.toLowerCase(), ' ')
@@ -67,6 +73,39 @@ function holdsOtherFacts(point: Point): boolean {
       (w) => w.length > 2 && !['the', 'and', 'with', 'for', 'our', 'need', 'want'].includes(w),
     );
   return rest.length > 2;
+}
+
+// An answered open decision is no longer open: it goes to the section its topic belongs to.
+const SETTLED_SECTION: Record<string, CategoryId> = {
+  'Hosting and domain': 'responsibilities',
+  Maintenance: 'responsibilities',
+  'Final approval': 'responsibilities',
+  'Content updates': 'responsibilities',
+  Languages: 'features',
+  Notifications: 'features',
+  Payments: 'features',
+  Logins: 'features',
+  'Admin panel': 'features',
+  Integrations: 'features',
+  Analytics: 'features',
+  References: 'constraints',
+  Design: 'constraints',
+  Platform: 'constraints',
+  Platforms: 'constraints',
+  Budget: 'constraints',
+  'Launch date': 'dates',
+  Deadline: 'dates',
+  Date: 'dates',
+};
+
+/** Where an answer is filed: its own section, unless it settles an Open decision. */
+export function answerSection(category: string, question: string | undefined): string {
+  if (category !== 'open_decisions' || !question) return category;
+  const to = SETTLED_SECTION[questionTopic(question, '')];
+  if (to) return to;
+  return /^who\b|\bwho (?:will|is|should|would|can)\b/i.test(question.trim())
+    ? 'responsibilities'
+    : category;
 }
 
 export function buildFinalBrief(
@@ -102,15 +141,17 @@ export function buildFinalBrief(
       const phrase = vaguePhrase(point);
       // The answer settles the vague part only: the point's other facts and its quote stay.
       const keep = holdsOtherFacts(point);
-      add(point.category, {
+      const text = keep && quote ? `${point.text} (Client's answer: "${quote}")` : answer.text;
+      add(answerSection(point.category, answer.topic ?? question?.text), {
         key: point.id,
-        text: keep && quote ? `${point.text} (Client's answer: "${quote}")` : answer.text,
+        text,
         source: 'answer',
         quote,
         ...(keep && point.quotes[0] ? { requestQuote: point.quotes[0].text } : {}),
         topic: answer.topic ? questionTopic(answer.topic) : undefined,
         question: answer.topic,
-        ...(phrase && quote ? { change: { from: phrase, to: quote } } : {}),
+        // The whole point before and after, so Compare reads as a sentence, not a lone word.
+        ...(phrase && quote ? { change: { from: point.text, to: text } } : {}),
       });
       continue;
     }
@@ -120,7 +161,7 @@ export function buildFinalBrief(
     if (!keep && question && openFor.has(question.id)) continue;
     if (question) openFor.add(question.id);
     const topic = keep
-      ? questionTopic(question?.text ?? '', `Exact detail for "${vaguePhrase(point) ?? ''}"`)
+      ? questionTopic(question?.text ?? '', point.text)
       : tbcTopic(point, question);
     if (keep)
       add(point.category, {
@@ -154,7 +195,7 @@ export function buildFinalBrief(
     if (used.has(answer.id) || answer.resolves) continue;
     const question = questions.find((q) => q.id === answer.questionId);
     if (!question || question.status !== 'clear') continue;
-    add(answer.category, {
+    add(answerSection(answer.category, question.text), {
       key: `q:${question.id}`,
       text: answer.text,
       source: 'answer',

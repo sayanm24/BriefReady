@@ -11,7 +11,14 @@ export function currentPath(): string {
 export function useHashPath(): string {
   const [path, setPath] = useState(currentPath);
   useEffect(() => {
-    const onChange = () => setPath(currentPath());
+    const onChange = () => {
+      const next = currentPath();
+      // Each new page starts at the top (after sign-out the old scroll position was kept).
+      setPath((prev) => {
+        if (prev !== next) window.scrollTo(0, 0);
+        return next;
+      });
+    };
     window.addEventListener('hashchange', onChange);
     return () => window.removeEventListener('hashchange', onChange);
   }, []);

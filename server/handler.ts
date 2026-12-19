@@ -5,6 +5,7 @@ import { validateInput } from '../shared/validateInput';
 import { basicAnalyze } from './basicAnalyze';
 import { getCached, hashText, normaliseForCache, setCached } from './cache';
 import { mergeWithDraft } from './mergeDraft';
+import { reconcile } from './reconcile';
 import { aiCoolingDown, analyzeWithAi, hasApiKey } from './openrouter';
 import { RATE_LIMIT_MESSAGE, allowRequest } from './rateLimit';
 
@@ -46,7 +47,10 @@ export async function handleAnalyze(body: unknown, ip: string): Promise<HandlerR
   const draft = basicAnalyze(original);
   if (hasApiKey() && !aiCoolingDown()) {
     try {
-      const ai = mergeWithDraft(original, draft, await analyzeWithAi(original, draft));
+      const ai = reconcile(
+        original,
+        mergeWithDraft(original, draft, await analyzeWithAi(original, draft)),
+      );
       setCached(key, ai);
       return ok(original, ai, 'ai', false);
     } catch {

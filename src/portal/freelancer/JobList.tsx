@@ -1,11 +1,11 @@
 import { useId, useMemo, useState } from 'react';
 import { ArrowRightIcon } from '../../components/icons';
-import type { JobDoc } from '../../../shared/flow/types';
+import type { BriefDoc, JobDoc } from '../../../shared/flow/types';
 import { useLiveQuery } from '../../firebase/live';
 import { useSession } from '../../firebase/sessionContext';
 import { filterJobs, type JobFilter } from '../../../shared/flow/filterJobs';
 import { takersOf } from '../../../shared/flow/jobFlow';
-import { freelancerJobsQuery, takenByMeQuery } from '../queries';
+import { freelancerJobsQuery, myBriefsQuery, takenByMeQuery } from '../queries';
 import { formatDate } from '../actions';
 import { DemoReset } from '../DemoReset';
 import { EmptyState, JobStatusChip, Notice, PageHead } from '../ui';
@@ -17,15 +17,44 @@ export function JobList() {
   const open = useLiveQuery<JobDoc>(freelancerJobsQuery(who), `jobs-${uid}-${isDemo}`);
   const mineQuery = takenByMeQuery(who);
   const mine = useLiveQuery<JobDoc>(mineQuery, `mine-${uid}-${isDemo}`);
+  const briefs = useLiveQuery<BriefDoc>(myBriefsQuery(who), `briefs-${uid}-${isDemo}`);
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<JobFilter>('all');
   const ids = { search: useId(), filter: useId() };
 
   const all = useMemo(() => {
     const byId = new Map([...open.data, ...mine.data].map((j) => [j.id, j]));
+    // A job you sent a brief for is yours even when the jobs queries missed it (no longer open).
+    for (const b of briefs.data) {
+      if (!b.jobId || byId.has(b.jobId)) continue;
+      byId.set(b.jobId, {
+        id: b.jobId,
+        clientId: b.clientId,
+        clientName: b.clientName,
+        title: b.title,
+        message: b.sourceText,
+        status: b.acceptedAt ? 'taken' : 'open',
+        freelancerId: b.acceptedAt ? b.freelancerId : null,
+        briefId: b.acceptedAt ? b.id : null,
+        takenBy: [uid],
+        acceptedAt: b.acceptedAt ?? null,
+        createdAt: b.createdAt,
+        demoOwner: b.demoOwner,
+      });
+    }
     return [...byId.values()];
-  }, [open.data, mine.data]);
-  const shown = filterJobs(all, search, filter, uid);
+  }, [open.data, mine.data, briefs.data, uid]);
+  const myJobIds = useMemo(
+    () => new Set(briefs.data.map((b) => b.jobId).filter((id): id is string => Boolean(id))),
+    [briefs.data],
+  );
+  const isMine = (j: JobDoc & { id: string }) =>
+    takersOf(j).includes(uid) || j.freelancerId === uid || myJobIds.has(j.id);
+  const shown = filterJobs(all, search, filter === 'mine' ? 'all' : filter, uid).filter(
+    (j) => filter !== 'mine' || isMine(j),
+  );
+  const searching = search.trim() !== '';
+  const error = open.error || mine.error;
 
   return (
     <section aria-labelledby="jobs-title">
@@ -64,7 +93,7 @@ export function JobList() {
           </select>
         </div>
       </div>
-      {open.error && <Notice tone="error">{open.error}</Notice>}
+      {error && <Notice tone="error">{error}</Notice>}
       <p className="visually-hidden" aria-live="polite">
         {open.loading ? '' : `${shown.length} ${shown.length === 1 ? 'job' : 'jobs'} shown`}
       </p>
@@ -75,6 +104,14 @@ export function JobList() {
           <EmptyState href="#/briefs" action="Open my jobs">
             No open jobs right now. Check back soon.
           </EmptyState>
+        ) : !searching ? (
+          <div className="portal-empty portal-empty-box">
+            <p>
+              {filter === 'mine'
+                ? "You haven't taken any jobs yet."
+                : 'No open jobs right now. Check back soon.'}
+            </p>
+          </div>
         ) : (
           <div className="portal-empty portal-empty-box">
             <p>No jobs match your search.</p>
@@ -97,7 +134,7 @@ export function JobList() {
               <a className="portal-item card" href={`#/jobs/${job.id}`}>
                 <span className="portal-item-head">
                   <span className="portal-item-title">{job.title}</span>
-                  <JobStatusChip status={job.status} mine={takersOf(job).includes(uid)} />
+                  <JobStatusChip status={job.status} mine={isMine(job)} />
                 </span>
                 <span className="portal-item-text">{job.message}</span>
                 <span className="portal-item-meta">

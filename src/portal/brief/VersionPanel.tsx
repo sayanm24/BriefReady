@@ -121,9 +121,6 @@ function Compare({ versions }: { versions: VersionDoc[] }) {
                           </span>
                           <span className="visually-hidden"> to </span>{' '}
                           <q className="client-words">{settled.to}</q>
-                          <span className="diff-after diff-settled">
-                            <DiffLine d={c.after} />
-                          </span>
                         </li>
                       ) : (
                         <li key={c.after.entry.key}>

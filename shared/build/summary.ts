@@ -49,6 +49,15 @@ function asThing(text: string): string {
   return t.replace(/^a ([aeiou])/i, 'an $1');
 }
 
+// "a" or "an" by the sound of the next word ("an app", "an MVP", "a user portal", "a one-page site").
+export function withArticle(thing: string): string {
+  const an =
+    /^(?:[aeio]|u(?!s[aeiou]|ni|ser|ti)|hour|honest|mvp\b|seo\b|faq\b|sms\b|fmcg\b|[fhlmnrsx]\b)/i.test(
+      thing,
+    ) && !/^one\b/i.test(thing);
+  return `${an ? 'an' : 'a'} ${thing}`;
+}
+
 function joinList(parts: string[]): string {
   if (parts.length <= 1) return parts[0] ?? '';
   return `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1] ?? ''}`;
@@ -73,10 +82,12 @@ export function buildSummary(result: AnalyzeResult): string {
 
   const sentences: string[] = [];
   if (deliverables.length > 0) sentences.push(`The client wants ${joinList(deliverables)}.`);
-  else if (result.title)
-    sentences.push(
-      `The client wants a ${result.title.text.replace(/ project$/i, '').toLowerCase()}.`,
-    );
+  else if (result.title) {
+    const raw = result.title.text.replace(/ project$/i, '');
+    // Keep a brand name ("FitZone gym app") as written; lower-case a generic title ("App").
+    const thing = /^[A-Z][a-z]*[A-Z]/.test(raw) ? raw : raw.toLowerCase();
+    sentences.push(`The client wants ${withArticle(thing)}.`);
+  }
   if (features.length > 0) sentences.push(`Key features: ${features.join('; ')}.`);
   if (date) {
     const when = date.text.match(DATE_IN_TEXT)?.[0];

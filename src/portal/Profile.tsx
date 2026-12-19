@@ -6,6 +6,7 @@ import {
   parseSkills,
   PROFILE_LIMITS as L,
 } from '../../shared/flow/profile';
+import { isDemoAccountEmail } from '../../shared/flow/demoAccounts';
 import type { UserDoc } from '../../shared/flow/types';
 import { callApi } from '../firebase/api';
 import { signOutFromHome } from '../firebase/session';
@@ -89,6 +90,8 @@ export function Profile() {
   if (!form) return <p className="portal-loading">Loading your profile…</p>;
 
   const freelancer = profile.role === 'freelancer';
+  // Shared demo accounts are read-only on the server: show the details, but no Save or Delete.
+  const locked = isDemoAccountEmail(user.email ?? profile.email);
   const set = (key: keyof Form) => (value: string) => {
     setForm({ ...form, [key]: value });
     setSaved(false);
@@ -136,6 +139,7 @@ export function Profile() {
         value={form[key]}
         maxLength={opts.max}
         autoComplete={opts.autoComplete}
+        readOnly={locked}
         onChange={(e) => set(key)(e.target.value)}
         aria-invalid={errors[key] ? true : undefined}
       />
@@ -155,7 +159,14 @@ export function Profile() {
           title="Profile settings"
           lede={freelancer ? 'Freelancer account' : 'Client account'}
         />
-        <form className="portal-form" onSubmit={(e) => void submit(e)} noValidate>
+        <form
+          className="portal-form"
+          onSubmit={(e) => {
+            if (locked) e.preventDefault();
+            else void submit(e);
+          }}
+          noValidate
+        >
           <div className="portal-field">
             <span className="field-label">Email</span>
             <p className="profile-readonly">{profile.email ?? user.email ?? 'Not set'}</p>
@@ -182,6 +193,7 @@ export function Profile() {
               rows={4}
               value={form.bio}
               maxLength={L.bio}
+              readOnly={locked}
               onChange={(e) => set('bio')(e.target.value)}
             />
             <p className="field-hint">
@@ -199,70 +211,78 @@ export function Profile() {
               max: L.portfolioUrl,
               autoComplete: 'url',
             })}
-          {save.error && <Notice tone="error">{save.error}</Notice>}
-          {saved && <Notice>Your profile is saved.</Notice>}
-          <button type="submit" className="btn" disabled={save.busy}>
-            {save.busy ? 'Saving…' : 'Save profile'}
-          </button>
+          {locked ? (
+            <Notice>Demo profiles can't be changed.</Notice>
+          ) : (
+            <>
+              {save.error && <Notice tone="error">{save.error}</Notice>}
+              {saved && <Notice>Your profile is saved.</Notice>}
+              <button type="submit" className="btn" disabled={save.busy}>
+                {save.busy ? 'Saving…' : 'Save profile'}
+              </button>
+            </>
+          )}
         </form>
       </section>
 
-      <section className="card profile-danger" aria-labelledby="danger-title">
-        <h2 id="danger-title" className="portal-subtitle">
-          Delete account
-        </h2>
-        <p className="portal-lede">
-          {freelancer
-            ? 'This removes your account and every brief you wrote. It cannot be undone.'
-            : 'This removes your account, your jobs and the briefs on them. It cannot be undone.'}
-        </p>
-        {!confirming ? (
-          <button
-            type="button"
-            className="btn profile-danger-btn"
-            onClick={() => setConfirming(true)}
-          >
-            Delete my account
-          </button>
-        ) : (
-          <div className="portal-form">
-            <div className="portal-field">
-              <label className="field-label" htmlFor={ids.confirm}>
-                Type DELETE to confirm
-              </label>
-              <input
-                id={ids.confirm}
-                className="portal-input"
-                value={confirmText}
-                onChange={(e) => setConfirmText(e.target.value)}
-                autoComplete="off"
-              />
+      {!locked && (
+        <section className="card profile-danger" aria-labelledby="danger-title">
+          <h2 id="danger-title" className="portal-subtitle">
+            Delete account
+          </h2>
+          <p className="portal-lede">
+            {freelancer
+              ? 'This removes your account and every brief you wrote. It cannot be undone.'
+              : 'This removes your account, your jobs and the briefs on them. It cannot be undone.'}
+          </p>
+          {!confirming ? (
+            <button
+              type="button"
+              className="btn profile-danger-btn"
+              onClick={() => setConfirming(true)}
+            >
+              Delete my account
+            </button>
+          ) : (
+            <div className="portal-form">
+              <div className="portal-field">
+                <label className="field-label" htmlFor={ids.confirm}>
+                  Type DELETE to confirm
+                </label>
+                <input
+                  id={ids.confirm}
+                  className="portal-input"
+                  value={confirmText}
+                  onChange={(e) => setConfirmText(e.target.value)}
+                  autoComplete="off"
+                />
+              </div>
+              {remove.error && <Notice tone="error">{remove.error}</Notice>}
+              <div className="portal-actions">
+                <button
+                  type="button"
+                  className="btn profile-danger-btn"
+                  disabled={confirmText !== 'DELETE' || remove.busy}
+                  onClick={() => void deleteAccount()}
+                >
+                  {remove.busy ? 'Deleting…' : 'Permanently delete'}
+                </button>
+                <button
+                  type="button"
+                  className="btn"
+                  disabled={remove.busy}
+                  onClick={() => {
+                    setConfirming(false);
+                    setConfirmText('');
+                  }}
+                >
+                  Cancel
+                </button>
+              </div>
             </div>
-            {remove.error && <Notice tone="error">{remove.error}</Notice>}
-            <div className="portal-actions">
-              <button
-                type="button"
-                className="btn profile-danger-btn"
-                disabled={confirmText !== 'DELETE' || remove.busy}
-                onClick={() => void deleteAccount()}
-              >
-                {remove.busy ? 'Deleting…' : 'Permanently delete'}
-              </button>
-              <button
-                type="button"
-                className="btn"
-                disabled={remove.busy}
-                onClick={() => {
-                  setConfirming(false);
-                  setConfirmText('');
-                }}
-              >
-                Cancel
-              </button>
-            </div>
-          </div>
-        )}
-      </section>
+          )}
+        </section>
+      )}
     </div>
   );
 }

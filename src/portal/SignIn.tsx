@@ -303,9 +303,9 @@ export function SignIn() {
           </li>
           <li>
             Open <em>Website for a home bakery in Pune</em> and click{' '}
-            <strong>Answer the questions</strong>. Try a vague answer such as &ldquo;around 45k,
-            negotiable&rdquo; and read the follow-up, then give a clear one, or choose{' '}
-            <strong>Not decided yet</strong>.
+            <strong>Answer the questions</strong>. On <em>Who gives the final approval</em>, try a
+            vague answer such as &ldquo;someone from my family&rdquo; and read the follow-up, then
+            give a clear one, or choose <strong>Not decided yet</strong>.
           </li>
           <li>
             Sign out and click <strong>Sign in as freelancer</strong>. In <strong>My jobs</strong>,

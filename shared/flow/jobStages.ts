@@ -12,6 +12,8 @@ export interface JobStages {
   briefing: number;
   /** Briefs sent and still waiting for answers or approval. */
   awaiting: number;
+  /** Sent briefs whose questions the client has not finished. */
+  answering: number;
   /** No one has taken the job. */
   open: boolean;
 }
@@ -20,10 +22,13 @@ export function jobStages({ takenBy = [], briefs }: JobStageInput): JobStages {
   const sent = briefs.filter((b) => b.status !== 'draft');
   const senders = new Set(sent.map((b) => b.freelancerId));
   const drafting = new Set(takenBy.filter((id) => !senders.has(id)));
-  const awaiting = sent.filter((b) => b.status !== 'declined' && b.status !== 'approved').length;
+  const live = sent.filter((b) => b.status !== 'declined' && b.status !== 'approved');
+  const answering = live.filter((b) => b.status === 'sent' || b.status === 'answering').length;
+  const awaiting = live.length - answering;
   return {
     briefing: drafting.size,
     awaiting,
+    answering,
     open: takenBy.length === 0 && sent.length === 0,
   };
 }

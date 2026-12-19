@@ -1,11 +1,19 @@
 // While changes are requested, the freelancer edits points or adds questions, then sends it back.
-import { useId, useState, type FormEvent } from 'react';
-import type { BriefDoc } from '../../../shared/flow/types';
+import { useId, useMemo, useState, type FormEvent } from 'react';
+import type { QuestionWithId } from '../../../shared/flow/finalBrief';
+import type { ItemStatus } from '../../../shared/categories';
+import type { BriefDoc, FinalBrief } from '../../../shared/flow/types';
 import { StatusTag } from '../../components/StatusTag';
 import { callApi } from '../../firebase/api';
 import { useAction } from '../actions';
 
-function PointRow({ briefId, point }: { briefId: string; point: BriefDoc['points'][number] }) {
+interface ShownPoint {
+  id: string;
+  text: string;
+  status: ItemStatus;
+}
+
+function PointRow({ briefId, point }: { briefId: string; point: ShownPoint }) {
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(point.text);
   const action = useAction();
@@ -71,12 +79,38 @@ function PointRow({ briefId, point }: { briefId: string; point: BriefDoc['points
   );
 }
 
-export function ChangesEditor({ briefId, brief }: { briefId: string; brief: BriefDoc }) {
+export function ChangesEditor({
+  briefId,
+  brief,
+  final,
+  questions,
+}: {
+  briefId: string;
+  brief: BriefDoc;
+  final: FinalBrief;
+  questions: QuestionWithId[];
+}) {
   const [question, setQuestion] = useState('');
   const add = useAction();
   const finish = useAction();
   const qId = useId();
-  const requestPoints = brief.points.filter((p) => p.source === 'request');
+  // The current version as the client sees it: answered points show their answers; only
+  // points whose question is still open (or was reopened) stay open.
+  const requestPoints = useMemo((): ShownPoint[] => {
+    const entries = new Map(final.sections.flatMap((s) => s.entries).map((e) => [e.key, e]));
+    return brief.points
+      .filter((p) => p.source === 'request')
+      .map((p) => {
+        const entry = entries.get(p.id);
+        if (entry?.source === 'answer') return { id: p.id, text: entry.text, status: 'confirmed' };
+        if (entry || p.status === 'confirmed') return { id: p.id, text: p.text, status: p.status };
+        // One answer settled several points: it shows once in the final brief, under another point.
+        const answered = questions.some(
+          (q) => (q.pointId === p.id || q.alsoFor.includes(p.id)) && q.status === 'clear',
+        );
+        return { id: p.id, text: p.text, status: answered ? 'confirmed' : p.status };
+      });
+  }, [brief.points, final, questions]);
 
   const addQuestion = (e: FormEvent) => {
     e.preventDefault();
@@ -96,7 +130,7 @@ export function ChangesEditor({ briefId, brief }: { briefId: string; brief: Brie
       </p>
       <ul className="change-points">
         {requestPoints.map((p) => (
-          <PointRow key={p.id} briefId={briefId} point={p} />
+          <PointRow key={`${p.id}:${p.text}`} briefId={briefId} point={p} />
         ))}
       </ul>
       <form onSubmit={addQuestion} className="portal-form">

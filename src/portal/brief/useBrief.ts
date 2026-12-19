@@ -27,7 +27,8 @@ export function useBrief(briefId: string) {
   );
   return {
     brief: brief.data,
-    loading: brief.loading,
+    // Questions count as loading too, so the page never shows "0 of 0 clear" while they arrive.
+    loading: brief.loading || questions.loading,
     error: brief.error ?? questions.error ?? versions.error,
     questions: sortedQuestions,
     versions: sortedVersions,

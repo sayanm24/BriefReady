@@ -60,8 +60,12 @@ export function isUnreadBrief(
 
 export type ApprovalsTab = 'approved' | 'pending';
 
-export function approvalsTab(b: Pick<BriefDoc, 'status'>): ApprovalsTab | null {
+export function approvalsTab(
+  b: Pick<BriefDoc, 'status'> & Partial<Pick<BriefDoc, 'approvals' | 'currentVersion'>>,
+): ApprovalsTab | null {
   if (b.status === 'approved') return 'approved';
+  // The client approved this version and waits for the freelancer: it is approved on their side.
+  if (b.approvals?.client && b.approvals.client.version === b.currentVersion) return 'approved';
   if (b.status === 'draft' || b.status === 'declined') return null;
   return 'pending';
 }

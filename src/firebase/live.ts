@@ -9,6 +9,11 @@ export interface Live<T> {
 }
 
 const READ_ERROR = 'Could not load this. Check your connection, or sign in again.';
+// Rules deny a read of a brief that was deleted (for example by Reset demo) or is not yours.
+const GONE_ERROR =
+  'This page no longer exists or is not shared with you. It may have been removed by Reset demo.';
+const readError = (err: { code?: string }) =>
+  err.code === 'permission-denied' || err.code === 'not-found' ? GONE_ERROR : READ_ERROR;
 
 // Every open listener, so sign-out can stop them all before the session ends (no "permission
 // denied" flashes on the screen being left).
@@ -43,7 +48,8 @@ export function useLiveDoc<T>(
       setState({ data: null, loading: false, error: null });
       return;
     }
-    setState((s) => ({ ...s, loading: true }));
+    // A new key is another document: never show the old one while the new one loads.
+    setState({ data: null, loading: true, error: null });
     return listen(() =>
       onSnapshot(
         ref,
@@ -55,7 +61,7 @@ export function useLiveDoc<T>(
             loading: false,
             error: null,
           }),
-        () => setState({ data: null, loading: false, error: READ_ERROR }),
+        (err) => setState({ data: null, loading: false, error: readError(err) }),
       ),
     );
     // The key stands for the ref, which is a new object on every render.
@@ -76,7 +82,8 @@ export function useLiveQuery<T>(query: Query | null, key: string): Live<(T & { i
       setState({ data: [], loading: false, error: null });
       return;
     }
-    setState((s) => ({ ...s, loading: true }));
+    // Clear the old rows: a new key means another brief, and its old Q&A must not show.
+    setState({ data: [], loading: true, error: null });
     return listen(() =>
       onSnapshot(
         query,
@@ -86,7 +93,7 @@ export function useLiveQuery<T>(query: Query | null, key: string): Live<(T & { i
             loading: false,
             error: null,
           }),
-        () => setState({ data: [], loading: false, error: READ_ERROR }),
+        (err) => setState({ data: [], loading: false, error: readError(err) }),
       ),
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps

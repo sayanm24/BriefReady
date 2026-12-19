@@ -11,23 +11,28 @@ export interface AnswerCheck {
 }
 
 const DATE_Q = /\b(when|date|deadline|launch|go live|go-live|ready by|by when|timeline|start)\b/i;
+// Only a question that asks for an amount is a money question. "Should members pay monthly fees
+// through Paytm?" is about a feature, so bare "pay" or "fees" does not count.
 const MONEY_Q =
-  /\b(budget|cost|price|pay|payment amount|amount|rate|fee|fees|spend|₹|rs\.?|rupees?)\b/i;
+  /\b(?:budget|how much|the most you can (?:spend|pay)|(?:can|could|would|will) you (?:spend|pay)|what (?:is|would be) the (?:cost|price|amount|rate|fee))\b|₹|\brs\.?\s*\d/i;
 const COUNT_Q = /\bhow many\b|\bnumber of\b|\bhow long\b/i;
+// "Sites or apps whose style you like" is an examples question, not a "who" question.
 const WHO_Q =
-  /^who\b|\bwho (?:will|is|should|would|can|handles?|writes?|approves?|provides?|owns?)\b|\bwhose\b/i;
+  /^who\b|\bwho (?:will|is|should|would|can|handles?|writes?|approves?|provides?|owns?)\b/i;
 const EXAMPLES_Q =
-  /\b(?:examples?|references?|inspiration|(?:sites?|websites?|apps?|brands?|pages?) (?:that )?you like|similar to|look like)\b/i;
+  /\b(?:examples?|references?|inspiration|(?:sites?|websites?|apps?|brands?|pages?) (?:that |whose (?:style|look|design) )?you like|similar to|look like)\b/i;
 const YESNO_Q = /^(do|does|did|is|are|was|were|should|will|would|can|could|have|has|shall|need)\b/i;
 
 /** What kind of answer the question needs, read from its wording. */
 export function questionKind(question: string): QuestionKind {
   const q = question.trim();
+  // "Who will update the menu after launch?" asks for a person, whatever words follow.
+  if (/^who\b/i.test(q)) return 'who';
   if (COUNT_Q.test(q)) return 'count';
   if (MONEY_Q.test(q)) return 'money';
   if (DATE_Q.test(q)) return 'date';
-  if (WHO_Q.test(q)) return 'who';
   if (EXAMPLES_Q.test(q)) return 'examples';
+  if (WHO_Q.test(q)) return 'who';
   if (/\bor\b/i.test(q)) return 'choice';
   if (YESNO_Q.test(q)) return 'yesno';
   return 'other';
@@ -158,7 +163,7 @@ const VAGUE: { group: VagueGroup; re: RegExp }[] = [
   {
     // Points somewhere else instead of answering here.
     group: 'pointer',
-    re: /\b((?:check|see|look at|refer to|visit|find (?:it|them)?)\s+(?:it\s+)?(?:on|in|at)?\s*(?:my|our)\s+(?:profile|website|site|page|instagram|insta|facebook|whatsapp|email|mail|account|bio|old site|previous (?:site|work|message|messages))|(?:on|in) my (?:profile|bio)|like before|same as (?:before|last time|the old one|my old|our old)|same as\b|as (?:discussed|i (?:said|told you|mentioned)|told before|mentioned (?:before|earlier))|already (?:told|said|shared|sent)|you (?:already )?know|(?:that|this|the same|my|our)\s+(?:\w+\s+)?(?:type|kind|sort) ?(?:of)?(?: one| thing)?$|that type|that kind|like that|something like that)/i,
+    re: /\b((?:check|see|look at|refer to|visit|find (?:it|them)?)\s+(?:it\s+)?(?:on|in|at)?\s*(?:my|our)\s+(?:profile|website|site|page|instagram|insta|facebook|whatsapp|email|mail|account|bio|old site|previous (?:site|work|message|messages))|(?:on|in) my (?:profile|bio)|like before|same as (?:before|last time|the old one|my old|our old)|same as\b|as (?:discussed|i (?:said|told you|mentioned)|told before|mentioned (?:before|earlier))|already (?:told|said|shared|sent)|you (?:already )?know|(?:that|this|the same|my|our)\s+(?:\w+\s+)?(?:type|kind|sort) ?(?:of)?(?: one| thing)?$|that type|that kind|like that|something like that|(?:the |our )?(?:usual|normal|regular|same|existing|current) (?:tools?|apps?|software|systems?|stuff|things|ones|setup)\b|the (?:tools?|apps?|software) (?:we|i) (?:use|have|already use))/i,
   },
   {
     group: 'hedge',
@@ -169,6 +174,8 @@ const VAGUE: { group: VagueGroup; re: RegExp }[] = [
     re: /\b(whatever you think|whatever works|whatever|up to you|you decide|your call|your choice|you choose|anything (?:is )?(?:fine|ok|okay)|any(?:thing)? works|as you (?:like|wish|see fit)|you know best|dealer'?s choice)\b/i,
   },
   { group: 'filler', re: /\b(some|a few|several|etc|and so on|as needed|as required)\b/i },
+  // "Someone from our team will handle it" names no one.
+  { group: 'delegate', re: /\b(someone|somebody|anyone|anybody|one of us|whoever is free)\b/i },
 ];
 
 function negated(text: string, index: number): boolean {
@@ -260,6 +267,8 @@ function picksOption(question: string, text: string): boolean {
   return options.some((o) => said.has(o));
 }
 
+const TWO_PART = /,?\s+and (?:which|what|who|whether|do|does|should|will|is|are|how)\b/i;
+
 const quoteOf = (text: string) => (text.length > 80 ? `${text.slice(0, 77).trimEnd()}…` : text);
 
 function followUpFor(
@@ -268,6 +277,8 @@ function followUpFor(
   group: VagueGroup | 'range' | 'pointer' | null,
 ): string {
   const you = `You said "${said}". `;
+  if (group === 'delegate' && kind === 'who')
+    return `${you}Who exactly will do this? A name or a role helps (for example "my sister Anjali" or "you").`;
   if (group === 'delegate')
     return `${you}Please name the option you want, so the brief records your own decision.`;
   if (group === 'pointer')
@@ -310,7 +321,9 @@ export function checkAnswer(question: string, answer: string): AnswerCheck {
   if (isNotDecided(text)) return { clear: false, notDecided: true, vagueTerms: [], followUp: null };
 
   const kind = questionKind(question);
-  const found = findVagueTerms(text, kind);
+  const offered = (term: string) =>
+    new RegExp(`\\b${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(question);
+  const found = findVagueTerms(text, kind).filter((v) => !offered(v.term));
   const terms = found.map((v) => v.term);
   const first = found[0];
   if (first) return vague(kind, first.term, first.group, terms);
@@ -329,7 +342,19 @@ export function checkAnswer(question: string, answer: string): AnswerCheck {
   }
   if (kind === 'who' && !PERSON.test(text) && !hasName(text))
     return vague(kind, quoteOf(text), null, terms);
-  if (kind === 'examples' && !hasNamedExample(text)) return vague(kind, quoteOf(text), null, terms);
+  if (
+    kind === 'examples' &&
+    (!hasNamedExample(text) || ((hasAmount(text) || hasDate(text)) && !LINK.test(text)))
+  )
+    return vague(kind, quoteOf(text), null, terms);
+  // Two-part question ("how many pages, and which features…"): a one-word reply answers only one part.
+  if (TWO_PART.test(question) && meaningful(text).length < 2 && !/,|\band\b/i.test(text))
+    return {
+      clear: false,
+      notDecided: false,
+      vagueTerms: [],
+      followUp: `You said "${quoteOf(text)}". This question has two parts. Could you answer both, for example "5 pages; login and payments in the first version"?`,
+    };
 
   const words = meaningful(text);
   const factual = /\d/.test(text) || hasCount(text) || hasName(text);

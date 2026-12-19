@@ -77,7 +77,7 @@ export function AnswerScreen({ briefId }: { briefId: string }) {
     setText('');
     setFeedback(
       res.questionStatus === 'clear'
-        ? 'Thanks, that answer is clear and was added to the brief.'
+        ? `Thanks, your answer to question ${index + 1} is clear and was added to the brief.`
         : 'Saved as "Not decided yet". It stays "To be confirmed" in the brief, and you can still approve.',
     );
     if (next !== null) setIndex(next);

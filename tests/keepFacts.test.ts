@@ -96,7 +96,8 @@ describe('answers never delete facts', () => {
     const run = simulate(SEED_JOBS.ready.message, reply);
     const diff = compareVersions(run.first, run.final);
     const settled = diff.changed.map(settledChange).filter(Boolean);
-    expect(settled).toContainEqual({ from: 'about 60', to: '60 products at launch.' });
+    // The whole point before and after, not the lone vague words.
+    expect(settled).toContainEqual({ from: 'About 60 products', to: 'Product count: 60' });
     // Only open lines can go: the second launch date folds into the one answer that settles both.
     expect(diff.removed.every((d) => d.entry.source === 'tbc')).toBe(true);
   });
@@ -140,8 +141,8 @@ describe('answers never delete facts', () => {
     expect(entry?.requestQuote).toBe(quote);
     const diff = compareVersions(first, final);
     expect(diff.changed.map(settledChange)).toContainEqual({
-      from: 'about 60',
-      to: '60 products at launch',
+      from: point.text,
+      to: `${point.text} (Client's answer: "60 products at launch")`,
     });
   });
 });
@@ -152,7 +153,7 @@ describe('the seeded saree brief reads well end to end', () => {
 
   it('gives each question its own answer and topic', () => {
     expect(final).toContain('Content updates: My brother Rohan will update products');
-    expect(final).toContain('Final approval: I give final approval, Priya Sharma');
+    expect(final).toContain('Final approval: Priya Sharma');
     expect(final).toContain('Launch date: 25 March 2027');
     expect(final).toContain('Product count: 60');
   });

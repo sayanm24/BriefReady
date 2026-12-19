@@ -97,7 +97,7 @@ export function moneyQuestion(context: string, approver?: string): string {
   const sign = approver ? `, and does ${approver} need to approve it` : '';
   let q: string;
   if (/\bbit higher|\bmore is (?:fine|ok)|can stretch|\bflexible\b/i.test(context))
-    q = `You called the budget fixed but said a bit more is fine. What is the highest figure that works${sign}?`;
+    q = `You wrote "${short(/[^.!?]*(?:bit higher|more is (?:fine|ok)|can stretch|flexible)[^.!?]*/i.exec(context)?.[0]?.trim() ?? 'can stretch', 50)}". What is the highest figure that works${sign}?`;
   else if (amount && !currency)
     q = `Which currency is the ${amount[0].trim()} in, and what is the most you can spend, as one figure${sign}?`;
   else q = `What is the most you can spend on this project, as one figure${sign}?`;
@@ -137,6 +137,22 @@ export function clarify(item: Unclear): { kind: ClarifyKind; question: string } 
         question: moneyQuestion(item.context ?? item.quote ?? item.text, item.approver),
       };
     case 'hedge':
+      // "probably Android and iPhone" is about platforms, not about leaving the app for later.
+      if (/\b(?:android|iphone|ios|web|desktop)\b/i.test(item.text))
+        return {
+          kind,
+          question: 'Which platforms do you need at launch: Android, iPhone, or both?',
+        };
+      // "maybe through Paytm or something": the client is unsure which provider, not whether.
+      if (
+        /\b(?:through|via|using|with)\s+\w+(?:\s+or something)?/i.test(item.text) &&
+        /\b(?:pay|payments?|fees|paytm|razorpay|phonepe|upi|stripe)\b/i.test(item.text)
+      )
+        return {
+          kind,
+          question:
+            'Which payment provider should members pay through: Paytm, Razorpay, UPI, or another?',
+        };
       if (/nice to have|if cheap/i.test(`${term} ${item.text}`))
         return {
           kind,
@@ -182,6 +198,14 @@ export function clarify(item: Unclear): { kind: ClarifyKind; question: string } 
           return { kind, question: `Is ${n[1]} the final number of ${n[2]}${extra}?` };
         }
       }
+      if (
+        /\b(?:some kind of|some sort of)\b/i.test(item.text) ||
+        /\b(?:section|page|feature|area|module)\b/i.test(item.text)
+      )
+        return {
+          kind,
+          question: `What should "${what}" include? A short example would help (for example "weekly meal plans per member").`,
+        };
       return { kind, question: `For "${what}", how many exactly, or which ones?` };
     default:
       return {

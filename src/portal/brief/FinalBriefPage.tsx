@@ -24,7 +24,7 @@ export function FinalBriefPage({ briefId }: { briefId: string }) {
       wanted = sessionStorage.getItem(PRINT_ON_OPEN_KEY) === briefId;
       sessionStorage.removeItem(PRINT_ON_OPEN_KEY);
     } catch {
-      // Storage blocked: the person uses the Download PDF button on this page instead.
+      // Storage blocked: the person uses the Print / Save as PDF button on this page instead.
     }
     if (!wanted) return;
     const t = window.setTimeout(() => window.print(), 300);
@@ -75,7 +75,7 @@ export function FinalBriefPage({ briefId }: { briefId: string }) {
             Download Markdown
           </button>
           <button type="button" className="btn btn-small" onClick={() => window.print()}>
-            Download PDF
+            Print / Save as PDF
           </button>
         </div>
       </PageHead>

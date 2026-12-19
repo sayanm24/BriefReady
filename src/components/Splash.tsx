@@ -15,9 +15,31 @@ function prefersReducedMotion() {
   );
 }
 
-/** Logo loading animation shown over the app on every load, on a cream background. */
+const SEEN_KEY = 'br-splash-seen';
+
+function splashSeen() {
+  try {
+    return sessionStorage.getItem(SEEN_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function markSplashSeen() {
+  try {
+    sessionStorage.setItem(SEEN_KEY, '1');
+  } catch {
+    /* storage blocked: the splash may replay, which is harmless */
+  }
+}
+
+/** Logo loading animation, played once per browser session (the Replay intro button replays it). */
 export function Splash() {
-  const [phase, setPhase] = useState<'show' | 'fade' | 'gone'>('show');
+  const [phase, setPhase] = useState<'show' | 'fade' | 'gone'>(() => {
+    return splashSeen() ? 'gone' : 'show';
+  });
+  // Marked after mount (not in the initialiser) so StrictMode's double render cannot skip it.
+  useEffect(markSplashSeen, []);
   const [runId, setRunId] = useState(0);
   // Gradient ids must be unique per page, or they would clash with the header logo.
   const id = useId();

@@ -3,7 +3,7 @@ import { useLiveQuery } from '../../firebase/live';
 import { useSession } from '../../firebase/sessionContext';
 import { myBriefsQuery } from '../queries';
 import { formatDate } from '../actions';
-import { BriefStatusChip, Notice, PageHead } from '../ui';
+import { AcceptedChip, BriefStatusChip, Notice, PageHead } from '../ui';
 
 /** Freelancer: "My briefs". Client: the inbox of briefs sent to them (drafts stay hidden). */
 export function BriefList() {
@@ -46,6 +46,7 @@ export function BriefList() {
                 <span className="portal-item-head">
                   <span className="portal-item-title">{b.title}</span>
                   <BriefStatusChip status={b.status} />
+                  {!!b.acceptedAt && <AcceptedChip brief={b} />}
                 </span>
                 <span className="portal-item-meta">
                   {isClient ? `From ${b.freelancerName}` : `For ${b.clientName}`} · updated{' '}
