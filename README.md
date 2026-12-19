@@ -14,6 +14,20 @@ Live app: https://briefready-fawn.vercel.app
 
 ![BriefReady intro](docs/screenshots/01-intro.png)
 
+### Results at a glance
+
+All numbers below were measured on 19 December 2026. How each one was measured is explained further down.
+
+| What we checked                                    | Result                                                                                                 |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Unit tests (`npm test`)                            | 773 pass, in 32 files                                                                                  |
+| Firebase emulator tests (`npm run test:emulator`)  | 49 pass, in 3 files                                                                                    |
+| Tricky test messages (`npm run judge`)             | 383 of 383 checks pass                                                                                 |
+| Evaluation, rule-based analyser only               | 91% agreement (58/64), 100% of Confirmed points backed by a real quote                                 |
+| Evaluation, AI recheck + trust check (live key)    | 91% agreement (58/64), 100% backed by a real quote, 10 of 10 AI calls succeeded                        |
+| Vague-answer check (`npm run evaluate:answers`)    | 91.3% of vague answers caught (21/23), 92.0% of clear answers accepted (23/25)                         |
+| Two-session test on the live site (laptop + phone) | Posted job to locked brief with no reload needed; every change showed on the other side in under 1.5 s |
+
 ## Try it
 
 ### The 2-minute judge journey
@@ -29,7 +43,9 @@ Two demo accounts are ready (both are shown on the sign-in page):
 3. **Sign out, then sign in as the freelancer**. Open **My jobs** and approve the saree brief. It locks, and you can **Download PDF** or Markdown.
 4. Go to **Client jobs**, take "Website for my Kolkata cafe", then review and send it.
 
-**Request changes** works on any brief before it locks. **Reset demo** (in client **My jobs** or freelancer **Client jobs**) restores three clean jobs: one open, one waiting for answers and one ready for approval.
+**Request changes** works on any brief before it locks. **Reset demo** (in client **My jobs** or freelancer **Find jobs**) restores three clean jobs: one open, one waiting for answers and one ready for approval. It takes about 13 to 16 seconds.
+
+![Sign-in page with the demo journey](docs/screenshots/08-sign-in.png)
 
 ### Paste a request (no sign-in)
 
@@ -142,6 +158,33 @@ Browser --POST /api/analyze--> Server handler
 
 The trust check runs on answers too: the quote must be in the answer text, and every number, date and amount must appear in the quote.
 
+### The flow in pictures
+
+All of these were taken on the live site with the demo accounts.
+
+**Ready for approval.** The client sees the version number, the approve button, Accept, and Request changes on one screen. Under them come the brief details, the questions and answers, and the approval checklist.
+
+![Brief ready for approval](docs/screenshots/09-ready-for-approval.png)
+
+**A vague answer gets a follow-up.** The client answered "whatever you think is best". The answer is marked Vague, and the follow-up quotes the client's own words and asks for a real decision. The other questions stay listed above with links, so nothing is missed.
+
+![Follow-up after a vague answer](docs/screenshots/12-vague-answer-follow-up.png)
+
+**Approval checklist and version compare.** The checklist splits what was agreed from the request from what was added by the client's answers, then shows each sign-off step. Compare shows exactly what each answer changed, for example "About 60 products" becoming "Product count: 60".
+
+<p>
+  <img src="docs/screenshots/10-approval-checklist.png" alt="Approval checklist" width="49%">
+  <img src="docs/screenshots/11-compare-versions.png" alt="Compare two versions" width="49%">
+</p>
+
+**Both sides, at the same time.** Here the client on a laptop and the freelancer on a phone are looking at the same brief after both approved version 2. It is locked, and both can open the final brief, print it or download Markdown.
+
+![Client on a laptop and freelancer on a phone, both seeing the locked brief](docs/screenshots/13-two-devices-locked.png)
+
+**On a phone (360 px wide).** The freelancer finds the job, reviews the brief with the "Rechecked by AI" note, and sees the locked result. On phones the step rail becomes a labelled bar at the bottom.
+
+![Freelancer screens on a phone](docs/screenshots/14-phone.png)
+
 ## The three improvements
 
 **1. A two-sided job board.** Clients post jobs. Freelancers find them, take one and send a brief. Both sides get inbox notifications, and the client accepts one freelancer.
@@ -228,23 +271,27 @@ npm run evaluate
 
 This always runs **Basic mode**: our rule-based analyser and the trust check, with no AI. If `OPENROUTER_API_KEY` is set, it also runs **AI + trust check**, the same path as the live site: the analyser's draft goes to the AI, the AI rechecks it, code merges the two, and the trust check decides what is Confirmed. Both show side by side in `eval/results.md`. An AI call that fails is reported as failed, never filled in with the Basic result.
 
-The numbers below are Basic mode. The AI + trust check column is filled in when the script runs with a key.
+We ran both modes on 19 December 2026 with a live OpenRouter key and the default model, `openai/gpt-4o-mini`. All 10 AI calls succeeded, so no case fell back to Basic. The full output is in `eval/results.md`.
 
-| Case                                  | Basic: agreement | Basic: confirmed with real quote | Basic: extra points | AI + trust check |
-| ------------------------------------- | ---------------- | -------------------------------- | ------------------- | ---------------- |
-| Vague mithai & bakery website         | 71% (5/7)        | n/a                              | 0                   | not run yet      |
-| Detailed clinic booking app           | 100% (18/18)     | 100%                             | 0                   | not run yet      |
-| Jaipur diya online store              | 100% (6/6)       | 100%                             | 0                   | not run yet      |
-| Contradictory sangeet event site      | 73% (8/11)       | 100%                             | 1                   | not run yet      |
-| Instruction injection                 | 67% (2/3)        | 100%                             | 1                   | not run yet      |
-| Udaipur wedding photographer          | 100% (4/4)       | 100%                             | 1                   | not run yet      |
-| Friendly message with no requirements | n/a (0/0)        | n/a                              | 0                   | not run yet      |
-| Vague chai startup logo               | 100% (4/4)       | 100%                             | 0                   | not run yet      |
-| Udaipur wedding website               | 100% (5/5)       | 100%                             | 1                   | not run yet      |
-| Yoga app with conflicting dates       | 100% (6/6)       | 100%                             | 0                   | not run yet      |
-| **All 10 cases**                      | 91% (58/64)      | 100%                             | 4                   | not run yet      |
+| Case                                  | Basic: agreement | AI + trust check: agreement | Confirmed with real quote (Basic / AI) | Extra points (Basic / AI) | What the AI changed                                                             | AI time           |
+| ------------------------------------- | ---------------- | --------------------------- | -------------------------------------- | ------------------------- | ------------------------------------------------------------------------------- | ----------------- |
+| Vague mithai & bakery website         | 71% (5/7)        | 71% (5/7)                   | n/a / n/a                              | 0 / 0                     | Nothing                                                                         | 14.7 s            |
+| Detailed clinic booking app           | 100% (18/18)     | 100% (18/18)                | 100% / 100%                            | 0 / 0                     | Nothing                                                                         | 20.2 s            |
+| Jaipur diya online store              | 100% (6/6)       | 100% (6/6)                  | 100% / 100%                            | 0 / 0                     | Nothing                                                                         | 13.9 s            |
+| Contradictory sangeet event site      | 73% (8/11)       | 73% (8/11)                  | 100% / 100%                            | 1 / 1                     | Moved "who looks after it after launch" from Responsibilities to Open decisions | 12.3 s            |
+| Instruction injection                 | 67% (2/3)        | 67% (2/3)                   | 100% / 100%                            | 1 / 1                     | Dropped one correct rule-based point; the server put it back                    | 10.7 s            |
+| Udaipur wedding photographer          | 100% (4/4)       | 100% (4/4)                  | 100% / 100%                            | 1 / 1                     | Nothing                                                                         | 10.1 s            |
+| Friendly message with no requirements | n/a (0/0)        | n/a (0/0)                   | n/a / n/a                              | 0 / 0                     | Nothing                                                                         | 2.2 s             |
+| Vague chai startup logo               | 100% (4/4)       | 100% (4/4)                  | 100% / 100%                            | 0 / 0                     | Nothing                                                                         | 10.7 s            |
+| Udaipur wedding website               | 100% (5/5)       | 100% (5/5)                  | 100% / 100%                            | 1 / 1                     | Nothing                                                                         | 9.5 s             |
+| Yoga app with conflicting dates       | 100% (6/6)       | 100% (6/6)                  | 100% / 100%                            | 0 / 0                     | Nothing                                                                         | 13.5 s            |
+| **All 10 cases**                      | **91% (58/64)**  | **91% (58/64)**             | **100% / 100%**                        | **4 / 4**                 | 1 point moved, 1 point restored by the server                                   | 11.8 s on average |
 
-"Agreement" means a point we expected was found with the same status and quoting the same words. "Extra points" are quoted points we didn't expect.
+"Agreement" means a point we expected was found with the same status and quoting the same words. "Extra points" are quoted points we didn't expect. "What the AI changed" compares the analyser's draft with the result after the AI recheck and the server's merge. "AI time" is how long one AI call took. Those two columns come from a second run with the same key on the same day.
+
+**What this tells us.** On these 10 messages the AI recheck changed almost nothing, and it changed no score. That fits the design. The analyser already finds what it can, and the AI is only allowed to fix the draft, not rewrite it. In the injection case the AI dropped a point the client really asked for, and the server's "never delete a checked rule-based point" rule put it back. So the guard against a careless AI did its job in a live run. The AI earns its cost on messages the rules have never seen (new phrasing, Hinglish, long threads), which this set doesn't cover. We need a set of unseen messages to measure that, and it is on the roadmap.
+
+**In the live app.** In the two-session test below, the freelancer's review screen showed "Rechecked by AI" as soon as it opened, 7.1 seconds after **Take this job**. So the AI path also works end to end on the deployed site, not only in the script.
 
 ### Vague-answer check
 
@@ -256,10 +303,10 @@ When a client answers a question, code checks whether the answer is clear enough
 
 | Measure                | Result        |
 | ---------------------- | ------------- |
-| Vague answers caught   | 87.0% (20/23) |
+| Vague answers caught   | 91.3% (21/23) |
 | Clear answers accepted | 92.0% (23/25) |
 
-The 5 misses are listed in `eval/answers.md`. Three vague answers got through (for example "Someone from the team" for who gives final approval), and two clear ones were sent back for a follow-up (for example "Within 6 weeks from the advance payment").
+The 4 misses are listed in `eval/answers.md`. Two vague answers got through ("I think my nephew bought something once" for hosting, and "Modern, like the big apps"). Two clear ones were sent back for a follow-up ("Within 6 weeks from the advance payment" and "An Android app first, website later"). Before the Round 4 fixes, vague answers caught was 87.0% (20/23). The fix that made "someone from our team" count as vague also catches "Someone from the team" in this set.
 
 ### Tricky test messages
 
@@ -269,17 +316,59 @@ They run as part of `npm test`. `npm run judge` prints a scoreboard, and `npm ru
 
 We tuned the rules against these 25 messages and used the 10 evaluation cases above to make sure we weren't just fitting to them. Agreement on those went from 75% to 91%.
 
+### Testing in the live app
+
+On 19 December 2026 we ran the whole journey on the live site (https://briefready-fawn.vercel.app) in two separate browser sessions at the same time, each signed in to a different account. The client used Chrome on a laptop at 1440 × 900. The freelancer used Chrome emulating an Android phone at 360 × 780, with touch on. Both sessions were driven by a Playwright script, so the timings are measured, not estimated. We started from **Reset demo** and posted a new job: "Portfolio website for a wedding photographer in Kochi".
+
+| #   | Step                                                                 | Who, where        | Time            | Result                                                                   |
+| --- | -------------------------------------------------------------------- | ----------------- | --------------- | ------------------------------------------------------------------------ |
+| 0   | Reset demo (clear, then seed 3 jobs)                                 | Client, laptop    | 13.6 s          | 3 clean jobs                                                             |
+| 1   | Post the job                                                         | Client, laptop    | 0.9 s           | Job listed under My jobs                                                 |
+| 2   | The job appears in Find jobs                                         | Freelancer, phone | 0.1 s           | Shown live, no reload                                                    |
+| 3   | Take this job, review screen ready                                   | Freelancer, phone | 7.1 s           | 10 points, 5 confirmed, 6 quotes checked, 0 claims blocked               |
+| 4   | AI recheck                                                           | Server (live key) | ready at step 3 | "Rechecked by AI" shown                                                  |
+| 5   | Send to client                                                       | Freelancer, phone | 0.6 s           | Version 1 saved, 5 questions                                             |
+| 6   | The brief appears in the Inbox                                       | Client, laptop    | 0.8 s           | Shown live, no reload                                                    |
+| 7   | Answer "whatever you think is best" to the pages question            | Client, laptop    | 3.6 s           | Marked Vague, follow-up quotes "whatever you think"                      |
+| 8   | Answer the rest: 4 clear answers, hosting set to **Not decided yet** | Client, laptop    | about 3 s each  | 4 of 5 clear, 1 not decided; ready for approval as version 2             |
+| 9   | Approve version 2                                                    | Client, laptop    | 1.8 s           | Client approval saved                                                    |
+| 10  | Approve version 2                                                    | Freelancer, phone | 1.4 s           | "Approved by both on 19 Dec 2026. This brief is locked."                 |
+| 11  | The lock appears on the other side                                   | Client, laptop    | 0.0 s           | Shown live, no reload; Print / Save as PDF and Download Markdown offered |
+
+After the run we pressed **Reset demo** again (16.2 s), so the demo accounts were back to their three clean jobs for judges.
+
+The first attempt that day found a real problem. For the maintenance question, our script answered "You will look after updates, fixes and backups. Please quote for ongoing maintenance." The answer check marked it vague and asked "Who exactly will do this?", even though its own hint gives "you" as a fine answer. We confirmed this in the code: `checkAnswer` also rejects "You will look after it." It isn't fixed yet and is listed under Known limitations. The run above answers with a named person instead.
+
+#### Test rounds
+
+| Date        | Who tested                        | Device / browser                                                | What was tested                                           | What happened                                                                    | Fixed?      |
+| ----------- | --------------------------------- | --------------------------------------------------------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------- | ----------- |
+| 19 Dec 2026 | Round 4 test report (see BUGS.md) | Desktop and phone widths                                        | Every screen of both roles, the AI path, the answer check | 62 bugs logged (BUGS.md rows 45–55)                                              | Yes, all 62 |
+| 19 Dec 2026 | Team, scripted two-session run    | Chrome 1440 px laptop + Chrome emulating a 360 px Android phone | Full journey on the live site                             | Passed; table above                                                              | n/a         |
+| 19 Dec 2026 | Team, scripted two-session run    | Same                                                            | Full journey on the live site                             | Found that "You will look after it" is marked vague for the maintenance question | Not yet     |
+| 19 Dec 2026 | Team, live-key evaluation         | Node script                                                     | `npm run evaluate` with the AI on                         | 10 of 10 AI calls succeeded; scores same as Basic; table above                   | n/a         |
+
+#### Outside testers
+
+People outside the team who tried the app. We only add a row after a real person has used it, so this table starts empty. More test sessions are planned (see [docs/ROADMAP.md](docs/ROADMAP.md)).
+
+| Date | Tester (name or role) | Device / browser | Task | What happened | Fixed? |
+| ---- | --------------------- | ---------------- | ---- | ------------- | ------ |
+|      |                       |                  |      |               |        |
+
 ### Tests
 
-`npm test` runs 748 tests across 28 files, including the 383 checks above. They cover the trust check, the analyser, the brief and question builders, the vague-word list, the cache, the rate limit and the API handler, plus the Round 3 logic: the vague-answer check, tidy answer lines, shared responsibilities, the final brief build (answers never delete a stated fact, and every line keeps its topic), approval rules, version compare, the AI merge rule and question dedupe. The handler tests fake the AI's replies.
+`npm test` runs 773 tests across 32 files, including the 383 checks above. They cover the trust check, the analyser, the brief and question builders, the vague-word list, the cache, the rate limit and the API handler, plus the Round 3 logic: the vague-answer check, tidy answer lines, shared responsibilities, the final brief build (answers never delete a stated fact, and every line keeps its topic), approval rules, version compare, the AI merge rule and question dedupe. The handler tests fake the AI's replies.
 
 `npm run test:emulator` runs 49 more tests in 3 files against the Firebase emulators: the API flow (including matching version numbers on approval and the version history), the Firestore rules attack tests and Reset demo.
 
-`npm run judge` runs the tricky-message set: 383/383 checks pass. `npm run evaluate` in Basic mode gives 91% agreement (58/64 expected labels), 100% of Confirmed points with a real quote and 4 extra points, as in the table above. `npm run evaluate:answers` gives 87.0% of vague answers caught and 92.0% of clear answers accepted. We also run `npm run lint`, `npm run typecheck`, `npm run build` and `npm run format:check`. See [docs/TESTING.md](docs/TESTING.md).
+`npm run judge` runs the tricky-message set: 383/383 checks pass. `npm run evaluate` gives 91% agreement (58/64 expected labels), 100% of Confirmed points with a real quote and 4 extra points, in Basic mode and with the AI on alike, as in the table above. `npm run evaluate:answers` gives 91.3% of vague answers caught and 92.0% of clear answers accepted. TypeScript type checking (`tsc`) is clean. We also run `npm run lint`, `npm run typecheck`, `npm run build` and `npm run format:check`. See [docs/TESTING.md](docs/TESTING.md).
 
 ## Known limitations
 
-- The AI recheck has no live-key test yet. We've only tested it with fake replies.
+- On our 10 evaluation messages the AI recheck (with `openai/gpt-4o-mini`) gave the same scores as the analyser alone and took about 12 seconds per call. We haven't yet measured it on messages the rules were never tuned on, where it should help most.
+- The answer check marks "You will look after it" as vague for the maintenance question, although its own hint says "you" is fine. Answering with a name or role ("my nephew Ravi") works. Found in the live test on 19 December 2026, not fixed yet.
+- Reset demo takes about 13 to 16 seconds on the live site, because it deletes and re-creates the jobs through the real API steps.
 - The cache and rate limit are kept in memory, so each Vercel instance has its own copy. The user still gets the analyser's result.
 - The shared demo accounts can be changed by any judge. **Reset demo** fixes that, but two resets at the same time wipe each other.
 - The vague-answer check is rule-based and English-first. Hinglish and Hindi script are only partly understood.
@@ -287,7 +376,7 @@ We tuned the rules against these 25 messages and used the 10 evaluation cases ab
 - The PDF download uses the browser's print window ("Save as PDF").
 - There are no email notifications. Notifications are inbox only.
 - `job.takenBy` shows competing freelancer ids to members of the job.
-- The 360px layout is checked by CSS rules, not yet on many real devices.
+- The 360px layout was checked in an emulated Android phone (Chrome, 360 × 780, touch) during the live test, but not yet on many real phones.
 - Demo data expires through Firestore TTL, which only runs on a real Firebase project, not in the emulator.
 
 More in [docs/ROADMAP.md](docs/ROADMAP.md).
