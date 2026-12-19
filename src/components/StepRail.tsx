@@ -85,6 +85,11 @@ interface StepRailProps {
   isEnabled: (id: RailItemId) => boolean;
   /** Includes 'home' (always fires for home, even though it is never active). */
   onSelect: (id: RailItemId) => void;
+  /**
+   * An active item that still leads somewhere: on a brief page the Inbox item is marked, and a click
+   * on it goes back to the Inbox list.
+   */
+  canReselect?: (id: RailItemId) => boolean;
   /** A count above 0 shows a small pill on that item (99+), announced as "N new". */
   badges?: Partial<Record<RailItemId, number>>;
   /** Signed in: bottom block with the role and Sign out (desktop), last column (phones). */
@@ -132,7 +137,15 @@ function useIntroCovering(): boolean {
   return covering;
 }
 
-export function StepRail({ items, current, isEnabled, onSelect, badges, account }: StepRailProps) {
+export function StepRail({
+  items,
+  current,
+  isEnabled,
+  onSelect,
+  canReselect,
+  badges,
+  account,
+}: StepRailProps) {
   const index = Math.max(
     1,
     items.findIndex((s) => s.id === current),
@@ -277,7 +290,7 @@ export function StepRail({ items, current, isEnabled, onSelect, badges, account 
                 aria-disabled={enabled ? undefined : true}
                 onClick={() => {
                   if (id === 'home') onSelect('home');
-                  else if (enabled && !active) onSelect(id);
+                  else if (enabled && (!active || canReselect?.(id))) onSelect(id);
                 }}
               >
                 <span className="rail-pill">

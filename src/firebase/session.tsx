@@ -3,22 +3,32 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { onAuthStateChanged, signInAnonymously, signOut, type User } from 'firebase/auth';
 import { doc } from 'firebase/firestore';
 import type { Role, UserDoc } from '../../shared/flow/types';
-import { setHomeRole } from '../home/homeSession';
+import { holdHomeRole, setHomeRole } from '../home/homeSession';
 import { currentPath, goHome } from '../portal/router';
 import { callApi } from './api';
 import { auth, db } from './client';
-import { useLiveDoc } from './live';
+import { stopAllListeners, useLiveDoc } from './live';
 import { SessionContext, type Session } from './sessionContext';
 
 const VIEW_KEY = 'briefready.demoView';
 
-/** Sign out from the home page: ends the Firebase session and forgets the home role. */
+/**
+ * Signs out in one go, from any page: stops the live listeners, waits for Firebase to end the
+ * session, then forgets the home role and goes to the home page. Until it is done no screen can
+ * set the role back (that race made sign-out from a brief page need a second click).
+ */
 export async function signOutFromHome(): Promise<void> {
-  sessionStorage.removeItem(VIEW_KEY);
-  setHomeRole(null);
-  await signOut(auth);
-  // Leave any signed-in screen path, so the signed-out home shows instead of the portal sign-in.
-  if (currentPath()) goHome({ replace: true });
+  holdHomeRole(true);
+  try {
+    sessionStorage.removeItem(VIEW_KEY);
+    stopAllListeners();
+    await signOut(auth);
+    setHomeRole(null);
+    // Leave any signed-in screen path, so the signed-out home shows instead of the portal sign-in.
+    if (currentPath()) goHome({ replace: true });
+  } finally {
+    holdHomeRole(false);
+  }
 }
 
 export function SessionProvider({ children }: { children: ReactNode }) {
@@ -59,11 +69,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setDemoView('freelancer');
   }, [setDemoView]);
 
-  const signOutNow = useCallback(async () => {
-    sessionStorage.removeItem(VIEW_KEY);
-    setHomeRole(null);
-    await signOut(auth);
-  }, []);
+  const signOutNow = useCallback(() => signOutFromHome(), []);
 
   const value = useMemo<Session>(() => {
     const data = profile.data;

@@ -15,7 +15,16 @@ export function getHomeRole(): Role | null {
   }
 }
 
+// While signing out, a screen that has not unmounted yet must not set the role back.
+let signingOut = false;
+
+/** Blocks setHomeRole(role) during sign-out; setHomeRole(null) still works. */
+export function holdHomeRole(on: boolean): void {
+  signingOut = on;
+}
+
 export function setHomeRole(role: Role | null): void {
+  if (role && signingOut) return;
   if (getHomeRole() === role) return;
   try {
     if (role) window.localStorage.setItem(HOME_ROLE_KEY, role);

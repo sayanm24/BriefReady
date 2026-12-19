@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import '../styles/dialog.css';
 
@@ -13,7 +13,11 @@ interface ConfirmDialogProps {
   onCancel: () => void;
 }
 
-/** Framed modal built on the native <dialog>. Focus starts on the cancel button. */
+/**
+ * Framed modal built on the native <dialog>: a solid card on a dimmed full-screen layer (drawn by
+ * the dialog itself, so it never depends on ::backdrop), focus kept inside, Esc closes.
+ * Focus starts on the cancel button.
+ */
 export function ConfirmDialog({
   open,
   title,
@@ -32,10 +36,43 @@ export function ConfirmDialog({
     const dlg = ref.current;
     if (!dlg) return;
     if (open && !dlg.open) {
-      dlg.showModal();
+      try {
+        dlg.showModal();
+      } catch {
+        dlg.show(); // still covered by the dialog's own dimmed layer
+      }
       cancelRef.current?.focus();
     } else if (!open && dlg.open) dlg.close();
+    if (!open) return;
+    // No page scroll behind an open dialog.
+    const before = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = before;
+    };
   }, [open]);
+
+  // Focus trap: Tab and Shift+Tab cycle between the dialog's buttons; Esc closes.
+  const onKeyDown = (e: KeyboardEvent<HTMLDialogElement>) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      onCancel();
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    const buttons = [...(ref.current?.querySelectorAll<HTMLButtonElement>('button') ?? [])];
+    const first = buttons[0];
+    const last = buttons.at(-1);
+    if (!first || !last) return;
+    const inside = buttons.includes(document.activeElement as HTMLButtonElement);
+    if (e.shiftKey && (document.activeElement === first || !inside)) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && (document.activeElement === last || !inside)) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
 
   return createPortal(
     <dialog
@@ -43,6 +80,8 @@ export function ConfirmDialog({
       className="confirm-dialog"
       aria-labelledby={titleId}
       aria-describedby={textId}
+      aria-modal="true"
+      onKeyDown={onKeyDown}
       onCancel={(e) => {
         e.preventDefault(); // Esc: let the parent close it so state stays in sync
         onCancel();

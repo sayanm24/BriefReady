@@ -255,6 +255,26 @@ export function App() {
     id === 'profile' ||
     state.result !== null;
 
+  // Where each signed-in rail item leads. On a page below it (a brief, its final page) the item is
+  // marked active but must still lead back to its list.
+  const railPath = (id: RailItemId): string | null => {
+    if (id === 'profile') return '/profile';
+    if (role === 'client') return CLIENT_PATH[id as keyof typeof CLIENT_PATH] ?? null;
+    if (role === 'freelancer')
+      return id === 'jobs'
+        ? '/jobs'
+        : id === 'myJobs'
+          ? '/briefs'
+          : id === 'inbox'
+            ? '/inbox'
+            : null;
+    return null;
+  };
+  const canReselect = (id: RailItemId) => {
+    const to = railPath(id);
+    return to !== null && path !== to;
+  };
+
   const handleSelect = (id: RailItemId) => {
     if (role === 'client') {
       if (id === 'home') {
@@ -300,6 +320,7 @@ export function App() {
         current={current}
         isEnabled={isEnabled}
         onSelect={handleSelect}
+        canReselect={canReselect}
         badges={role ? badges : undefined}
         account={
           role ? { role, busy: signingOut, onSignOut: () => void handleSignOut() } : undefined

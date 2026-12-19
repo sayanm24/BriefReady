@@ -10,6 +10,24 @@ export interface Live<T> {
 
 const READ_ERROR = 'Could not load this. Check your connection, or sign in again.';
 
+// Every open listener, so sign-out can stop them all before the session ends (no "permission
+// denied" flashes on the screen being left).
+const active = new Set<() => void>();
+
+function listen(start: () => () => void): () => void {
+  const stop = start();
+  const once = () => {
+    if (active.delete(once)) stop();
+  };
+  active.add(once);
+  return once;
+}
+
+/** Stops every live listener (sign-out). Screens that stay mounted start theirs again on change. */
+export function stopAllListeners(): void {
+  for (const stop of [...active]) stop();
+}
+
 /** Live document data (with its id), or null when it does not exist. `key` restarts the listener. */
 export function useLiveDoc<T>(
   ref: DocumentReference | null,
@@ -26,17 +44,19 @@ export function useLiveDoc<T>(
       return;
     }
     setState((s) => ({ ...s, loading: true }));
-    return onSnapshot(
-      ref,
-      (snap) =>
-        setState({
-          data: snap.exists()
-            ? ({ ...(snap.data() as T), id: snap.id } as T & { id: string })
-            : null,
-          loading: false,
-          error: null,
-        }),
-      () => setState({ data: null, loading: false, error: READ_ERROR }),
+    return listen(() =>
+      onSnapshot(
+        ref,
+        (snap) =>
+          setState({
+            data: snap.exists()
+              ? ({ ...(snap.data() as T), id: snap.id } as T & { id: string })
+              : null,
+            loading: false,
+            error: null,
+          }),
+        () => setState({ data: null, loading: false, error: READ_ERROR }),
+      ),
     );
     // The key stands for the ref, which is a new object on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -57,15 +77,17 @@ export function useLiveQuery<T>(query: Query | null, key: string): Live<(T & { i
       return;
     }
     setState((s) => ({ ...s, loading: true }));
-    return onSnapshot(
-      query,
-      (snap) =>
-        setState({
-          data: snap.docs.map((d) => ({ ...(d.data() as T), id: d.id })),
-          loading: false,
-          error: null,
-        }),
-      () => setState({ data: [], loading: false, error: READ_ERROR }),
+    return listen(() =>
+      onSnapshot(
+        query,
+        (snap) =>
+          setState({
+            data: snap.docs.map((d) => ({ ...(d.data() as T), id: d.id })),
+            loading: false,
+            error: null,
+          }),
+        () => setState({ data: [], loading: false, error: READ_ERROR }),
+      ),
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
