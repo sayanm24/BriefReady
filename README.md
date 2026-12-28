@@ -465,4 +465,4 @@ docs/            architecture, testing, privacy and security, roadmap, screensho
 Copyright (c) 2026 Sayan Mahata (lead author) and Debanjan Roy (co-author).
 All rights reserved. No use without written permission. See [LICENSE](LICENSE).
 
-We used AI tools (Claude Code) while building this, to help write and review code. We checked every feature ourselves, with tests and by using the app.
+We used AI tools while building this, to help write and review code. We checked every feature ourselves, with tests and by using the app.
