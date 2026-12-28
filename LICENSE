@@ -1,0 +1,53 @@
+BriefReady License
+Copyright (c) 2026 Sayan Mahata (lead author) and Debanjan Roy (co-author).
+All rights reserved.
+
+"The Work" means everything in this repository that was created by the
+authors: source code, design, text, documentation, images and presentation
+material.
+
+1. Who manages the rights
+   Sayan Mahata is the lead author and maintainer. He handles all licensing,
+   permissions and enforcement for the Work on behalf of both authors.
+   Debanjan Roy is the co-author and keeps his rights in what he created.
+   Nothing in this license stops either author from using the Work.
+
+2. No use without permission
+   Anyone else may view the Work on GitHub. Without prior written permission
+   from Sayan Mahata you may not copy, run, modify, publish, distribute,
+   deploy, sell or submit (to any hackathon, competition, course or client)
+   the Work or any part of it. This applies to everyone other than the two
+   authors, including other members of the hackathon team the Work was
+   entered under.
+
+3. Credit is required
+   If permission is given, every copy, deployment, demo, presentation or
+   modified version must keep this file and show this line where users or
+   viewers can easily see it:
+
+       BriefReady - created by Sayan Mahata, co-authored by Debanjan Roy
+       https://github.com/sayanm24/BriefReady
+
+   You may not remove or hide this credit, or present the Work as your own.
+   Giving credit does not replace the permission required by section 2.
+
+4. Ending of permission
+   Any permission ends automatically if you break these terms. You must then
+   stop using the Work and delete your copies.
+
+5. What this license does not change
+   Third-party libraries, fonts and other materials stay under their own
+   licenses. Rights that GitHub's Terms of Service give to GitHub users, rights
+   already granted under the hackathon's rules, and rights that the law gives
+   and that cannot be waived are not affected.
+
+6. Name and logo
+   This license gives no right to use the BriefReady name or logo for any
+   other product, service, website or project.
+
+7. No warranty
+   The Work is provided "as is", without warranty of any kind. To the extent
+   the law allows, the authors are not liable for any claim or damage arising
+   from its use.
+
+Permission requests: https://github.com/sayanm24
